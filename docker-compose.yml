@@ -8,6 +8,8 @@ services:
       - PORT=3000
       # Optional. Empty by default → app boots in Zero-Key Local Voice Mode.
       - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      # Optional. Enables the AI second opinion on scam risk (Claude, with Sarvam-105B fallback).
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
     volumes:
       - kavach-data:/app/server/data
     restart: unless-stopped

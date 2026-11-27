@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Keyboard, Loader2, Mic, Send, Square } from 'lucide-react';
-import { cx, pick } from '../lib/ui.js';
+import { LANGUAGE_NAMES, cx, pick } from '../lib/ui.js';
 
 const BARS = [0.55, 0.85, 1, 0.7, 0.95, 0.6, 0.8];
 
@@ -27,7 +27,7 @@ function Waveform({ active, level }) {
 export default function VoiceConsole({ lang, voice, busy, compact = false, followUp = false, onSubmitText, onMicPress }) {
   const [text, setText] = useState('');
   const [showText, setShowText] = useState(voice.sttEngine === 'none');
-  const { listening, heardSpeech, transcribing, interim, level, error, sttEngine } = voice;
+  const { listening, heardSpeech, transcribing, interim, level, error, sttEngine, detectedLanguage } = voice;
   const working = busy || transcribing;
 
   const submit = (e) => {
@@ -85,6 +85,13 @@ export default function VoiceConsole({ lang, voice, busy, compact = false, follo
         </button>
       </div>
 
+      {sttEngine === 'stream' && (
+        <p className="mb-2 text-center text-base text-ink-muted">
+          {detectedLanguage
+            ? pick(lang, `Bhasha pehchaani: ${LANGUAGE_NAMES[detectedLanguage] ?? detectedLanguage}`, `Language detected: ${LANGUAGE_NAMES[detectedLanguage] ?? detectedLanguage}`)
+            : pick(lang, 'Kisi bhi bhasha mein boliye — Kavach khud pehchaan lega', 'Speak in any of 11 Indian languages — Kavach detects it')}
+        </p>
+      )}
       <div className="text-center" aria-live="polite">
         <Waveform active={listening} level={level} />
         {status && <p className="text-lg font-semibold text-ink-soft">{status}</p>}

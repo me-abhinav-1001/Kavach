@@ -36,7 +36,7 @@ export const PLAYBOOKS = [
     titleHi: 'Nakli Bank KYC Dhokha',
     ncrpCategory: 'Online Financial Fraud — KYC / Account Update Phishing (Vishing)',
     triggers: [
-      ...t(5, 'kyc expire', 'kyc expired', 'kyc update', 'kyc band', 'kyc pending', 'केवाईसी'),
+      ...t(5, 'kyc expire', 'kyc expired', 'kyc update', 'update kyc', 'update your kyc', 'kyc band', 'kyc pending', 'केवाईसी'),
       ...t(3, 'kyc', 'account block', 'account blocked', 'account band', 'account suspend', 'account freeze', 'pan update', 'pan card update', 'pan link', 'yono block', 'netbanking band', 'reward points'),
       ...t(2, 'aaj raat', 'tonight', 'bank manager', 'bank se call', 'customer care', 'otp', 'ओटीपी', 'link bheja', 'link par click', 'credit card limit'),
       ...t(1, 'link', 'click', 'update', 'verify'),
@@ -115,7 +115,8 @@ export const PLAYBOOKS = [
     titleHi: 'Nakli Courier Parcel Dhokha',
     ncrpCategory: 'Online Financial Fraud — Fake Courier / Customs Clearance',
     triggers: [
-      ...t(5, 'clearance fee', 'customs fee', 'customs duty'),
+      ...t(5, 'clearance fee', 'customs fee'),
+      ...t(3, 'customs duty'),
       ...t(3, 'fedex', 'dhl', 'bluedart', 'blue dart', 'courier', 'कूरियर', 'drugs', 'ड्रग्स'),
       ...t(2, 'parcel', 'पार्सल', 'customs', 'passport', 'package'),
       ...t(1, 'delivery', 'address'),
@@ -175,7 +176,8 @@ export const PLAYBOOKS = [
     titleHi: 'Nakli Lottery / Inaam Dhokha',
     ncrpCategory: 'Online Financial Fraud — Lottery / Prize / Cashback Fraud',
     triggers: [
-      ...t(5, 'kbc', 'kaun banega crorepati', 'lucky draw', 'scratch card', 'lottery', 'लॉटरी'),
+      ...t(5, 'kbc lottery', 'kbc winner', 'kbc prize', 'kaun banega crorepati lottery', 'lucky draw', 'scratch card', 'lottery', 'लॉटरी'),
+      ...t(3, 'kbc', 'kaun banega crorepati'),
       ...t(3, 'prize', 'inaam', 'इनाम', 'processing fee', 'registration fee', 'cashback', 'jeet gaye', 'jeeta hai', 'you have won', 'you won'),
       ...t(2, 'jeete', 'won', 'gift', 'tax bharo', 'tax pay'),
       ...t(1, 'offer', 'free'),
@@ -195,8 +197,8 @@ export const PLAYBOOKS = [
     titleHi: 'Nakli Income Tax Refund Dhokha',
     ncrpCategory: 'Online Financial Fraud — Fake Income Tax Refund Phishing',
     triggers: [
-      ...t(5, 'tax refund', 'income tax refund', 'pending refund', 'refund claim'),
-      ...t(3, 'income tax', 'aaykar', 'आयकर', 'itr', 'income tax department'),
+      ...t(5, 'pending refund', 'refund pending', 'refund is pending', 'refund claim', 'claim your refund'),
+      ...t(3, 'tax refund', 'income tax refund', 'income tax', 'aaykar', 'आयकर', 'itr', 'income tax department'),
       ...t(2, 'refund', 'claim karo'),
       ...t(1, 'claim', 'link'),
     ],
@@ -211,12 +213,83 @@ export const PLAYBOOKS = [
   },
 ];
 
-/** Generic red flags used when no single playbook dominates. */
-export const GENERIC_SIGNALS = [
-  ...t(3, 'kisi ko mat batana', "don't tell anyone", 'cvv', 'otp batao', 'otp bata', 'otp share', 'share otp', 'share the otp', 'otp maang', 'asking for otp', 'asking for my otp', 'pin batao', 'password batao', 'otp', 'ओटीपी'),
-  ...t(2, 'pin', 'password', 'bank details', 'transfer karo', 'paise bhejo', 'paise maang', 'send money', 'turant', 'urgent', 'urgently', 'jaldi', 'immediately'),
-  ...t(1, 'link', 'click', 'verify', 'anjaan number', 'unknown number'),
-];
+/**
+ * Warnings for hard rules that have no single scam "type" — used when a hard rule fires but no
+ * named playbook matched, so the senior hears a warning that fits exactly what happened.
+ */
+export const RULE_PATTERNS = {
+  CREDENTIAL_REQUEST: {
+    id: 'CREDENTIAL_REQUEST',
+    title: 'OTP / PIN / Card-Detail Theft Attempt',
+    titleHi: 'OTP / PIN Chori ki Koshish',
+    ncrpCategory: 'Online Financial Fraud — Vishing for OTP / PIN / Card Details',
+    warning: {
+      hi: 'Rukiye! Koi bhi bank, police ya company kabhi OTP, PIN, CVV ya card ka number nahi maangti. Jo maang raha hai woh dhokhebaaz hai. Kuch mat bataiye aur abhi call kaat dijiye.',
+      en: 'Stop! No bank, police or company ever asks for your OTP, PIN, CVV or card number. Whoever is asking is a fraudster. Do not tell them anything, and hang up now.',
+    },
+    doNotRules: {
+      hi: ['OTP, PIN, CVV ya card number kisi ko mat bataiye', '"Verification" ke naam par phone par kuch mat padhiye', 'Shaq ho toh card ke peeche likhe number par khud bank ko call kijiye'],
+      en: ['Do NOT share your OTP, PIN, CVV or card number', "Do NOT read anything out for 'verification'", 'Call your bank yourself on the number printed on your card'],
+    },
+  },
+  SAFE_ACCOUNT: {
+    id: 'SAFE_ACCOUNT',
+    title: '"Safe Account" Transfer Fraud',
+    titleHi: '"Safe Account" Dhokha',
+    ncrpCategory: 'Online Financial Fraud — Impersonation, "Safe Account" Transfer',
+    warning: {
+      hi: 'Rukiye! "Safe account" ya "RBI account" naam ki koi cheez nahi hoti. Koi bhi sarkari vibhag aapke paise surakshit rakhne ke liye transfer nahi karwata. Ek bhi rupaya mat bhejiye.',
+      en: 'Stop! There is no such thing as a "safe account" or an "RBI account". No government office ever asks you to move money to keep it safe. Do not send a single rupee.',
+    },
+    doNotRules: {
+      hi: ['Kisi "safe" ya "RBI" account mein paise mat bhejiye', 'Call par bane mat rahiye, abhi kaatiye', 'Parivaar ya bank ke asli number par turant baat kijiye'],
+      en: ["Do NOT move money to any 'safe' or 'RBI' account", 'Do NOT stay on the call — hang up now', "Talk to your family or your bank's official number"],
+    },
+  },
+  SECRECY_WITH_DEMAND: {
+    id: 'SECRECY_WITH_DEMAND',
+    title: 'Secrecy + Money Demand (Isolation Tactic)',
+    titleHi: 'Chupke Se Paise Maangna',
+    ncrpCategory: 'Online Financial Fraud — Coercion with Isolation',
+    warning: {
+      hi: 'Rukiye! Jo aapse paise ya OTP maangte hue kehta hai ki kisi ko mat batana, woh dhokhebaaz hai. Abhi call kaatiye aur apne parivaar ko sab kuch bataiye.',
+      en: 'Stop! Anyone who asks for money or an OTP and tells you to keep it secret is a fraudster. Hang up now and tell your family everything.',
+    },
+    doNotRules: {
+      hi: ['Baat chhupaiye mat — parivaar ko turant bataiye', 'Paise ya OTP mat dijiye', 'Call par bane mat rahiye'],
+      en: ['Do NOT keep it secret — tell your family now', 'Do NOT send money or share an OTP', 'Do NOT stay on the call'],
+    },
+  },
+  PAY_TO_RECEIVE: {
+    id: 'PAY_TO_RECEIVE',
+    title: 'Advance-Fee Fraud (Pay to Receive)',
+    titleHi: 'Pehle Fees Bharo Wala Dhokha',
+    ncrpCategory: 'Online Financial Fraud — Advance Fee / Pay-to-Receive',
+    warning: {
+      hi: 'Rukiye! Koi bhi asli inaam, refund, loan, naukri ya policy ka paisa paane ke liye pehle fees, tax ya charge nahi dena padta. Yeh dhokha hai. Koi paisa mat bhejiye.',
+      en: 'Stop! No genuine prize, refund, loan, job or policy payout ever asks you to pay a fee, tax or charge first. This is a scam. Do not send any money.',
+    },
+    doNotRules: {
+      hi: ['"Fees", "tax" ya "charge" ke naam par paise mat bhejiye', 'Apni bank details kisi form mein mat bhariye', 'Company ke asli number par khud call karke pakka kijiye'],
+      en: ["Do NOT pay any 'fee', 'tax' or 'charge' to receive money", 'Do NOT enter bank details in any form', "Call the company's official number yourself"],
+    },
+  },
+};
+/** Hard rules that correspond to an existing scam playbook. */
+export const RULE_TO_PLAYBOOK = { PIN_TO_RECEIVE: 'UPI_COLLECT_QR', REMOTE_ACCESS: 'APK_SCREEN_SHARE', DIGITAL_ARREST: 'DIGITAL_ARREST' };
+
+/** The most specific advice for a set of fired hard rules (null if none apply). */
+export function patternForRules(ruleIds = []) {
+  // Most specific first: "RBI safe account" should get the safe-account warning, not the
+  // general digital-arrest one, even though both rules fire.
+  const PRIORITY = ['PIN_TO_RECEIVE', 'REMOTE_ACCESS', 'SAFE_ACCOUNT', 'CREDENTIAL_REQUEST', 'PAY_TO_RECEIVE', 'DIGITAL_ARREST', 'SECRECY_WITH_DEMAND'];
+  const ordered = [...new Set(ruleIds.filter(Boolean))].sort((a, b) => PRIORITY.indexOf(a) - PRIORITY.indexOf(b));
+  for (const id of ordered) {
+    if (RULE_TO_PLAYBOOK[id]) return getPlaybook(RULE_TO_PLAYBOOK[id]);
+    if (RULE_PATTERNS[id]) return RULE_PATTERNS[id];
+  }
+  return null;
+}
 
 /** Fallback used when money is lost but no known playbook matched. */
 export const GENERIC_LOSS_PATTERN = {
@@ -240,10 +313,25 @@ export const SUSPICIOUS_PATTERN = {
   },
 };
 
+/** One weak warning sign: not alarming, but worth a pause and a check with family. */
+export const CAUTION_PATTERN = {
+  id: 'CAUTION',
+  title: 'Pause and Verify',
+  titleHi: 'Rukiye aur Pakka Kijiye',
+  warning: {
+    hi: 'Thoda rukiye. Is baat mein ek shaq wali baat hai. Koi bhi paisa, OTP ya PIN dene se pehle apne parivaar se, ya bank ke asli number par khud call karke pakka kijiye.',
+    en: 'Take a moment. One thing here looks a little unusual. Before you share any money, OTP or PIN, check with your family or call your bank yourself on its official number.',
+  },
+  doNotRules: {
+    hi: ['Jaldbaazi mein koi paisa mat bhejiye', 'OTP, PIN ya password kisi ko mat bataiye', 'Shaq ho toh khud asli number par call karke pakka kijiye'],
+    en: ['Do NOT send money in a hurry', 'Do NOT share your OTP, PIN or password', 'If unsure, call back yourself on the official number'],
+  },
+};
+
 export const SAFE_PATTERN = {
   id: 'NONE',
-  title: 'No Scam Pattern Detected',
-  titleHi: 'Koi Dhokha Nahi Dikha',
+  title: 'No Known Warning Signs',
+  titleHi: 'Koi Jaana-Pehchaana Khatra Nahi Dikha',
   warning: {
     hi: 'Mujhe is baat mein koi jaana-pehchaana dhokha nahi dikha. Phir bhi yaad rakhiye — OTP, PIN ya password kabhi kisi ko mat bataiye, aur shaq ho toh parivaar se poochiye.',
     en: "I did not find any known scam pattern here. Still, remember — never share your OTP, PIN or password, and ask your family if anything feels wrong.",
@@ -257,31 +345,36 @@ export const SAFE_PATTERN = {
 // Precompile trigger regexes once.
 const compile = (triggers) => triggers.map((tr) => ({ ...tr, re: phraseRegex(tr.phrase, '') }));
 const COMPILED = PLAYBOOKS.map((pb) => ({ playbook: pb, triggers: compile(pb.triggers) }));
-const COMPILED_GENERIC = compile(GENERIC_SIGNALS);
 
 export const PLAYBOOK_IDS = PLAYBOOKS.map((p) => p.id);
 export const getPlaybook = (id) =>
-  PLAYBOOKS.find((p) => p.id === id) ?? (id === GENERIC_LOSS_PATTERN.id ? GENERIC_LOSS_PATTERN : id === SUSPICIOUS_PATTERN.id ? SUSPICIOUS_PATTERN : null);
+  PLAYBOOKS.find((p) => p.id === id) ??
+  RULE_PATTERNS[id] ??
+  [GENERIC_LOSS_PATTERN, SUSPICIOUS_PATTERN, CAUTION_PATTERN, SAFE_PATTERN].find((p) => p.id === id) ??
+  null;
 
 function scoreTriggers(normalized, triggers) {
   let score = 0;
+  let maxWeight = 0;
   const matched = [];
   for (const tr of triggers) {
     if (tr.re.test(normalized)) {
       score += tr.weight;
+      maxWeight = Math.max(maxWeight, tr.weight);
       matched.push(tr.phrase);
     }
   }
-  return { score, matched };
+  return { score, maxWeight, matched };
 }
 
 /**
  * Scores the normalized transcript against every playbook.
- * @returns {{ ranked: Array<{id, score, matched}>, generic: {score, matched} }}
+ * Playbooks only NAME the scam; how dangerous it is comes from riskEngine.js.
+ * @returns {{ ranked: Array<{id, score, maxWeight, matched}> }}
  */
 export function scorePlaybooks(normalized) {
   const ranked = COMPILED.map(({ playbook, triggers }) => ({ id: playbook.id, ...scoreTriggers(normalized, triggers) }))
     .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score);
-  return { ranked, generic: scoreTriggers(normalized, COMPILED_GENERIC) };
+    .sort((a, b) => b.score - a.score || b.maxWeight - a.maxWeight);
+  return { ranked };
 }

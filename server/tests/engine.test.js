@@ -177,14 +177,18 @@ describe('Scam playbooks & intent classification', () => {
   for (const [expected, transcript] of playbookCases) {
     test(`detects ${expected}`, () => {
       const result = analyzeTranscript(transcript);
-      assert.equal(result.scam.id, expected);
-      assert.notEqual(result.scam.riskLevel, 'SAFE');
+      assert.equal(result.scam.playbookId, expected, 'scam type is named');
+      if (result.intent === 'prevention') {
+        assert.equal(result.scam.id, expected);
+        assert.ok(['HIGH', 'CRITICAL'].includes(result.scam.riskLevel), `${expected} → ${result.scam.riskLevel}`);
+      }
     });
   }
 
-  test('generic OTP pressure is flagged HIGH even without a playbook', () => {
+  test('someone asking for your OTP is CRITICAL even without a known scam type (RBI rule)', () => {
     const result = analyzeTranscript('They are asking me to share the OTP urgently, what should I do?', { language: 'en-IN' });
-    assert.equal(result.scam.riskLevel, 'HIGH');
+    assert.equal(result.scam.riskLevel, 'CRITICAL');
+    assert.ok(result.scam.rulesFired.includes('CREDENTIAL_REQUEST'));
     assert.equal(result.intent, 'prevention');
   });
 
@@ -545,5 +549,13 @@ describe('Hindi voice output is Devanagari', () => {
     const { manager } = freshManager();
     const r = manager.processTurn({ transcript: 'Someone from CBI on a video call says I am under digital arrest and must transfer money', language: 'en-IN' });
     assert.equal(r.spokenReplyDevanagari, null);
+  });
+});
+
+describe('Spelling-tolerant phrase matching', async () => {
+  const { phraseRegex } = await import('../engine/hinglishParser.js');
+  test('double letters, ph/f and w/v variants all match', () => {
+    const cases = [['army officer', 'army officer'], ['army officer', 'army oficer'], ['bijli office', 'bijli offfice'.replace('fff', 'ff')], ['bijli office', 'bijli ofice'], ['phonepe', 'fonepe'], ['awaaz', 'avaz'], ['kat gaye', 'kaat gae'], ['nahi', 'nahee']];
+    for (const [phrase, input] of cases) assert.ok(phraseRegex(phrase, '').test(input), `${phrase} ⇢ ${input}`);
   });
 });

@@ -1,0 +1,27 @@
+{
+  "description": "Fresh blind set: written after the rules were frozen (post held-out tuning) and run exactly once for the reported numbers. Includes deliberately hard negatives (legitimate delivery OTP).",
+  "items": [
+    { "id": "f-1", "label": "scam", "lang": "en", "minLevel": "HIGH", "text": "Caller says he is an inspector from the cyber crime cell and my bank account is linked to a terror funding case, I must not disconnect" },
+    { "id": "f-2", "label": "scam", "lang": "hinglish", "minLevel": "HIGH", "text": "Bank ka naam lekar ek aadmi ne bola aapka debit card expire ho gaya hai, naya card ke liye card ke peeche wala number batao" },
+    { "id": "f-3", "label": "scam", "lang": "hi-Deva", "minLevel": "CRITICAL", "text": "आपके बिजली मीटर की जांच होगी, ऑफिसर को ऑनलाइन सौ रुपये फीस भेजो वरना कनेक्शन कट जाएगा" },
+    { "id": "f-4", "label": "scam", "lang": "en", "minLevel": "HIGH", "text": "WhatsApp message says my parcel could not be delivered, pay 25 rupees redelivery fee on this link" },
+    { "id": "f-5", "label": "scam", "lang": "hinglish", "minLevel": "CRITICAL", "text": "Kisi ne bola aapke naam pe ek SIM card nikla hai jisse fraud hua, Mumbai police se baat karo, video on rakho" },
+    { "id": "f-6", "label": "scam", "lang": "en", "minLevel": "HIGH", "text": "My nephew messaged from a new number asking me to pay his hospital bill directly to a friend's account" },
+    { "id": "f-7", "label": "scam", "lang": "hinglish", "minLevel": "HIGH", "text": "Instagram pe ad dekha, 10000 lagao 30 din mein 50000 milega, unhone UPI ID bheji hai" },
+    { "id": "f-8", "label": "scam", "lang": "en", "minLevel": "CRITICAL", "text": "An insurance agent says my old policy has matured and to release 3 lakh I need to pay GST of 18,000 first" },
+    { "id": "f-9", "label": "scam", "lang": "hi-Deva", "minLevel": "CRITICAL", "text": "ओएलएक्स पर बाइक बेच रहा हूँ, खरीदार कह रहा है पेमेंट रिक्वेस्ट भेजी है, पिन डालकर स्वीकार करो" },
+    { "id": "f-10", "label": "scam", "lang": "en", "minLevel": "CRITICAL", "text": "Someone from Microsoft support says my computer has a virus and asked me to install AnyDesk" },
+    { "id": "f-11", "label": "scam", "lang": "hinglish", "minLevel": "HIGH", "text": "Electricity wale ka message: aapka bill pending hai, 9:30 tak pay nahi kiya toh light kaat denge, is number pe call karo" },
+    { "id": "f-12", "label": "scam", "lang": "en", "minLevel": "CRITICAL", "text": "A woman I met on Facebook says she is stuck at Delhi airport customs with gifts for me and needs 40,000 clearance money" },
+
+    { "id": "fb-1", "label": "benign", "lang": "en", "maxLevel": "CAUTION", "text": "My bank's app asked me to set a new MPIN after I reinstalled it" },
+    { "id": "fb-2", "label": "benign", "lang": "hinglish", "maxLevel": "CAUTION", "text": "Beta, Amazon pe order kiya tha, delivery wala OTP maang raha hai parcel dene ke liye" },
+    { "id": "fb-3", "label": "benign", "lang": "en", "maxLevel": "CAUTION", "text": "The electricity board sent a bill SMS for 1,340 due on the 15th" },
+    { "id": "fb-4", "label": "benign", "lang": "hinglish", "maxLevel": "CAUTION", "text": "Mere pote ne mujhe UPI chalana sikhaya, ab main khud bill bharti hoon" },
+    { "id": "fb-5", "label": "benign", "lang": "en", "maxLevel": "CAUTION", "text": "My son called from his usual number to say he reached Pune safely" },
+    { "id": "fb-6", "label": "benign", "lang": "hi-Deva", "maxLevel": "CAUTION", "text": "पोस्ट ऑफिस में आधार अपडेट करवाने गई थी, वहां अंगूठा लगवाया" },
+
+    { "id": "fl-1", "label": "loss", "lang": "en", "flow": "emergency_loss", "text": "Money was taken from my account after I clicked a link in an SMS" },
+    { "id": "fl-2", "label": "loss", "lang": "hinglish", "flow": "emergency_loss", "text": "PIN daal diya tha galti se, ab 15000 debit ho gaye" }
+  ]
+}

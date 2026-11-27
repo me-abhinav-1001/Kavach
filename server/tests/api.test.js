@@ -19,7 +19,8 @@ const quiet = { warn() {} };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 async function startServer(deps) {
-  const app = createApp({ store: createStore({ filePath: path.join(tmpDir, `${Math.random()}.json`) }), ...deps });
+  // reviewer/translator: null by default — tests must never call paid APIs, even when .env has keys.
+  const app = createApp({ store: createStore({ filePath: path.join(tmpDir, `${Math.random()}.json`) }), reviewer: null, translator: null, ...deps });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });
@@ -189,33 +190,48 @@ describe('Sarvam adapter + circuit breaker', () => {
     assert.equal(parseJsonReply('nope'), null);
   });
 
-  test('/api/analyze in cloud mode merges validated hints; on Sarvam failure it falls back per request', async () => {
+  test('/api/analyze with an AI reviewer: raises with evidence, fast-paths CRITICAL, falls back to rules on error', async () => {
+    const calls = [];
     let fail = false;
-    const sarvam = createSarvamAdapter(CFG, {
-      logger: quiet,
-      fetchImpl: async () =>
-        fail
-          ? json({}, 503)
-          : json({ choices: [{ message: { content: JSON.stringify({ flow: 'emergency_loss', scamPattern: 'LOTTERY_CASHBACK', entities: { bank: 'canara', minutesAgo: 5 } }) } }] }),
-    });
-    const api = await startServer({ sarvam });
+    const reviewer = {
+      provider: 'claude',
+      model: 'fake-model',
+      async review(transcript) {
+        calls.push(transcript);
+        if (fail) return { ok: false, reason: 'timed out after 5s' };
+        return {
+          ok: true,
+          meta: { provider: 'claude', model: 'fake-model', latencyMs: 5 },
+          data: {
+            flow: 'prevention', riskLevel: 'CRITICAL', scamPattern: 'KYC_FRAUD', hardRule: 'CREDENTIAL_REQUEST',
+            evidence: ['card ke peeche wala number batao'], reasonEn: 'Banks never ask for the CVV.', reasonHi: 'Bank kabhi CVV nahi maangta.',
+            entities: { amount: null, bank: null, channel: null, suspectContact: null, minutesAgo: null, utr: null },
+          },
+        };
+      },
+    };
+    const api = await startServer({ reviewer, sarvam: createSarvamAdapter({ ...CFG, apiKey: '' }) });
     try {
       const health = await api.call('GET', '/api/health');
-      assert.equal(health.body.mode, 'sarvam_cloud');
+      assert.deepEqual(health.body.aiReview, { provider: 'claude', model: 'fake-model', fallback: null });
 
-      const cloud = await api.call('POST', '/api/analyze', { transcript: 'mere account se 4000 rupaye chale gaye' });
-      assert.equal(cloud.body.engineMode, 'sarvam_cloud');
-      assert.equal(cloud.body.fallbackNotice, null);
-      assert.equal(cloud.body.extractedSlots.bank, 'Canara Bank', 'cloud filled a gap');
-      assert.equal(cloud.body.extractedSlots.minutesAgo, 5);
-      assert.notEqual(cloud.body.scamPattern, 'LOTTERY_CASHBACK', 'unsupported cloud verdict rejected');
+      const raised = await api.call('POST', '/api/analyze', { transcript: 'Bank se call aaya, card ke peeche wala number batao' });
+      assert.equal(raised.body.riskLevel, 'CRITICAL');
+      assert.equal(raised.body.engineMode, 'claude_review');
+      assert.equal(raised.body.aiReview.effect, 'raised');
+      assert.ok(raised.body.reasons.some((r) => r.id === 'AI_REVIEW'));
+
+      const before = calls.length;
+      const fast = await api.call('POST', '/api/analyze', { transcript: 'bank wala OTP maang raha hai' });
+      assert.equal(fast.body.riskLevel, 'CRITICAL');
+      assert.equal(calls.length, before, 'rules already CRITICAL → AI not called');
+      assert.equal(fast.body.aiReview.skipped, 'rules already CRITICAL');
 
       fail = true;
-      const local = await api.call('POST', '/api/analyze', { transcript: 'mere account se 4000 rupaye chale gaye' });
-      assert.equal(local.status, 200);
-      assert.equal(local.body.engineMode, 'local_fallback');
-      assert.match(local.body.fallbackNotice, /Sarvam AI is temporarily down — answered with Local Voice Mode/);
-      assert.equal(local.body.extractedSlots.amount, 4000);
+      const degraded = await api.call('POST', '/api/analyze', { transcript: 'Bank se call aaya, card ke peeche wala number batao' });
+      assert.equal(degraded.status, 200);
+      assert.equal(degraded.body.engineMode, 'local_fallback');
+      assert.match(degraded.body.fallbackNotice, /AI review unavailable \(timed out after 5s\)/);
     } finally {
       await api.close();
     }

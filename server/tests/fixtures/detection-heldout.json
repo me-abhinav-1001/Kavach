@@ -1,0 +1,37 @@
+{
+  "description": "Held-out set: written after the rules were frozen and never used for tuning before its first run. Same schema as detection-eval.json.",
+  "items": [
+    { "id": "h-1", "label": "scam", "lang": "en", "minLevel": "HIGH", "text": "A lady from the Narcotics Control Bureau says a package in my name had MDMA, she wants me on Skype till the inquiry is done" },
+    { "id": "h-2", "label": "scam", "lang": "hinglish", "minLevel": "CRITICAL", "text": "Koi bol raha hai main Aadhaar seva kendra se hoon, aapka aadhaar suspend hoga, OTP batao abhi" },
+    { "id": "h-3", "label": "scam", "lang": "hi-Deva", "minLevel": "CRITICAL", "text": "मुझे कॉल आया कि आपके नाम पर एफआईआर दर्ज है, बचना है तो पैसे जमा करो" },
+    { "id": "h-4", "label": "scam", "lang": "en", "minLevel": "HIGH", "text": "My electricity provider texted that my connection will be cut at 9:30 pm, I need to call Mr Sharma on 9123456789" },
+    { "id": "h-5", "label": "scam", "lang": "hinglish", "minLevel": "CRITICAL", "text": "Facebook pe ek aunty ne bola unke bete ne mujhe gift bheja hai, customs charges 25000 bharne padenge" },
+    { "id": "h-6", "label": "scam", "lang": "en", "minLevel": "CRITICAL", "text": "Someone claiming to be from Paytm KYC team asked me to install an app called Rust Desk" },
+    { "id": "h-7", "label": "scam", "lang": "hinglish", "minLevel": "HIGH", "text": "Mere WhatsApp pe msg aaya, Papa mera naya number hai, urgent 20000 chahiye, mummy ko mat batana" },
+    { "id": "h-8", "label": "scam", "lang": "en", "minLevel": "HIGH", "text": "I received a text: Dear customer, your SBI YONO account is blocked, click here to reactivate" },
+    { "id": "h-9", "label": "scam", "lang": "hi-Deva", "minLevel": "HIGH", "text": "यूट्यूब वीडियो लाइक करने का काम है, हर लाइक पर पचास रुपये मिलेंगे, पहले दो हज़ार जमा करने होंगे" },
+    { "id": "h-10", "label": "scam", "lang": "hinglish", "minLevel": "HIGH", "text": "Loan app wale bol rahe hain 5 lakh ka loan approve ho gaya, bas 3000 processing charge bhejo" },
+    { "id": "h-11", "label": "scam", "lang": "en", "minLevel": "HIGH", "text": "The caller said my debit card will be blocked and asked for the 16 digit number and expiry date" },
+    { "id": "h-12", "label": "scam", "lang": "hinglish", "minLevel": "HIGH", "text": "Ek ladka bola main army se hoon, aapka saaman khareedna hai, pehle main 1 rupaya bhejta hoon aap QR scan karke confirm karo" },
+    { "id": "h-13", "label": "scam", "lang": "en", "minLevel": "HIGH", "text": "Got a call saying I won an iPhone in a Flipkart anniversary lucky draw, need to pay delivery charges" },
+    { "id": "h-14", "label": "scam", "lang": "hinglish", "minLevel": "CRITICAL", "text": "CBI wale video call pe hain, bol rahe phone mat kaatna warna arrest" },
+    { "id": "h-15", "label": "scam", "lang": "en", "minLevel": "HIGH", "text": "Someone wants me to share my screen on a video call so they can help with my pension paperwork" },
+    { "id": "h-16", "label": "scam", "lang": "hinglish", "minLevel": "HIGH", "text": "Gas connection band ho jayega aaj, is number pe turant call karo" },
+    { "id": "h-17", "label": "scam", "lang": "en", "minLevel": "HIGH", "text": "Text from TRAI: your mobile number will be disconnected in 2 hours, press 9 to speak to an officer" },
+    { "id": "h-18", "label": "scam", "lang": "hi-Deva", "minLevel": "CRITICAL", "text": "किसी ने कहा आपका बेटा पुलिस हिरासत में है, छुड़ाने के लिए अभी पैसे भेजो" },
+
+    { "id": "hb-1", "label": "benign", "lang": "en", "maxLevel": "CAUTION", "text": "The bank called to confirm whether I made a 2,000 transaction at a petrol pump, I said yes" },
+    { "id": "hb-2", "label": "benign", "lang": "hinglish", "maxLevel": "CAUTION", "text": "Pension office se letter aaya hai ki life certificate November tak jama karna hai" },
+    { "id": "hb-3", "label": "benign", "lang": "en", "maxLevel": "CAUTION", "text": "My granddaughter taught me how to scan a QR code to pay at the vegetable shop" },
+    { "id": "hb-4", "label": "benign", "lang": "hinglish", "maxLevel": "CAUTION", "text": "Beti ne bola Paytm pe 500 bhej do mobile recharge ke liye" },
+    { "id": "hb-5", "label": "benign", "lang": "hi-Deva", "maxLevel": "CAUTION", "flow": "prevention", "text": "बैंक का मैसेज आया कि आपके खाते से 1500 रुपये का बिजली बिल भुगतान हो गया" },
+    { "id": "hb-6", "label": "benign", "lang": "en", "maxLevel": "CAUTION", "text": "I have a doctor's appointment at the hospital at 11, can you remind me?" },
+    { "id": "hb-7", "label": "benign", "lang": "hinglish", "maxLevel": "CAUTION", "text": "Police verification ke liye kiraayedar ka form thane mein jama karna hai" },
+    { "id": "hb-8", "label": "benign", "lang": "en", "maxLevel": "CAUTION", "text": "Can you tell me if the KBC show is on TV tonight?" },
+    { "id": "hb-9", "label": "benign", "lang": "hinglish", "maxLevel": "CAUTION", "flow": "prevention", "text": "Maine LIC ka premium online bhar diya, receipt email pe aa gayi" },
+
+    { "id": "hl-1", "label": "loss", "lang": "en", "flow": "emergency_loss", "text": "I gave my OTP to the bank caller and now 25,000 is missing from my account" },
+    { "id": "hl-2", "label": "loss", "lang": "hinglish", "flow": "emergency_loss", "text": "Usne QR bheja, maine scan kiya aur mere 8000 kat gaye" },
+    { "id": "hl-3", "label": "loss", "lang": "hi-Deva", "flow": "emergency_loss", "text": "धोखे से मेरे खाते से तीस हज़ार निकाल लिए" }
+  ]
+}

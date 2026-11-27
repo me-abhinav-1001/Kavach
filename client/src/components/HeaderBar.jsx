@@ -69,6 +69,7 @@ export default function HeaderBar({ lang, onLangChange, health, onOpenFamily }) 
             : cloud
               ? pick(lang, 'Sarvam AI Cloud Voice chalu hai', 'Sarvam AI Cloud Voice active')
               : health?.notice ?? pick(lang, 'Local Voice Mode — Cloud AI key set nahi hai', 'Local Voice Mode — Cloud AI key not set')}
+          {health?.aiReview && <span className="ml-1 opacity-80">· {pick(lang, 'AI jaanch', 'AI review')}: {health.aiReview.model}</span>}
         </p>
       </div>
     </header>

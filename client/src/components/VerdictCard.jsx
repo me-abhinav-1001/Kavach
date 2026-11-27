@@ -1,5 +1,5 @@
-import { AlertTriangle, Ban, IndianRupee, MessageCircle, RotateCcw, ShieldAlert, ShieldCheck, Volume2 } from 'lucide-react';
-import { cx, pick } from '../lib/ui.js';
+import { AlertTriangle, Ban, ExternalLink, IndianRupee, MessageCircle, RotateCcw, ShieldAlert, ShieldCheck, ShieldQuestion, Volume2 } from 'lucide-react';
+import { cx, isRegionalLanguage, pick } from '../lib/ui.js';
 
 const STYLES = {
   CRITICAL: {
@@ -14,11 +14,17 @@ const STYLES = {
     Icon: AlertTriangle,
     heading: ['SAAVDHAAN! Yeh shaq wali baat hai', 'CAREFUL! This looks suspicious'],
   },
+  CAUTION: {
+    band: 'bg-blue-800 text-white',
+    ring: 'ring-blue-800',
+    Icon: ShieldQuestion,
+    heading: ['Thoda rukiye — pehle pakka kijiye', 'Pause — check before you act'],
+  },
   SAFE: {
     band: 'bg-emeraldx text-white',
     ring: 'ring-emeraldx',
     Icon: ShieldCheck,
-    heading: ['Koi jaana-pehchaana dhokha nahi dikha', 'No known scam pattern found'],
+    heading: ['Koi jaana-pehchaana khatra nahi dikha', 'No known warning signs'],
   },
 };
 
@@ -26,7 +32,7 @@ const STYLES = {
 export default function VerdictCard({ result, lang, onReplay, speaking, onEscalate, onReset, busy, familyName }) {
   const style = STYLES[result.riskLevel] ?? STYLES.HIGH;
   const { Icon } = style;
-  const showScamTitle = result.riskLevel !== 'SAFE';
+  const showScamTitle = ['HIGH', 'CRITICAL'].includes(result.riskLevel);
 
   return (
     <article className={cx('overflow-hidden rounded-3xl bg-white shadow-md ring-4', style.ring)} aria-labelledby="verdict-heading">
@@ -58,24 +64,50 @@ export default function VerdictCard({ result, lang, onReplay, speaking, onEscala
           <ul className="mt-2 space-y-2">
             {result.doNotRules.map((rule) => (
               <li key={rule} className="flex items-start gap-3 rounded-2xl bg-calm-panel px-4 py-3 text-lg ring-1 ring-slate-200">
-                <Ban aria-hidden className={cx('mt-1 h-5 w-5 shrink-0', result.riskLevel === 'SAFE' ? 'text-emeraldx' : 'text-crimson')} />
+                <Ban aria-hidden className={cx('mt-1 h-5 w-5 shrink-0', { SAFE: 'text-emeraldx', CAUTION: 'text-blue-800' }[result.riskLevel] ?? 'text-crimson')} />
                 <span>{rule}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        {result.matchedSignals?.length > 0 && (
-          <div>
-            <h3 className="text-base font-semibold text-ink-muted">{pick(lang, 'Humne yeh nishaan pakde:', 'Warning signs we caught:')}</h3>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {result.matchedSignals.slice(0, 8).map((s) => (
-                <li key={s} className="rounded-full bg-slate-100 px-3 py-1 text-base text-ink-soft ring-1 ring-slate-200">
-                  {s}
+        {result.riskLevel !== 'SAFE' && result.reasons?.length > 0 && (
+          <section aria-labelledby="why-heading">
+            <h3 id="why-heading" className="text-xl font-bold">
+              {pick(lang, 'Kavach ne yeh kyun kaha?', 'Why Kavach flagged this')}
+            </h3>
+            <ul className="mt-2 space-y-2">
+              {result.reasons.slice(0, 5).map((r) => (
+                <li key={r.id} className="rounded-2xl bg-calm-panel px-4 py-3 ring-1 ring-slate-200">
+                  {r.id === 'AI_REVIEW' && (
+                    <span className="mb-1 inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-indigo-900">
+                      {pick(lang, 'AI dusri raay', 'AI second opinion')}
+                    </span>
+                  )}
+                  <p className="text-lg font-semibold">{isRegionalLanguage(result.replyLanguage) && r.native ? r.native : pick(lang, r.hi, r.en)}</p>
+                  {r.evidence?.length > 0 && (
+                    <p className="text-base text-ink-soft">
+                      {pick(lang, 'Suna gaya', 'Heard')}: {r.evidence.map((e) => `“${e}”`).join(', ')}
+                    </p>
+                  )}
+                  {(r.whyHi || r.whyEn) && (
+                    <p className="text-base text-ink-soft">{isRegionalLanguage(result.replyLanguage) && r.whyNative ? r.whyNative : pick(lang, r.whyHi, r.whyEn)}</p>
+                  )}
+                  {r.source?.url && (
+                    <a
+                      href={r.source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-blue-800 underline underline-offset-2"
+                    >
+                      <ExternalLink aria-hidden className="h-3.5 w-3.5" />
+                      {pick(lang, 'Srot', 'Source')}: {r.source.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         )}
 
         <div className="grid gap-3 sm:grid-cols-2">

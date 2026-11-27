@@ -35,10 +35,19 @@ export const config = {
     apiKey: env('SARVAM_API_KEY'),
     baseUrl: env('SARVAM_BASE_URL', 'https://api.sarvam.ai'),
     timeoutMs: Number.parseInt(env('SARVAM_TIMEOUT_MS', '8000'), 10) || 8000,
-    sttModel: env('SARVAM_STT_MODEL', 'saarika:v2.5'),
-    chatModel: env('SARVAM_CHAT_MODEL', 'sarvam-m'),
-    ttsModel: env('SARVAM_TTS_MODEL', 'bulbul:v2'),
-    ttsSpeaker: env('SARVAM_TTS_SPEAKER', 'anushka'),
+    sttModel: env('SARVAM_STT_MODEL', 'saaras:v4'),
+    chatModel: env('SARVAM_CHAT_MODEL', 'sarvam-105b'),
+    ttsModel: env('SARVAM_TTS_MODEL', 'bulbul:v3'),
+    ttsSpeaker: env('SARVAM_TTS_SPEAKER', ''), // empty = per-language default voice
+  },
+  /** AI second opinion on scam risk. "auto" = Claude if ANTHROPIC_API_KEY is set, else Sarvam, else off. */
+  ai: {
+    provider: env('AI_PROVIDER', 'auto'),
+    anthropicKey: env('ANTHROPIC_API_KEY'),
+    claudeModel: env('CLAUDE_MODEL', 'claude-sonnet-5-5'),
+    claudeEffort: env('CLAUDE_EFFORT', 'low'),
+    sarvamModel: env('SARVAM_CHAT_MODEL', 'sarvam-105b'),
+    timeoutMs: Number.parseInt(env('AI_TIMEOUT_MS', '5000'), 10) || 5000,
   },
 };
 

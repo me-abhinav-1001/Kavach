@@ -14,6 +14,13 @@ import { call1930LinesDev } from './hindiSpeech.js';
 export const GOLDEN_HOUR_MINUTES = 60;
 export const RBI_CIRCULAR = 'DBR.No.Leg.BC.78/09.07.005/2017-18';
 
+/** How the money left — decides how the bank email is framed (see the comment on the email). */
+export const TRANSACTION_NATURE = {
+  unauthorised: 'Unauthorised — not made or approved by the account holder',
+  deceived: 'Authorised under deception — victim was tricked into paying or sharing OTP / PIN',
+  unclear: 'Fraudulent — exact mechanism not yet confirmed',
+};
+
 const IST_FORMAT = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata',
   day: '2-digit',
@@ -59,7 +66,7 @@ const or = (value, fallback) => (value === null || value === undefined || value 
  * @param {string} [p.sessionId]
  * @param {Date}   [p.now]
  */
-export function buildActionPacket({ slots, scam, familyContact, profile, transcripts = [], incidentAt, sessionId, now = new Date() }) {
+export function buildActionPacket({ slots, scam, familyContact, profile, transcripts = [], incidentAt, sessionId, transactionNature = 'unclear', now = new Date() }) {
   const minutesAgo = incidentAt ? Math.max(0, Math.round((now.getTime() - new Date(incidentAt).getTime()) / 60000)) : null;
   const effectiveIncidentAt = incidentAt ?? now.toISOString();
   const goldenHourRemainingMinutes = Math.max(0, GOLDEN_HOUR_MINUTES - (minutesAgo ?? 0));
@@ -102,6 +109,7 @@ export function buildActionPacket({ slots, scam, familyContact, profile, transcr
     ['Time of Fraud', incidentAt ? `${formatIST(incidentAt)} (reported ${timeEn})` : `Shortly before ${formatIST(now)}`],
     ['Suspect Contact / UPI ID', or(slots.suspectContact, 'Not known')],
     ['UTR / Transaction Ref', or(slots.utr, 'Not available — take from bank SMS / statement')],
+    ['Transaction Nature', TRANSACTION_NATURE[transactionNature] ?? TRANSACTION_NATURE.unclear],
     ['Action Requested', 'Immediate CFCFRMS lien / freeze on beneficiary (mule) accounts'],
     ['Victim Statement', narrative || 'N/A'],
   ];
@@ -111,9 +119,49 @@ export function buildActionPacket({ slots, scam, familyContact, profile, transcr
     `Prepared by Kavach${sessionId ? ` · ref ${sessionId.slice(0, 8)}` : ''} on ${formatIST(now)}`,
   ].join('\n');
 
-  // 3. RBI zero-liability dispute email.
+  // 3. Bank dispute email. Its legal framing depends on what happened, because RBI's
+  //    zero-liability protection (circular DBR.No.Leg.BC.78) covers UNAUTHORISED transactions —
+  //    third-party breaches reported within 3 working days. When the victim was deceived into
+  //    paying or sharing an OTP/PIN, the circular treats that as customer negligence, so the
+  //    email asks for a fraud complaint, a hold on the beneficiary's funds and recovery instead
+  //    of claiming automatic reversal.
   const victimName = profile?.name || '[Your Full Name]';
-  const bankDisputeSubject = `URGENT: Unauthorized transaction of ${slots.amount ? formatINR(slots.amount) : '[amount]'} — request to block, reverse & apply Zero Liability (RBI ${RBI_CIRCULAR})`;
+  const amountText = slots.amount ? formatINR(slots.amount) : '[amount]';
+  const nature = TRANSACTION_NATURE[transactionNature] ? transactionNature : 'unclear';
+  const subjects = {
+    unauthorised: `URGENT: Unauthorised transaction of ${amountText} — block, reverse and apply zero liability (RBI ${RBI_CIRCULAR})`,
+    deceived: `URGENT: Cyber fraud of ${amountText} — block account access, hold beneficiary funds and start recovery`,
+    unclear: `URGENT: Fraudulent transaction of ${amountText} — block, hold beneficiary funds and review liability (RBI ${RBI_CIRCULAR})`,
+  };
+  const openings = {
+    unauthorised: `I, ${victimName}, holder of account number [last 4 digits: XXXX], am reporting an electronic transaction that I did not make or authorise.`,
+    deceived: `I, ${victimName}, holder of account number [last 4 digits: XXXX], am reporting a cyber fraud. I was deceived by fraudsters (${scamTitle}) into making this payment or sharing my details.`,
+    unclear: `I, ${victimName}, holder of account number [last 4 digits: XXXX], am reporting a fraudulent transaction carried out by cyber fraudsters (${scamTitle}).`,
+  };
+  const requests = {
+    unauthorised: [
+      `I am notifying the bank within 3 working days. Under the RBI circular ${RBI_CIRCULAR} (Customer Protection – Limiting Liability of Customers in Unauthorised Electronic Banking Transactions), I request you to:`,
+      `1. Immediately block my UPI / card / net-banking access to prevent further debits.`,
+      `2. Raise a dispute and coordinate a lien / hold on the beneficiary account.`,
+      `3. Credit the disputed amount (shadow reversal) within 10 working days, as the circular requires.`,
+      `4. Share the complaint reference number and the transaction trail with me in writing.`,
+    ],
+    deceived: [
+      `I have reported this on the National Cyber Crime Helpline 1930 / cybercrime.gov.in. I request you to:`,
+      `1. Immediately block my UPI / card / net-banking access and change my credentials to prevent further debits.`,
+      `2. Register a fraud complaint and act on the 1930 / CFCFRMS request to put a lien / hold on the beneficiary (mule) account.`,
+      `3. Begin recovery of the amount under your fraud policy, and review my liability under RBI circular ${RBI_CIRCULAR} to the extent it applies.`,
+      `4. Share the complaint reference number and the transaction trail with me in writing.`,
+    ],
+    unclear: [
+      `I have reported this on the National Cyber Crime Helpline 1930 / cybercrime.gov.in. I request you to:`,
+      `1. Immediately block my UPI / card / net-banking access to prevent further debits.`,
+      `2. Register a fraud complaint and coordinate a lien / hold on the beneficiary account through CFCFRMS.`,
+      `3. Where any part of this transaction was unauthorised, apply zero / limited liability under RBI circular ${RBI_CIRCULAR}, including shadow credit within 10 working days.`,
+      `4. Share the complaint reference number and the transaction trail with me in writing.`,
+    ],
+  };
+  const bankDisputeSubject = subjects[nature];
   const bankDisputeBody = [
     `To,`,
     `The Branch Manager / Grievance Redressal Officer,`,
@@ -123,20 +171,16 @@ export function buildActionPacket({ slots, scam, familyContact, profile, transcr
     ``,
     `Dear Sir/Madam,`,
     ``,
-    `I, ${victimName}, holder of account number [last 4 digits: XXXX], wish to report an unauthorized electronic transaction that I did not authorise. I was deceived by a fraudster (${scamTitle}).`,
+    openings[nature],
     ``,
     `Transaction details:`,
-    `• Amount: ${slots.amount ? formatINR(slots.amount) : '[amount]'}`,
+    `• Amount: ${amountText}`,
     `• Mode: ${or(slots.channel, '[UPI / card / net banking]')}`,
     `• Date & time: ${incidentAt ? formatIST(incidentAt) : '[date & time]'}`,
     `• Beneficiary / fraudster contact: ${or(slots.suspectContact, '[not known]')}`,
     `• UTR / reference no.: ${or(slots.utr, '[from SMS / statement]')}`,
     ``,
-    `I have reported this fraud on the National Cyber Crime Helpline 1930 / cybercrime.gov.in. I am notifying the bank within 3 working days, and under the RBI circular ${RBI_CIRCULAR} on Customer Protection – Limiting Liability of Customers in Unauthorised Electronic Banking Transactions, I request you to:`,
-    `1. Immediately block my UPI / card / net-banking access to prevent further debits.`,
-    `2. Raise a dispute / chargeback and coordinate a lien on the beneficiary account.`,
-    `3. Credit the disputed amount (shadow reversal) within 10 working days as per the circular.`,
-    `4. Share the complaint reference number and transaction trail with me in writing.`,
+    ...requests[nature],
     ``,
     `Yours faithfully,`,
     `${victimName}`,
@@ -180,6 +224,7 @@ export function buildActionPacket({ slots, scam, familyContact, profile, transcr
     ncrpSummary,
     ncrpFields: Object.fromEntries(ncrpFields),
     bankDisputeSubject,
+    transactionNature: TRANSACTION_NATURE[transactionNature] ? transactionNature : 'unclear',
     bankDisputeBody,
     bankDisputeMailto,
     familyWhatsAppText,

@@ -53,6 +53,8 @@ const DICTIONARY = {
   'इलेक्ट्रिसिटी': 'electricity', 'पावर': 'power', 'कट': 'kat', 'वॉइस': 'voice', 'वॉयस': 'voice', 'सेम': 'same', 'क्लोन': 'clone',
   'मार्केटप्लेस': 'marketplace', 'क्विकर': 'quikr', 'पैन': 'pan', 'आधार': 'aadhaar', 'कार': 'car', 'होम': 'home', 'वर्क': 'work',
   'फ्रॉम': 'from', 'डेली': 'daily', 'अर्न': 'earn', 'हाई': 'high', 'फाइन': 'fine', 'पेमेंट': 'payment',
+  'पेंडिंग': 'pending', 'डिटेल्स': 'details', 'डिटेल': 'details', 'स्टेटस': 'status', 'रिडीम': 'redeem', 'प्रीमियम': 'premium',
+  'ब्रांच': 'branch', 'डॉक्यूमेंट्स': 'documents', 'जुर्माना': 'jurmana', 'पासवर्ड': 'password', 'सीवीवी': 'cvv',
   'आई': 'aayi',
   // Hindi words whose common Hinglish spelling differs from a literal transliteration
   'पहले': 'pehle', 'यह': 'yeh', 'ये': 'ye', 'वह': 'woh', 'वो': 'woh', 'है': 'hai', 'हैं': 'hain', 'में': 'mein', 'मैं': 'main',

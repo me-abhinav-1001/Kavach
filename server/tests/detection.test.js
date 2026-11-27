@@ -1,0 +1,241 @@
+/**
+ * Risk engine tests: hard rules, credential advice vs requests, false-alarm guards,
+ * transaction nature for the bank email, and the labelled evaluation sets.
+ */
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { assessRisk, classifyCredentialMentions, HARD_RULES } from '../engine/riskEngine.js';
+import { normalizeText } from '../engine/hinglishParser.js';
+import { analyzeTranscript, classifyTransactionNature } from '../engine/localAnalyzer.js';
+import { buildActionPacket } from '../engine/packetBuilder.js';
+import { runDetectionEval } from '../scripts/evalDetection.js';
+
+const risk = (text) => assessRisk(normalizeText(text));
+const fixture = (name) => JSON.parse(fs.readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8')).items;
+
+describe('Hard rules (each backed by an official source)', () => {
+  test('every hard rule cites a source URL', () => {
+    for (const rule of HARD_RULES) assert.match(rule.source.url, /^https:\/\//, rule.id);
+  });
+
+  const cases = [
+    ['PIN_TO_RECEIVE', 'buyer bol raha hai UPI PIN daalo toh paise aapke account mein aayenge'],
+    ['CREDENTIAL_REQUEST', 'bank wala OTP maang raha hai'],
+    ['DIGITAL_ARREST', 'CBI officer video call par hain aur paise transfer karne ko bol rahe hain'],
+    ['REMOTE_ACCESS', 'customer care ne AnyDesk download karne ko kaha'],
+    ['SAFE_ACCOUNT', 'unhone kaha saare paise RBI safe account mein daal do'],
+    ['SECRECY_WITH_DEMAND', 'kisi ko mat batana aur abhi 20,000 paise bhejo'],
+    ['PAY_TO_RECEIVE', 'aapne lottery jeeti hai, bas processing fee bharo'],
+  ];
+  for (const [rule, text] of cases) {
+    test(`${rule} → CRITICAL`, () => {
+      const r = risk(text);
+      assert.equal(r.level, 'CRITICAL');
+      assert.ok(r.rulesFired.some((f) => f.id === rule), `${rule} fired: ${r.rulesFired.map((f) => f.id)}`);
+      assert.ok(r.reasons.some((x) => x.id === rule && x.source?.url), 'reason carries its source');
+    });
+  }
+});
+
+describe('Credential mentions: request vs question vs advice', () => {
+  const kind = (text) => classifyCredentialMentions(normalizeText(text))[0]?.kind;
+  test('requests', () => {
+    assert.equal(kind('OTP batao jaldi'), 'request');
+    assert.equal(kind('they asked for my OTP'), 'request');
+    assert.equal(kind('ek aadmi bol raha hai mera ATM PIN bata do'), 'request');
+    assert.equal(kind('OTP batao aur kisi ko mat batana'), 'request');
+  });
+  test('questions from the user', () => {
+    assert.equal(kind('OTP aaya hai, daal doon kya?'), 'question');
+    assert.equal(kind('should I share my OTP with him?'), 'question');
+  });
+  test('advice and ordinary mentions are not requests', () => {
+    assert.equal(kind('OTP kisi ko mat batana'), 'advice');
+    assert.equal(kind('never share your OTP with anyone'), 'advice');
+    assert.equal(kind('I need to change my PIN'), 'mention');
+    assert.equal(kind('mujhe naya PIN chahiye'), 'mention');
+  });
+});
+
+describe('Ordinary life is not flagged', () => {
+  const benign = [
+    'Dukaan wale ne bola scan karo aur pay karo',
+    'Police station gaye the passport verification ke liye',
+    'Doctor ne operation ki date di hai agle hafte',
+    'Mera OTP nahi aa raha',
+    'How do I check my income tax refund status?',
+    'Can you tell me if the KBC show is on TV tonight?',
+    'My daughter asked me to install WhatsApp so we can video call',
+  ];
+  for (const text of benign) {
+    test(`"${text}" stays at or below CAUTION`, () => {
+      const a = analyzeTranscript(text);
+      assert.ok(['SAFE', 'CAUTION'].includes(a.scam.riskLevel), `${a.scam.riskLevel} (${a.scam.riskBasis})`);
+    });
+  }
+
+  test('a payment to family is not treated as money lost to fraud', () => {
+    assert.equal(analyzeTranscript('Beta, maine tumhe 5000 bhej diye hain').intent, 'prevention');
+    assert.equal(analyzeTranscript('Video call wale police ko 2 lakh transfer kar diya, fraud tha').intent, 'emergency_loss');
+  });
+});
+
+describe('Bank dispute email follows RBI liability rules', () => {
+  test('transaction nature is read from what the victim said', () => {
+    assert.equal(classifyTransactionNature(['mere account se 10,000 kat gaye']), 'unclear');
+    assert.equal(classifyTransactionNature(['maine OTP bata diya aur paise kat gaye']), 'deceived');
+    assert.equal(classifyTransactionNature(['I already sent 5000 to the buyer']), 'deceived');
+    assert.equal(classifyTransactionNature(["paise kat gaye, maine koi OTP nahi diya"]), 'unauthorised');
+  });
+
+  const packet = (nature) => buildActionPacket({ slots: { amount: 5000, bank: 'HDFC Bank' }, scam: null, transactionNature: nature });
+  test('unauthorised → claims zero liability and shadow credit', () => {
+    const p = packet('unauthorised');
+    assert.match(p.bankDisputeSubject, /apply zero liability/);
+    assert.match(p.bankDisputeBody, /did not make or authorise/);
+    assert.match(p.bankDisputeBody, /shadow reversal\) within 10 working days/);
+  });
+  test('deceived → no false zero-liability claim; asks for hold and recovery', () => {
+    const p = packet('deceived');
+    assert.doesNotMatch(p.bankDisputeSubject, /zero liability/i);
+    assert.doesNotMatch(p.bankDisputeBody, /did not make or authorise/);
+    assert.match(p.bankDisputeBody, /lien \/ hold on the beneficiary/);
+    assert.match(p.ncrpSummary, /Transaction Nature: Authorised under deception/);
+  });
+  test('unclear → zero liability only "where any part was unauthorised"', () => {
+    assert.match(packet('unclear').bankDisputeBody, /Where any part of this transaction was unauthorised/);
+  });
+});
+
+describe('Labelled evaluation sets', () => {
+  test('tuning set: every scam flagged, no false alarms, losses routed', () => {
+    const { metrics, rows } = runDetectionEval(fixture('detection-eval'));
+    const failures = rows.filter((r) => !r.pass).map((r) => `${r.id}: ${r.problems.join('; ')}`);
+    assert.deepEqual(failures, []);
+    assert.equal(metrics.scams.missed, 0);
+    assert.equal(metrics.benign.falseAlarms, 0);
+  });
+
+  test('held-out set: every scam flagged, no false alarms', () => {
+    const { metrics } = runDetectionEval(fixture('detection-heldout'));
+    assert.equal(metrics.scams.missed, 0);
+    assert.equal(metrics.benign.falseAlarms, 0);
+  });
+
+  test('fresh blind benchmark is reported, not tuned on', (t) => {
+    const { metrics } = runDetectionEval(fixture('detection-fresh'));
+    t.diagnostic(`fresh blind set (rules only): ${metrics.passed}/${metrics.total} pass, scams HIGH+ ${metrics.scams.atLeastHigh}/${metrics.scams.n}`);
+    assert.equal(metrics.total, 20);
+  });
+});
+
+describe('AI second opinion — merge policy (no network)', async () => {
+  const { mergeAiAssessment } = await import('../engine/localAnalyzer.js');
+  const ai = (over = {}) => ({
+    flow: 'prevention',
+    riskLevel: 'CRITICAL',
+    scamPattern: 'KYC_FRAUD',
+    hardRule: 'CREDENTIAL_REQUEST',
+    evidence: ['card ke peeche wala number batao'],
+    reasonEn: 'Banks never ask for the CVV.',
+    reasonHi: 'Bank kabhi CVV nahi maangta.',
+    entities: { amount: null, bank: null, channel: null, suspectContact: null, minutesAgo: null, utr: null },
+    ...over,
+  });
+  const text = 'Ek aadmi ne bola debit card expire ho gaya hai, card ke peeche wala number batao';
+
+  test('raises with verified evidence and a named hard rule', () => {
+    const base = analyzeTranscript(text);
+    const { analysis, aiEffect } = mergeAiAssessment(base, ai(), { provider: 'claude', model: 'claude-sonnet-5-5' });
+    assert.equal(aiEffect, 'raised');
+    assert.equal(analysis.scam.riskLevel, 'CRITICAL');
+    assert.equal(analysis.scam.playbookId, 'KYC_FRAUD');
+    const reason = analysis.scam.reasons.find((r) => r.id === 'AI_REVIEW');
+    assert.deepEqual(reason.evidence, ['card ke peeche wala number batao']);
+    assert.match(reason.source.url, /rbi/);
+  });
+
+  test('evidence that is not in the transcript is ignored (no hallucinated verdicts)', () => {
+    const base = analyzeTranscript('Mera beta Bangalore mein job karta hai');
+    const { analysis, aiEffect } = mergeAiAssessment(base, ai({ evidence: ['OTP batao abhi'] }));
+    assert.equal(analysis.scam.riskLevel, base.scam.riskLevel);
+    assert.equal(aiEffect, 'agreed');
+    assert.ok(!analysis.scam.reasons.some((r) => r.id === 'AI_REVIEW'));
+  });
+
+  test('CRITICAL without a named hard rule is capped at HIGH', () => {
+    const { analysis } = mergeAiAssessment(analyzeTranscript(text), ai({ hardRule: 'NONE' }));
+    assert.equal(analysis.scam.riskLevel, 'HIGH');
+  });
+
+  test('the AI can never lower a rule-based verdict', () => {
+    const critical = 'bank wala OTP maang raha hai';
+    const base = analyzeTranscript(critical);
+    assert.equal(base.scam.riskLevel, 'CRITICAL');
+    const { analysis, aiEffect } = mergeAiAssessment(base, ai({ riskLevel: 'SAFE', hardRule: 'NONE', evidence: [] }));
+    assert.equal(analysis.scam.riskLevel, 'CRITICAL');
+    assert.equal(aiEffect, 'ignored-lower');
+  });
+
+  test('quotes match across scripts and punctuation', () => {
+    const dev = 'बैंक से कॉल आया कि कार्ड के पीछे वाला नंबर बताओ';
+    const { analysis } = mergeAiAssessment(analyzeTranscript(dev), ai({ evidence: ['कार्ड के पीछे वाला नंबर बताओ!'] }));
+    assert.equal(analysis.scam.riskLevel, 'CRITICAL');
+  });
+
+  test('may escalate to money-lost with evidence, never de-escalate', () => {
+    const lost = analyzeTranscript('Money was taken from my account after I clicked a link in an SMS');
+    assert.equal(lost.intent, 'prevention');
+    const up = mergeAiAssessment(lost, ai({ flow: 'emergency_loss', evidence: ['Money was taken from my account'] }));
+    assert.equal(up.analysis.intent, 'emergency_loss');
+    const already = analyzeTranscript('mere account se 5000 kat gaye');
+    assert.equal(mergeAiAssessment(already, ai({ flow: 'prevention' })).analysis.intent, 'emergency_loss');
+  });
+
+  test('facts from the AI are validated against the transcript', () => {
+    const { analysis } = mergeAiAssessment(
+      analyzeTranscript('paise kat gaye, number 9876543210 se call aaya'),
+      ai({ entities: { amount: 7000, bank: 'hdfc', channel: null, suspectContact: '9999999999', minutesAgo: 15, utr: '111122223333' } }),
+    );
+    assert.equal(analysis.entities.amount, 7000);
+    assert.equal(analysis.entities.bank, 'HDFC Bank');
+    assert.equal(analysis.entities.minutesAgo, 15, 'a specific time is accepted');
+    assert.equal(analysis.entities.suspectContact, '9876543210');
+    assert.equal(analysis.entities.utr, null);
+  });
+});
+
+describe('Hard rules without a named scam type get their own warning', () => {
+  const cases = [
+    ['The bank employee is asking for my OTP', 'CREDENTIAL_REQUEST', /ever asks for your OTP/],
+    ['unhone kaha saare paise RBI safe account mein daal do', 'SAFE_ACCOUNT', /no such thing as a "safe account"/],
+    ['kisi ko mat batana aur abhi 20,000 paise bhejo', 'SECRECY_WITH_DEMAND', /keep it secret/],
+    // (Not the blind-set "policy matured, pay GST" item — that set is never tuned on.)
+    ['aapka loan approve ho gaya hai, bas processing fee bharo', 'PAY_TO_RECEIVE', /pay a fee, tax or charge first/],
+  ];
+  for (const [text, id, english] of cases) {
+    test(`${id}: specific warning in Hinglish, English and Devanagari`, async () => {
+      const { SessionManager } = await import('../engine/sessionManager.js');
+      const { createStore } = await import('../store/db.js');
+      const os = await import('node:os');
+      const path = await import('node:path');
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-rule-'));
+      const r = new SessionManager({ store: createStore({ filePath: path.join(dir, 's.json') }) }).processTurn({ transcript: text });
+      assert.equal(r.riskLevel, 'CRITICAL');
+      assert.equal(r.scamPattern, id);
+      assert.match(r.spokenReplyEnglish, english);
+      if (r.detectedLanguage === 'hi-IN') assert.match(r.spokenReplyDevanagari, /^रुकिए!/);
+      else assert.equal(r.spokenReplyDevanagari, null, 'English input gets an English voice reply');
+      fs.rmSync(dir, { recursive: true, force: true });
+    });
+  }
+});
+
+test('a model reading a vague "abhi" as 0 minutes is not trusted — Kavach asks instead', async () => {
+  const { mergeAiAssessment } = await import('../engine/localAnalyzer.js');
+  const base = analyzeTranscript('Abhi mere HDFC account se 18,000 kat gaye');
+  const ai = { flow: 'emergency_loss', riskLevel: 'CRITICAL', scamPattern: 'NONE', hardRule: 'NONE', evidence: [], reasonEn: '', reasonHi: '',
+    entities: { amount: null, bank: null, channel: null, suspectContact: null, minutesAgo: 0, utr: null } };
+  assert.equal(mergeAiAssessment(base, ai).analysis.entities.minutesAgo, null);
+});

@@ -15,7 +15,20 @@ import { PLAYBOOK_IDS } from '../engine/scamPlaybooks.js';
 const AUTH_COOLDOWN_MS = 10 * 60 * 1000;
 const SHORT_COOLDOWN_MS = 60 * 1000;
 const FAILURES_BEFORE_OPEN = 2;
-const TTS_MAX_CHARS = 1500;
+const TTS_MAX_CHARS = 2500; // Bulbul v3 REST limit
+const TTS_PACE = 0.9;
+const TTS_CACHE_LIMIT = 300;
+const TTS_STREAM_MAX_CHARS = 3500; // Bulbul HTTP-stream limit // a little slower than default for older listeners
+/** Bulbul v3 supports 11 languages; Odia is "od-IN" on the TTS API. */
+const TTS_LANGUAGE = {
+  'hi-IN': 'hi-IN', 'en-IN': 'en-IN', 'bn-IN': 'bn-IN', 'ta-IN': 'ta-IN', 'te-IN': 'te-IN', 'kn-IN': 'kn-IN',
+  'ml-IN': 'ml-IN', 'mr-IN': 'mr-IN', 'gu-IN': 'gu-IN', 'pa-IN': 'pa-IN', 'od-IN': 'od-IN', 'or-IN': 'od-IN',
+};
+/** Sarvam's recommended female v3 voice per language (Bulbul v3 best-practices table). */
+const TTS_VOICES = {
+  'hi-IN': 'priya', 'en-IN': 'ishita', 'bn-IN': 'roopa', 'ta-IN': 'ishita', 'te-IN': 'neha', 'kn-IN': 'neha',
+  'ml-IN': 'pooja', 'mr-IN': 'priya', 'gu-IN': 'priya', 'pa-IN': 'roopa', 'od-IN': 'ritu',
+};
 
 const EXTRACTION_PROMPT = `You extract facts for India's 1930 cyber-fraud helpline from what a frightened senior citizen said (Hindi, Hinglish or English).
 Return ONLY one JSON object, no prose, with exactly these keys:
@@ -57,6 +70,8 @@ export function parseJsonReply(content) {
 export function createSarvamAdapter(cfg, { fetchImpl = globalThis.fetch, now = () => Date.now(), logger = console } = {}) {
   const configured = Boolean(cfg?.apiKey);
   const breaker = { failures: 0, openUntil: 0, reason: null };
+  const ttsCache = new Map();
+  const mp3Cache = new Map();
 
   const status = () => {
     if (!configured) return { configured: false, available: false, reason: 'not configured' };
@@ -141,24 +156,80 @@ export function createSarvamAdapter(cfg, { fetchImpl = globalThis.fetch, now = (
       return recordSuccess({ transcript, languageCode: res.data.language_code ?? language });
     },
 
-    /** Sarvam Bulbul Text-to-Speech → base64 WAV. */
+    /**
+     * Streaming Bulbul v3: resolves as soon as Sarvam starts sending MP3 bytes, so playback can
+     * begin while the rest of the sentence is still being generated. Finished clips are cached.
+     * @returns {Promise<{ok:true, cached:Buffer}|{ok:true, body:ReadableStream, remember:(buf:Buffer)=>void}|{ok:false, reason}>}
+     */
+    async synthesizeStream(text, language = 'hi-IN') {
+      const languageCode = TTS_LANGUAGE[language] ?? 'hi-IN';
+      const speaker = cfg.ttsSpeaker || TTS_VOICES[languageCode] || 'priya';
+      const cacheKey = `mp3|${languageCode}|${speaker}|${text}`;
+      if (mp3Cache.has(cacheKey)) return { ok: true, cached: mp3Cache.get(cacheKey) };
+      if (!status().available) return { ok: false, reason: status().reason ?? 'is unavailable' };
+      let response;
+      try {
+        response = await fetchImpl(`${cfg.baseUrl}/text-to-speech/stream`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'api-subscription-key': cfg.apiKey },
+          signal: AbortSignal.timeout(cfg.timeoutMs),
+          body: JSON.stringify({
+            text: text.slice(0, TTS_STREAM_MAX_CHARS),
+            language_code: languageCode,
+            model: cfg.ttsModel,
+            speaker,
+            pace: TTS_PACE,
+            enable_preprocessing: true,
+            output_audio_codec: 'mp3',
+            output_audio_bitrate: '64k',
+            speech_sample_rate: 24000,
+          }),
+        });
+      } catch (err) {
+        return recordFailure(err?.name === 'TimeoutError' ? `timed out after ${cfg.timeoutMs / 1000}s` : 'could not be reached');
+      }
+      if (!response.ok || !response.body) {
+        const cooldown = response.status === 401 || response.status === 403 ? AUTH_COOLDOWN_MS : response.status === 429 ? SHORT_COOLDOWN_MS : undefined;
+        return recordFailure(reasonFor(response.status), cooldown);
+      }
+      recordSuccess(null);
+      return {
+        ok: true,
+        body: response.body,
+        remember: (buf) => {
+          if (mp3Cache.size >= TTS_CACHE_LIMIT) mp3Cache.delete(mp3Cache.keys().next().value);
+          mp3Cache.set(cacheKey, buf);
+        },
+      };
+    },
+
+    /** Sarvam Bulbul v3 Text-to-Speech → base64 WAV. Text should be in native script (Devanagari for Hindi). */
     async synthesize(text, language = 'hi-IN') {
+      const languageCode = TTS_LANGUAGE[language] ?? 'hi-IN';
+      const speaker = cfg.ttsSpeaker || TTS_VOICES[languageCode] || 'priya';
+      const cacheKey = `${languageCode}|${speaker}|${text}`;
+      // Kavach's warnings are mostly fixed sentences: replay them instantly from memory.
+      if (ttsCache.has(cacheKey)) return { ok: true, data: { ...ttsCache.get(cacheKey), cached: true } };
       const res = await call('/text-to-speech', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text: text.slice(0, TTS_MAX_CHARS),
-          target_language_code: language,
-          speaker: cfg.ttsSpeaker,
+          language_code: languageCode,
           model: cfg.ttsModel,
-          pace: 0.92,
-          enable_preprocessing: true,
+          speaker,
+          pace: TTS_PACE,
+          enable_preprocessing: true, // reads ₹, numbers and dates naturally
+          speech_sample_rate: 22050,
         }),
       });
       if (!res.ok) return res;
       const audio = res.data?.audios?.[0];
       if (typeof audio !== 'string' || !audio) return recordFailure('returned no audio');
-      return recordSuccess({ audioBase64: audio, mimeType: 'audio/wav' });
+      const result = { audioBase64: audio, mimeType: 'audio/wav' };
+      if (ttsCache.size >= TTS_CACHE_LIMIT) ttsCache.delete(ttsCache.keys().next().value);
+      ttsCache.set(cacheKey, result);
+      return recordSuccess(result);
     },
   };
 }

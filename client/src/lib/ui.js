@@ -38,3 +38,10 @@ export async function copyText(text) {
   document.body.removeChild(ta);
   return ok;
 }
+
+/** The 11 languages Kavach hears and speaks, named in their own script. */
+export const LANGUAGE_NAMES = {
+  'hi-IN': 'हिंदी', 'en-IN': 'English', 'bn-IN': 'বাংলা', 'ta-IN': 'தமிழ்', 'te-IN': 'తెలుగు', 'kn-IN': 'ಕನ್ನಡ',
+  'ml-IN': 'മലയാളം', 'mr-IN': 'मराठी', 'gu-IN': 'ગુજરાતી', 'pa-IN': 'ਪੰਜਾਬੀ', 'od-IN': 'ଓଡ଼ିଆ',
+};
+export const isRegionalLanguage = (code) => Boolean(code) && !['hi-IN', 'en-IN'].includes(code) && Boolean(LANGUAGE_NAMES[code]);

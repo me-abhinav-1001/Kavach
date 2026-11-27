@@ -71,8 +71,8 @@ function fuzzyBody(phrase) {
     if (ch === 'a') out += 'a{1,2}';
     else if (ch === 'i') out += '(?:i{1,2}|ee)';
     else if (ch === 'u') out += '(?:u{1,2}|oo)';
-    else if (ch === 'f') out += '(?:f|ph)';
-    else if (ch === 'v') out += '[vw]';
+    else if (ch === 'f') out += '(?:f|ph){1,2}';
+    else if (ch === 'v') out += '[vw]{1,2}';
     else if (/[b-df-hj-np-tv-z]/.test(ch)) out += `${ch}{1,2}`;
     else out += escapeRegex(ch);
     prevVowel = vowel;

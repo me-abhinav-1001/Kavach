@@ -8,9 +8,12 @@
  * the user explicitly corrects them.
  */
 import { randomUUID } from 'node:crypto';
-import { analyzeTranscript, mergeCloudHints } from './localAnalyzer.js';
+import { analyzeTranscript, classifyTransactionNature, mergeAiAssessment, mergeCloudHints } from './localAnalyzer.js';
 import { formatINR, isUnknownAnswer } from './hinglishParser.js';
 import { GENERIC_LOSS_PATTERN, SAFE_PATTERN, SUSPICIOUS_PATTERN, getPlaybook } from './scamPlaybooks.js';
+import { levelRank } from './riskEngine.js';
+
+const mergeReasons = (a = [], b = []) => [...a, ...b.filter((r) => !a.some((x) => x.id === r.id))];
 import { buildActionPacket, buildPreventionFamilyAlert } from './packetBuilder.js';
 import { WARNINGS_DEV, amountWarningDev, followUpQuestionDev, packetReadyDev } from './hindiSpeech.js';
 
@@ -104,7 +107,7 @@ export class SessionManager {
   /**
    * Processes one user turn and returns the API response body (minus transport fields).
    */
-  processTurn({ sessionId, transcript = '', language = 'hi-IN', forceFlow = null, skipFollowUp = false, cloudHints = null }) {
+  processTurn({ sessionId, transcript = '', language = 'hi-IN', forceFlow = null, skipFollowUp = false, cloudHints = null, aiAssessment = null }) {
     const text = String(transcript ?? '').slice(0, MAX_TRANSCRIPT_CHARS).trim();
     const existing = this.getSession(sessionId);
     const session = existing ? structuredClone(existing) : this.createSession(language);
@@ -114,7 +117,12 @@ export class SessionManager {
     // 1. Analyse this utterance (local first, then validated cloud hints).
     let analysis = analyzeTranscript(text, { language });
     let usedCloud = false;
+    let aiEffect = null;
     if (cloudHints) ({ analysis, usedCloud } = mergeCloudHints(analysis, cloudHints));
+    if (aiAssessment?.data) {
+      ({ analysis, aiEffect } = mergeAiAssessment(analysis, aiAssessment.data, aiAssessment.meta ?? {}, { extraTexts: aiAssessment.extraTexts }));
+      usedCloud = true;
+    }
     const lang = text ? analysis.detectedLanguage : session.language || language;
     session.language = lang;
     if (text) session.transcripts.push(text);
@@ -134,14 +142,23 @@ export class SessionManager {
 
     // 3. Keep the strongest scam pattern seen across the conversation.
     //    A follow-up answer like "10 minute pehle" carries no scam signal and must not erase it.
+    //    Risk level and scam type are tracked separately: the session keeps its highest risk
+    //    level, and the best-supported scam type (playbook), from any turn.
     const scam = analysis.scam;
-    const isRealPattern = ![SAFE_PATTERN.id, SUSPICIOUS_PATTERN.id].includes(scam.id);
     const prev = session.scam;
-    const isStronger =
-      !prev ||
-      (isRealPattern && (!prev.isPlaybook || scam.score > prev.score)) ||
-      (!prev.isPlaybook && prev.id === SAFE_PATTERN.id && scam.id === SUSPICIOUS_PATTERN.id);
-    if (isStronger && (text || !prev)) session.scam = { ...scam, isPlaybook: isRealPattern };
+    if (!prev) session.scam = { ...scam };
+    else if (text) {
+      const next = { ...prev };
+      if (levelRank(scam.riskLevel) > levelRank(prev.riskLevel)) {
+        Object.assign(next, { id: scam.id, title: scam.title, titleHi: scam.titleHi, riskLevel: scam.riskLevel, riskBasis: scam.riskBasis });
+      }
+      if (scam.playbookId && (!prev.playbookId || scam.playbookScore > prev.playbookScore)) {
+        Object.assign(next, { playbookId: scam.playbookId, playbookScore: scam.playbookScore });
+      }
+      next.reasons = mergeReasons(prev.reasons, scam.reasons);
+      next.matchedSignals = [...new Set([...(prev.matchedSignals ?? []), ...(scam.matchedSignals ?? [])])];
+      session.scam = next;
+    }
 
     // 4. Merge slots.
     const turnCorrections = [...analysis.correctionsApplied];
@@ -155,6 +172,9 @@ export class SessionManager {
     const base = {
       sessionId: session.id,
       usedCloud,
+      aiReview: aiAssessment
+        ? { used: Boolean(aiAssessment.data), effect: aiEffect, provider: aiAssessment.meta?.provider ?? null, model: aiAssessment.meta?.model ?? null, latencyMs: aiAssessment.meta?.latencyMs ?? null, skipped: aiAssessment.skipped ?? null, error: aiAssessment.error ?? null }
+        : null,
       detectedLanguage: lang,
       transcript: text,
       correctionsApplied: [...session.corrections],
@@ -235,10 +255,11 @@ export class SessionManager {
   preventionTurn(session, { lang, now }) {
     const key = langKey(lang);
     const scam = session.scam ?? { id: SAFE_PATTERN.id, riskLevel: 'SAFE', title: SAFE_PATTERN.title };
-    const pattern = scam.id === SAFE_PATTERN.id ? SAFE_PATTERN : scam.id === SUSPICIOUS_PATTERN.id ? SUSPICIOUS_PATTERN : getPlaybook(scam.id);
+    const pattern = getPlaybook(scam.id) ?? SUSPICIOUS_PATTERN;
     const amount = session.slots.amount;
+    const isAlarm = levelRank(scam.riskLevel) >= levelRank('HIGH');
     const amountLine =
-      scam.riskLevel !== 'SAFE' && amount
+      isAlarm && amount
         ? { hi: ` Yeh ${formatINR(amount)} bilkul mat bhejiye.`, en: ` Do not send this ${formatINR(amount)}.` }
         : { hi: '', en: '' };
     const spokenReplyEnglish = `${pattern.warning.en}${amountLine.en}`;
@@ -247,9 +268,9 @@ export class SessionManager {
       key === 'en' ? null : `${WARNINGS_DEV[pattern.id] ?? WARNINGS_DEV.SUSPICIOUS_REQUEST}${amountLine.hi ? amountWarningDev(amount) : ''}`;
     const profile = this.store.getProfile();
     const familyContact = this.store.getFamilyContact();
-    const familyAlert = buildPreventionFamilyAlert({ scam: { title: scam.title }, amount: scam.riskLevel !== 'SAFE' ? amount : null, profile, familyContact, now });
+    const familyAlert = buildPreventionFamilyAlert({ scam: { title: scam.title }, amount: isAlarm ? amount : null, profile, familyContact, now });
 
-    if (scam.riskLevel !== 'SAFE') {
+    if (isAlarm) {
       session.incidentId = session.incidentId ?? randomUUID();
       this.store.upsertIncident({
         id: session.incidentId,
@@ -270,6 +291,8 @@ export class SessionManager {
     return {
       flow: 'prevention',
       riskLevel: scam.riskLevel,
+      riskBasis: scam.riskBasis,
+      reasons: scam.reasons ?? [],
       scamPattern: scam.id,
       scamTitle: scam.title,
       scamTitleHi: scam.titleHi,
@@ -291,11 +314,13 @@ export class SessionManager {
 
   emergencyTurn(session, { skipFollowUp, lang, now }) {
     const key = langKey(lang);
-    const pattern = session.scam?.isPlaybook ? getPlaybook(session.scam.id) : GENERIC_LOSS_PATTERN;
+    const pattern = session.scam?.playbookId ? getPlaybook(session.scam.playbookId) : GENERIC_LOSS_PATTERN;
     const missing = this.missingSlots(session);
     const common = {
       flow: 'emergency_loss',
       riskLevel: 'CRITICAL',
+      riskBasis: 'money already lost',
+      reasons: session.scam?.reasons ?? [],
       scamPattern: pattern.id,
       scamTitle: pattern.title,
       scamTitleHi: pattern.titleHi,
@@ -338,6 +363,7 @@ export class SessionManager {
       transcripts: session.transcripts,
       incidentAt: session.incidentAt,
       sessionId: session.id,
+      transactionNature: classifyTransactionNature(session.transcripts),
       now,
     });
     session.completed = true;

@@ -13,19 +13,32 @@ import { config, LOCAL_FALLBACK_NOTICE } from './config.js';
 import { createStore, validateFamilyContact } from './store/db.js';
 import { SessionManager } from './engine/sessionManager.js';
 import { createSarvamAdapter } from './adapters/sarvamAdapter.js';
+import { createAiReviewer } from './adapters/aiReviewer.js';
+import { createTranslator, isRegional } from './adapters/translator.js';
+import { attachSttProxy } from './realtime/sttProxy.js';
+import { analyzeTranscript } from './engine/localAnalyzer.js';
 
+/** The 11 languages Kavach can hear AND speak (Bulbul v3 voices). */
 const SUPPORTED_LANGUAGES = new Set(['hi-IN', 'en-IN', 'bn-IN', 'ta-IN', 'te-IN', 'mr-IN', 'gu-IN', 'kn-IN', 'ml-IN', 'pa-IN', 'od-IN']);
-const normalizeLanguage = (lang) => (SUPPORTED_LANGUAGES.has(lang) ? lang : 'hi-IN');
+const normalizeLanguage = (lang) => {
+  const code = lang === 'or-IN' ? 'od-IN' : lang;
+  return SUPPORTED_LANGUAGES.has(code) ? code : 'hi-IN';
+};
 
 /**
- * @param {{ store?: object, sarvam?: object, now?: () => Date }} [deps] injectable for tests
+ * @param {{ store?: object, sarvam?: object, reviewer?: object|null, translator?: object|null, now?: () => Date }} [deps] injectable for tests
  */
 export function createApp(deps = {}) {
   const store = deps.store ?? createStore({ filePath: config.dataFile });
   const sarvam = deps.sarvam ?? createSarvamAdapter(config.sarvam);
   const sessions = new SessionManager({ store, now: deps.now });
+  const reviewer =
+    deps.reviewer !== undefined ? deps.reviewer : createAiReviewer({ ...config.ai, sarvamKey: config.sarvam.apiKey, sarvamBaseUrl: config.sarvam.baseUrl });
+  const translator =
+    deps.translator !== undefined ? deps.translator : config.sarvam.apiKey ? createTranslator({ apiKey: config.sarvam.apiKey, baseUrl: config.sarvam.baseUrl }) : null;
 
   const app = express();
+  app.locals.sarvam = sarvam;
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 } });
@@ -41,7 +54,14 @@ export function createApp(deps = {}) {
 
   app.get('/api/health', (_req, res) => {
     const { mode, sarvamConfigured, notice } = engineStatus();
-    res.json({ status: 'ok', app: config.appName, mode, sarvamConfigured, notice });
+    res.json({
+      status: 'ok',
+      app: config.appName,
+      mode,
+      sarvamConfigured,
+      notice,
+      aiReview: reviewer ? { provider: reviewer.provider, model: reviewer.model, fallback: reviewer.fallback ?? null } : null,
+    });
   });
 
   app.get('/api/state', (_req, res) => {
@@ -66,22 +86,86 @@ export function createApp(deps = {}) {
         return res.status(400).json({ error: 'transcript is required' });
       }
 
-      // Optional cloud NLU — validated against the deterministic engine inside the session manager.
-      let cloudHints = null;
-      let cloudError = null;
-      if (transcript && sarvam.status().available) {
-        const result = await sarvam.extract(transcript, language);
-        if (result.ok) cloudHints = result.data;
-        else cloudError = result.reason;
+      // Regional languages: the rule engine reads an English translation; the AI reads the
+      // senior's own words; replies are translated back below.
+      const regional = Boolean(translator) && isRegional(language);
+      let analysisText = transcript;
+      let translationNotice = null;
+      if (regional && transcript) {
+        const t = await translator.translate(transcript, { from: language, to: 'en-IN', mode: 'formal' });
+        if (t.ok) analysisText = t.text;
+        else translationNotice = `Translation unavailable (${t.reason}) — analysed the original words`;
       }
 
-      const turn = sessions.processTurn({ sessionId, transcript, language, forceFlow, skipFollowUp, cloudHints });
+      // AI second opinion — only when it can change the outcome. The rules always run first;
+      // the merge policy (localAnalyzer.mergeAiAssessment) lets the AI raise, never lower.
+      let aiAssessment = null;
+      if (transcript && reviewer) {
+        const preview = analyzeTranscript(analysisText, { language: regional ? 'en-IN' : language });
+        const inEmergency = sessionId && sessions.getSession(sessionId)?.flow === 'emergency_loss';
+        const factsFound = Object.values(preview.entities).some((v) => v !== null);
+        if (!forceFlow && preview.intent === 'prevention' && preview.scam.riskLevel === 'CRITICAL') {
+          aiAssessment = { data: null, skipped: 'rules already CRITICAL' }; // fast path: answer instantly
+        } else if (inEmergency && factsFound) {
+          aiAssessment = { data: null, skipped: 'follow-up answer already understood' };
+        } else {
+          const result = await reviewer.review(transcript, language);
+          aiAssessment = result.ok ? { data: result.data, meta: result.meta } : { data: null, error: result.reason, meta: result.meta };
+          if (regional) aiAssessment.extraTexts = [transcript]; // quotes may be in the original script
+        }
+      }
+
+      const turn = sessions.processTurn({
+        sessionId,
+        transcript: analysisText,
+        language: regional ? 'en-IN' : language,
+        forceFlow,
+        skipFollowUp,
+        aiAssessment,
+      });
       const { usedCloud, ...rest } = turn;
+      rest.replyLanguage = String(rest.detectedLanguage).startsWith('en') ? 'en-IN' : 'hi-IN';
+      if (regional) {
+        rest.transcript = transcript;
+        rest.transcriptEnglish = analysisText;
+        rest.detectedLanguage = language;
+        const reasons = rest.reasons ?? [];
+        const strings = [
+          rest.spokenReplyEnglish,
+          ...(rest.doNotRulesEnglish ?? []),
+          ...reasons.map((r) => r.en),
+          ...reasons.map((r) => r.whyEn ?? ''),
+        ];
+        const out = await translator.translateAll(strings, { from: 'en-IN', to: language });
+        if (out.ok) {
+          const [reply, ...restStrings] = out.texts;
+          const rules = restStrings.slice(0, rest.doNotRulesEnglish?.length ?? 0);
+          const reasonTexts = restStrings.slice(rules.length, rules.length + reasons.length);
+          const whyTexts = restStrings.slice(rules.length + reasons.length);
+          rest.spokenReply = reply;
+          rest.doNotRules = rules;
+          // Evidence quotes come from the English translation, not the senior's words, so they are dropped here.
+          rest.reasons = reasons.map((r, i) => ({ ...r, native: reasonTexts[i], whyNative: r.whyEn ? whyTexts[i] : undefined, evidence: undefined }));
+          rest.spokenReplyDevanagari = null;
+          rest.replyLanguage = language;
+        } else {
+          translationNotice = 'Reply translation unavailable — answering in English';
+        }
+      }
       const status = engineStatus();
+      const aiProvider = aiAssessment?.meta?.provider;
       return res.json({
         ...rest,
-        engineMode: usedCloud ? 'sarvam_cloud' : 'local_fallback',
-        fallbackNotice: usedCloud ? null : cloudError ? `Sarvam AI ${cloudError} — answered with Local Voice Mode` : status.notice ?? LOCAL_FALLBACK_NOTICE,
+        engineMode: usedCloud ? (aiProvider === 'claude' ? 'claude_review' : 'sarvam_cloud') : 'local_fallback',
+        fallbackNotice: translationNotice
+          ? translationNotice
+          : usedCloud
+          ? null
+          : aiAssessment?.error
+            ? `AI review unavailable (${aiAssessment.error}) — answered with Kavach's rules`
+            : reviewer
+              ? null
+              : status.notice ?? LOCAL_FALLBACK_NOTICE,
       });
     } catch (err) {
       return next(err);
@@ -119,6 +203,32 @@ export function createApp(deps = {}) {
     }
   });
 
+  // Streaming voice: GET so an <audio> element can start playing while bytes are still arriving.
+  app.get('/api/tts/stream', async (req, res, next) => {
+    try {
+      const text = typeof req.query.text === 'string' ? req.query.text.trim().slice(0, 1500) : '';
+      const language = normalizeLanguage(req.query.language);
+      if (!text) return res.status(400).json({ error: 'text is required' });
+      if (!sarvam.status().available) return res.status(503).json({ mode: 'local_fallback', error: 'cloud voice unavailable' });
+      const result = await sarvam.synthesizeStream(text, language);
+      if (!result.ok) return res.status(502).json({ mode: 'local_fallback', error: `Sarvam TTS ${result.reason}` });
+      res.set({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' });
+      if (result.cached) return res.end(result.cached);
+      const chunks = [];
+      for await (const chunk of result.body) {
+        const buf = Buffer.from(chunk);
+        chunks.push(buf);
+        res.write(buf);
+      }
+      res.end();
+      result.remember(Buffer.concat(chunks));
+      return undefined;
+    } catch (err) {
+      if (res.headersSent) return res.end();
+      return next(err);
+    }
+  });
+
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
   // Built React client (single container: same origin, same port).
@@ -150,6 +260,12 @@ if (isMain) {
   const server = app.listen(config.port, '0.0.0.0', () => {
     const mode = config.sarvam.apiKey ? 'Sarvam AI cloud mode (with local fallback)' : 'Zero-Key Local Voice Mode';
     console.log(`[${config.appName}] listening on http://localhost:${config.port} — ${mode}`);
+  });
+  // Realtime speech-to-text relay (browser ⇄ Sarvam Saaras v4) on the same port.
+  attachSttProxy(server, {
+    apiKey: config.sarvam.apiKey,
+    baseUrl: config.sarvam.baseUrl,
+    isAvailable: () => app.locals.sarvam.status().available,
   });
   const shutdown = () => server.close(() => process.exit(0));
   process.on('SIGTERM', shutdown);

@@ -1,0 +1,16 @@
+services:
+  kavach:
+    build: .
+    image: kavach:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      # Optional. Empty by default → app boots in Zero-Key Local Voice Mode.
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+    volumes:
+      - kavach-data:/app/server/data
+    restart: unless-stopped
+
+volumes:
+  kavach-data:

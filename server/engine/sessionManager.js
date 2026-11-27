@@ -1,0 +1,403 @@
+/**
+ * Multi-turn slot-filling state machine.
+ *
+ * Prevention (Flow A): one turn → verdict card.
+ * Emergency (Flow B): gather the five facts the 1930 operator needs, asking at most
+ * one calm question (covering ≤ 2 related facts) per turn, then build the
+ * Golden-Hour Freeze Packet. Already-confirmed facts are never overwritten unless
+ * the user explicitly corrects them.
+ */
+import { randomUUID } from 'node:crypto';
+import { analyzeTranscript, mergeCloudHints } from './localAnalyzer.js';
+import { formatINR, isUnknownAnswer } from './hinglishParser.js';
+import { GENERIC_LOSS_PATTERN, SAFE_PATTERN, SUSPICIOUS_PATTERN, getPlaybook } from './scamPlaybooks.js';
+import { buildActionPacket, buildPreventionFamilyAlert } from './packetBuilder.js';
+import { WARNINGS_DEV, amountWarningDev, followUpQuestionDev, packetReadyDev } from './hindiSpeech.js';
+
+export const REQUIRED_SLOTS = ['amount', 'bank', 'channel', 'timeElapsed', 'suspectContact'];
+export const MAX_FOLLOW_UP_TURNS = 2;
+const MAX_TRANSCRIPT_CHARS = 2000;
+
+/** Which missing facts are natural to ask about together. */
+const RELATED_SLOTS = {
+  amount: ['bank', 'channel'],
+  bank: ['channel', 'amount'],
+  channel: ['bank'],
+  timeElapsed: ['suspectContact'],
+  suspectContact: ['timeElapsed'],
+};
+
+const QUESTION_FRAGMENTS = {
+  amount: { hi: 'kitne rupaye kate', en: 'how much money was taken' },
+  bank: { hi: 'kis bank ke khaate se paisa gaya', en: 'which bank account the money went from' },
+  channel: { hi: 'paisa kaise gaya — PhonePe, Google Pay, UPI, card ya net banking se', en: 'how it was paid — PhonePe, Google Pay, UPI, card or net banking' },
+  timeElapsed: { hi: 'paisa kitni der pehle kata', en: 'how long ago the money was debited' },
+  suspectContact: { hi: 'scammer ka phone number ya UPI ID kya tha', en: "what was the scammer's phone number or UPI ID" },
+};
+
+const SLOT_LABELS = { amount: 'Amount', bank: 'Bank', channel: 'Payment mode', timeElapsed: 'Time', suspectContact: 'Scammer number', utr: 'UTR' };
+
+const EMERGENCY_DO_NOT = {
+  hi: [
+    '"Paisa wapas dilaane" wale kisi bhi agent ko paise mat dijiye',
+    'Ab koi bhi OTP ya PIN kisi ko mat bataiye',
+    'Bank ka SMS aur call log delete mat kijiye — yeh saboot hai',
+  ],
+  en: [
+    "Do NOT pay anyone who promises to 'recover' your money",
+    'Do NOT share any more OTPs or PINs with anyone',
+    'Do NOT delete the bank SMS or call log — it is evidence',
+  ],
+};
+
+const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const langKey = (lang) => (String(lang).toLowerCase().startsWith('en') ? 'en' : 'hi');
+
+const formatSlotValue = (slot, value) => (slot === 'amount' ? formatINR(value) : value);
+
+export class SessionManager {
+  /**
+   * @param {{ store: ReturnType<import('../store/db.js').createStore>, now?: () => Date }} deps
+   */
+  constructor({ store, now = () => new Date() }) {
+    this.store = store;
+    this.now = now;
+    this.sessions = new Map();
+  }
+
+  getSession(id) {
+    if (!id) return null;
+    if (this.sessions.has(id)) return this.sessions.get(id);
+    const persisted = this.store.getSession(id);
+    if (persisted) this.sessions.set(id, persisted);
+    return persisted;
+  }
+
+  createSession(language) {
+    const nowIso = this.now().toISOString();
+    return {
+      id: randomUUID(),
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      language,
+      flow: null,
+      scam: null,
+      slots: { amount: null, bank: null, channel: null, timeElapsed: null, minutesAgo: null, suspectContact: null, utr: null },
+      slotSource: {},
+      incidentAt: null,
+      unknownSlots: [],
+      lastAskedSlots: [],
+      followUpTurns: 0,
+      corrections: [],
+      transcripts: [],
+      completed: false,
+      incidentId: null,
+    };
+  }
+
+  save(session) {
+    session.updatedAt = this.now().toISOString();
+    this.sessions.set(session.id, session);
+    this.store.saveSession(session);
+  }
+
+  /**
+   * Processes one user turn and returns the API response body (minus transport fields).
+   */
+  processTurn({ sessionId, transcript = '', language = 'hi-IN', forceFlow = null, skipFollowUp = false, cloudHints = null }) {
+    const text = String(transcript ?? '').slice(0, MAX_TRANSCRIPT_CHARS).trim();
+    const existing = this.getSession(sessionId);
+    const session = existing ? structuredClone(existing) : this.createSession(language);
+    if (!existing && sessionId && /^[\w-]{8,64}$/.test(sessionId)) session.id = sessionId;
+    const now = this.now();
+
+    // 1. Analyse this utterance (local first, then validated cloud hints).
+    let analysis = analyzeTranscript(text, { language });
+    let usedCloud = false;
+    if (cloudHints) ({ analysis, usedCloud } = mergeCloudHints(analysis, cloudHints));
+    const lang = text ? analysis.detectedLanguage : session.language || language;
+    session.language = lang;
+    if (text) session.transcripts.push(text);
+
+    // 2. Decide the flow. Once an emergency, always an emergency.
+    const previousFlow = session.flow;
+    if (forceFlow === 'emergency_loss' || forceFlow === 'prevention') session.flow = forceFlow;
+    else if (session.flow !== 'emergency_loss') session.flow = analysis.intent;
+    const flowChanged = previousFlow === 'prevention' && session.flow === 'emergency_loss';
+    if (flowChanged) {
+      session.followUpTurns = 0;
+      // The earlier "blocked" log entry is no longer true — money has gone.
+      if (session.incidentId) {
+        this.store.upsertIncident({ id: session.incidentId, flow: 'emergency_loss', status: 'in_progress', outcome: 'Money reported lost — collecting 1930 details.' });
+      }
+    }
+
+    // 3. Keep the strongest scam pattern seen across the conversation.
+    //    A follow-up answer like "10 minute pehle" carries no scam signal and must not erase it.
+    const scam = analysis.scam;
+    const isRealPattern = ![SAFE_PATTERN.id, SUSPICIOUS_PATTERN.id].includes(scam.id);
+    const prev = session.scam;
+    const isStronger =
+      !prev ||
+      (isRealPattern && (!prev.isPlaybook || scam.score > prev.score)) ||
+      (!prev.isPlaybook && prev.id === SAFE_PATTERN.id && scam.id === SUSPICIOUS_PATTERN.id);
+    if (isStronger && (text || !prev)) session.scam = { ...scam, isPlaybook: isRealPattern };
+
+    // 4. Merge slots.
+    const turnCorrections = [...analysis.correctionsApplied];
+    this.mergeSlots(session, analysis, turnCorrections, now);
+    if (text && session.lastAskedSlots.length && isUnknownAnswer(text)) {
+      for (const slot of session.lastAskedSlots) if (session.slots[slot] === null && !session.unknownSlots.includes(slot)) session.unknownSlots.push(slot);
+    }
+    session.corrections.push(...turnCorrections.filter((c) => !session.corrections.includes(c)));
+    this.refreshMinutesAgo(session, now);
+
+    const base = {
+      sessionId: session.id,
+      usedCloud,
+      detectedLanguage: lang,
+      transcript: text,
+      correctionsApplied: [...session.corrections],
+      turnCorrections,
+      matchedSignals: session.scam?.matchedSignals ?? [],
+    };
+
+    const response = session.flow === 'emergency_loss' ? this.emergencyTurn(session, { skipFollowUp, lang, now }) : this.preventionTurn(session, { lang, now });
+    this.save(session);
+    return { ...base, ...response };
+  }
+
+  mergeSlots(session, analysis, corrections, now) {
+    const { entities } = analysis;
+    const flow = session.flow;
+    for (const slot of ['amount', 'bank', 'channel', 'suspectContact', 'utr', 'timeElapsed']) {
+      const incoming = entities[slot];
+      if (incoming === null || incoming === undefined) continue;
+      const current = session.slots[slot];
+      const fromPrevention = session.slotSource[slot] === 'prevention';
+      const explicitCorrection = analysis.hasCorrectionMarker;
+      const wasAsked = session.lastAskedSlots.includes(slot);
+      const shouldWrite = current === null || (String(current) !== String(incoming) && (explicitCorrection || wasAsked || fromPrevention));
+      if (!shouldWrite) continue;
+      if (current !== null && String(current) !== String(incoming) && !fromPrevention) {
+        corrections.push(`${SLOT_LABELS[slot]} corrected: ${formatSlotValue(slot, current)} → ${formatSlotValue(slot, incoming)}`);
+      }
+      session.slots[slot] = incoming;
+      session.slotSource[slot] = flow === 'emergency_loss' ? 'emergency' : 'prevention';
+      session.unknownSlots = session.unknownSlots.filter((s) => s !== slot);
+      if (slot === 'timeElapsed') {
+        session.incidentAt = new Date(now.getTime() - entities.minutesAgo * 60000).toISOString();
+      }
+    }
+  }
+
+  refreshMinutesAgo(session, now) {
+    if (session.incidentAt) {
+      session.slots.minutesAgo = Math.max(0, Math.round((now.getTime() - new Date(session.incidentAt).getTime()) / 60000));
+    }
+  }
+
+  missingSlots(session) {
+    return REQUIRED_SLOTS.filter((s) => session.slots[s] === null && !session.unknownSlots.includes(s));
+  }
+
+  /** Chooses ≤ 2 related missing facts to ask about in one calm sentence. */
+  pickQuestionSlots(missing) {
+    const first = missing[0];
+    const partner = RELATED_SLOTS[first].find((s) => missing.includes(s));
+    return partner ? [first, partner] : [first];
+  }
+
+  buildFollowUpQuestion(session, askSlots, lang) {
+    const known = ['amount', 'bank', 'channel', 'timeElapsed', 'suspectContact']
+      .filter((s) => session.slots[s] !== null)
+      .map((s) => formatSlotValue(s, session.slots[s]));
+    const [q1, q2] = askSlots.map((s) => QUESTION_FRAGMENTS[s]);
+    const firstAsk = session.followUpTurns === 0;
+    const hi = [
+      firstAsk ? 'Ghabraiye mat, hum abhi freeze request banayenge.' : 'Bahut accha, bas thodi si jaankari aur.',
+      known.length ? `Maine note kar liya hai: ${known.join(', ')}.` : '',
+      `${capitalize(q1.hi)}${q2 ? `, aur ${q2.hi}` : ''}?`,
+    ].filter(Boolean).join(' ');
+    const en = [
+      firstAsk ? "Don't worry, we will prepare the freeze request right now." : 'Very good, just a little more information.',
+      known.length ? `I have noted: ${known.join(', ')}.` : '',
+      `Please tell me ${q1.en}${q2 ? `, and ${q2.en}` : ''}.`,
+    ].filter(Boolean).join(' ');
+    return {
+      spokenReply: lang === 'en' ? en : hi,
+      spokenReplyEnglish: en,
+      // What the Hindi voice actually reads (Devanagari); captions stay in Hinglish.
+      spokenReplyDevanagari: lang === 'en' ? null : followUpQuestionDev({ slots: session.slots, askSlots, firstAsk }),
+    };
+  }
+
+  preventionTurn(session, { lang, now }) {
+    const key = langKey(lang);
+    const scam = session.scam ?? { id: SAFE_PATTERN.id, riskLevel: 'SAFE', title: SAFE_PATTERN.title };
+    const pattern = scam.id === SAFE_PATTERN.id ? SAFE_PATTERN : scam.id === SUSPICIOUS_PATTERN.id ? SUSPICIOUS_PATTERN : getPlaybook(scam.id);
+    const amount = session.slots.amount;
+    const amountLine =
+      scam.riskLevel !== 'SAFE' && amount
+        ? { hi: ` Yeh ${formatINR(amount)} bilkul mat bhejiye.`, en: ` Do not send this ${formatINR(amount)}.` }
+        : { hi: '', en: '' };
+    const spokenReplyEnglish = `${pattern.warning.en}${amountLine.en}`;
+    const spokenReply = key === 'en' ? spokenReplyEnglish : `${pattern.warning.hi}${amountLine.hi}`;
+    const spokenReplyDevanagari =
+      key === 'en' ? null : `${WARNINGS_DEV[pattern.id] ?? WARNINGS_DEV.SUSPICIOUS_REQUEST}${amountLine.hi ? amountWarningDev(amount) : ''}`;
+    const profile = this.store.getProfile();
+    const familyContact = this.store.getFamilyContact();
+    const familyAlert = buildPreventionFamilyAlert({ scam: { title: scam.title }, amount: scam.riskLevel !== 'SAFE' ? amount : null, profile, familyContact, now });
+
+    if (scam.riskLevel !== 'SAFE') {
+      session.incidentId = session.incidentId ?? randomUUID();
+      this.store.upsertIncident({
+        id: session.incidentId,
+        sessionId: session.id,
+        createdAt: session.createdAt,
+        flow: 'prevention',
+        riskLevel: scam.riskLevel,
+        scamPattern: scam.id,
+        scamTitle: scam.title,
+        amount,
+        status: 'blocked',
+        outcome: `${scam.title} identified before any money was sent.`,
+      });
+    }
+
+    session.completed = true;
+    session.lastAskedSlots = [];
+    return {
+      flow: 'prevention',
+      riskLevel: scam.riskLevel,
+      scamPattern: scam.id,
+      scamTitle: scam.title,
+      scamTitleHi: scam.titleHi,
+      extractedSlots: { ...session.slots },
+      missingSlots: [],
+      unknownSlots: [],
+      needsFollowUp: false,
+      followUpTurn: 0,
+      askedSlots: [],
+      spokenReply,
+      spokenReplyEnglish,
+      spokenReplyDevanagari,
+      doNotRules: pattern.doNotRules[key],
+      doNotRulesEnglish: pattern.doNotRules.en,
+      familyAlert,
+      actionPacket: null,
+    };
+  }
+
+  emergencyTurn(session, { skipFollowUp, lang, now }) {
+    const key = langKey(lang);
+    const pattern = session.scam?.isPlaybook ? getPlaybook(session.scam.id) : GENERIC_LOSS_PATTERN;
+    const missing = this.missingSlots(session);
+    const common = {
+      flow: 'emergency_loss',
+      riskLevel: 'CRITICAL',
+      scamPattern: pattern.id,
+      scamTitle: pattern.title,
+      scamTitleHi: pattern.titleHi,
+      extractedSlots: { ...session.slots },
+      unknownSlots: [...session.unknownSlots],
+      doNotRules: EMERGENCY_DO_NOT[key],
+      doNotRulesEnglish: EMERGENCY_DO_NOT.en,
+      familyAlert: null,
+    };
+
+    const canAskMore = session.followUpTurns < MAX_FOLLOW_UP_TURNS;
+    if (missing.length && !skipFollowUp && canAskMore) {
+      const askSlots = this.pickQuestionSlots(missing);
+      const question = this.buildFollowUpQuestion(session, askSlots, key);
+      session.followUpTurns += 1;
+      session.lastAskedSlots = askSlots;
+      session.completed = false;
+      const partialPacket = this.partialGoldenHour(session, now);
+      return {
+        ...common,
+        missingSlots: missing,
+        needsFollowUp: true,
+        followUpTurn: session.followUpTurns,
+        maxFollowUpTurns: MAX_FOLLOW_UP_TURNS,
+        askedSlots: askSlots,
+        ...question,
+        actionPacket: null,
+        goldenHour: partialPacket,
+      };
+    }
+
+    // Build the Golden-Hour Freeze Packet with whatever we have.
+    const familyContact = this.store.getFamilyContact();
+    const profile = this.store.getProfile();
+    const actionPacket = buildActionPacket({
+      slots: session.slots,
+      scam: pattern,
+      familyContact,
+      profile,
+      transcripts: session.transcripts,
+      incidentAt: session.incidentAt,
+      sessionId: session.id,
+      now,
+    });
+    session.completed = true;
+    session.lastAskedSlots = [];
+    session.incidentId = session.incidentId ?? randomUUID();
+    this.store.upsertIncident({
+      id: session.incidentId,
+      sessionId: session.id,
+      createdAt: session.createdAt,
+      flow: 'emergency_loss',
+      riskLevel: 'CRITICAL',
+      scamPattern: pattern.id,
+      scamTitle: pattern.title,
+      amount: session.slots.amount,
+      bank: session.slots.bank,
+      channel: session.slots.channel,
+      suspectContact: session.slots.suspectContact,
+      utr: session.slots.utr,
+      incidentAt: actionPacket.incidentAt,
+      status: 'packet_generated',
+      outcome: 'Golden-Hour Freeze Packet generated. Call 1930 and file on cybercrime.gov.in.',
+    });
+
+    const remaining = actionPacket.goldenHourRemainingMinutes;
+    const who = familyContact?.name ?? 'parivaar';
+    const hi = [
+      'Aapka 1930 Freeze Packet taiyaar hai.',
+      remaining > 0
+        ? `Golden Hour mein lagbhag ${remaining} minute bache hain. Abhi turant 1930 par call kijiye aur screen par likhi teen lines dheere-dheere padhiye.`
+        : 'Golden Hour nikal gaya hai, lekin phir bhi abhi turant 1930 par call kijiye — paisa ab bhi roka ja sakta hai.',
+      `${who} ke liye WhatsApp message bhi taiyaar hai.`,
+    ].join(' ');
+    const en = [
+      'Your 1930 Freeze Packet is ready.',
+      remaining > 0
+        ? `About ${remaining} minutes of the Golden Hour remain. Call 1930 right now and slowly read the three lines on the screen.`
+        : 'The Golden Hour has passed, but call 1930 right now anyway — the money can still be stopped.',
+      `A WhatsApp message for ${familyContact?.name ?? 'your family'} is also ready.`,
+    ].join(' ');
+
+    return {
+      ...common,
+      missingSlots: missing,
+      needsFollowUp: false,
+      followUpTurn: session.followUpTurns,
+      askedSlots: [],
+      spokenReply: key === 'en' ? en : hi,
+      spokenReplyEnglish: en,
+      spokenReplyDevanagari: key === 'en' ? null : packetReadyDev({ remaining, familyName: familyContact?.name }),
+      actionPacket,
+    };
+  }
+
+  partialGoldenHour(session, now) {
+    if (!session.incidentAt) return null;
+    const minutesAgo = Math.max(0, Math.round((now.getTime() - new Date(session.incidentAt).getTime()) / 60000));
+    return {
+      incidentAt: session.incidentAt,
+      goldenHourRemainingMinutes: Math.max(0, 60 - minutesAgo),
+      goldenHourEndsAt: new Date(new Date(session.incidentAt).getTime() + 3600000).toISOString(),
+    };
+  }
+}

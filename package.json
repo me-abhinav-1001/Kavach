@@ -1,0 +1,23 @@
+{
+  "name": "kavach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kavach — voice-first senior scam shield & 1930 Golden-Hour copilot",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "install:all": "npm install && npm --prefix client install",
+    "build": "npm --prefix client run build",
+    "test": "node --test server/tests/"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
+  }
+}

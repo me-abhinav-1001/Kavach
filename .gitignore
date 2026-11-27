@@ -1,0 +1,19 @@
+# Dependencies & builds
+node_modules/
+client/node_modules/
+client/dist/
+
+# Secrets — never commit real keys
+.env
+.env.*
+!.env.example
+
+# Runtime data (auto-seeded on first boot)
+server/data/*.json
+server/data/*.tmp
+
+# OS / editor noise
+.DS_Store
+*.log
+.vscode/
+.idea/

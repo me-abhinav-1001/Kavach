@@ -1,0 +1,223 @@
+/**
+ * API contract + Sarvam circuit-breaker tests. No network: Sarvam is mocked via fetchImpl.
+ */
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import { createApp } from '../index.js';
+import { createStore } from '../store/db.js';
+import { createSarvamAdapter, parseJsonReply } from '../adapters/sarvamAdapter.js';
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kavach-api-'));
+after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+
+const CFG = { apiKey: 'test-key', baseUrl: 'https://sarvam.test', timeoutMs: 50, sttModel: 'saarika:v2.5', chatModel: 'sarvam-m', ttsModel: 'bulbul:v2', ttsSpeaker: 'anushka' };
+const quiet = { warn() {} };
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+async function startServer(deps) {
+  const app = createApp({ store: createStore({ filePath: path.join(tmpDir, `${Math.random()}.json`) }), ...deps });
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const call = async (method, url, body) => {
+    const init = { method };
+    if (body instanceof FormData) init.body = body;
+    else if (body !== undefined) {
+      init.headers = { 'Content-Type': 'application/json' };
+      init.body = typeof body === 'string' ? body : JSON.stringify(body);
+    }
+    const res = await fetch(base + url, init);
+    return { status: res.status, body: await res.json() };
+  };
+  return { call, close: () => new Promise((r) => server.close(r)) };
+}
+
+// ---------------------------------------------------------------------------
+describe('API contract in Zero-Key Local Mode', () => {
+  let api;
+  before(async () => {
+    api = await startServer({ sarvam: createSarvamAdapter({ ...CFG, apiKey: '' }) });
+  });
+  after(() => api.close());
+
+  test('GET /api/health → ok + local_fallback', async () => {
+    const { status, body } = await api.call('GET', '/api/health');
+    assert.equal(status, 200);
+    assert.equal(body.status, 'ok');
+    assert.equal(body.mode, 'local_fallback');
+    assert.equal(body.sarvamConfigured, false);
+    assert.match(body.notice, /Cloud AI key not set/);
+  });
+
+  test('GET /api/state → seeded family contact and incidents', async () => {
+    const { body } = await api.call('GET', '/api/state');
+    assert.equal(body.familyContact.name, 'Rohan');
+    assert.equal(body.incidents.length, 2);
+  });
+
+  test('PUT /api/family-contact validates and saves', async () => {
+    assert.equal((await api.call('PUT', '/api/family-contact', { name: 'Priya', phone: '12' })).status, 400);
+    const ok = await api.call('PUT', '/api/family-contact', { name: 'Priya', relation: 'Daughter', phone: '98765 00000' });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.familyContact.phone, '919876500000');
+    assert.equal((await api.call('GET', '/api/state')).body.familyContact.name, 'Priya');
+  });
+
+  test('POST /api/analyze — full Flow B over HTTP matches the shared contract', async () => {
+    const t1 = await api.call('POST', '/api/analyze', {
+      transcript: 'Abhi bijli bill update karne ke chakkar mein mere HDFC account se 18,500 rupaye kat gaye, nahi nahi 18,000 rupaye the, PhonePe se gaya!',
+      language: 'hi-IN',
+      forceFlow: null,
+      skipFollowUp: false,
+    });
+    assert.equal(t1.status, 200);
+    for (const key of ['sessionId', 'engineMode', 'fallbackNotice', 'detectedLanguage', 'flow', 'riskLevel', 'scamPattern', 'scamTitle', 'correctionsApplied', 'extractedSlots', 'missingSlots', 'needsFollowUp', 'spokenReply', 'spokenReplyEnglish', 'doNotRules', 'actionPacket']) {
+      assert.ok(key in t1.body, `missing ${key}`);
+    }
+    assert.equal(t1.body.engineMode, 'local_fallback');
+    assert.equal(t1.body.fallbackNotice, 'Cloud AI key not set — running Local Voice Mode');
+    assert.equal(t1.body.needsFollowUp, true);
+
+    const t2 = await api.call('POST', '/api/analyze', { sessionId: t1.body.sessionId, transcript: '10 minute pehle kata tha, aur jis number se call aaya woh 9876543210 tha.' });
+    assert.equal(t2.body.needsFollowUp, false);
+    for (const key of ['goldenHourRemainingMinutes', 'call1930Script', 'ncrpSummary', 'bankDisputeSubject', 'bankDisputeBody', 'familyWhatsAppText', 'familyWhatsAppUrl']) {
+      assert.ok(t2.body.actionPacket[key] !== undefined, `actionPacket.${key}`);
+    }
+    assert.ok(t2.body.actionPacket.familyWhatsAppUrl.startsWith('https://wa.me/919876500000?text='), 'uses the updated family contact');
+  });
+
+  test('POST /api/analyze rejects empty input and bad JSON with 400', async () => {
+    assert.equal((await api.call('POST', '/api/analyze', { transcript: '   ' })).status, 400);
+    assert.equal((await api.call('POST', '/api/analyze', '{oops')).status, 400);
+  });
+
+  test('POST /api/tts and /api/stt degrade gracefully with HTTP 200', async () => {
+    const tts = await api.call('POST', '/api/tts', { text: 'Namaste', language: 'hi-IN' });
+    assert.deepEqual(tts, { status: 200, body: { mode: 'local_fallback', audioBase64: null } });
+    const form = new FormData();
+    form.append('audio', new Blob([new Uint8Array(2000)], { type: 'audio/webm' }), 'a.webm');
+    form.append('language', 'hi-IN');
+    const stt = await api.call('POST', '/api/stt', form);
+    assert.equal(stt.status, 200);
+    assert.equal(stt.body.mode, 'local_fallback');
+    assert.match(stt.body.message, /SARVAM_API_KEY not set/);
+  });
+
+  test('unknown API routes return JSON 404', async () => {
+    assert.equal((await api.call('GET', '/api/nope')).status, 404);
+  });
+});
+
+// ---------------------------------------------------------------------------
+describe('Sarvam adapter + circuit breaker', () => {
+  test('missing key → unavailable, never calls the network', async () => {
+    let calls = 0;
+    const a = createSarvamAdapter({ ...CFG, apiKey: '' }, { fetchImpl: async () => (calls++, json({})), logger: quiet });
+    assert.deepEqual(a.status(), { configured: false, available: false, reason: 'not configured' });
+    assert.equal((await a.synthesize('hi')).ok, false);
+    assert.equal(calls, 0);
+  });
+
+  test('successful chat extraction strips <think> and parses JSON', async () => {
+    const a = createSarvamAdapter(CFG, {
+      logger: quiet,
+      fetchImpl: async (url, init) => {
+        assert.equal(url, 'https://sarvam.test/v1/chat/completions');
+        assert.equal(init.headers['api-subscription-key'], 'test-key');
+        return json({ choices: [{ message: { content: '<think>hmm</think>```json\n{"flow":"emergency_loss","entities":{"amount":18000}}\n```' } }] });
+      },
+    });
+    const res = await a.extract('18000 kat gaye', 'hi-IN');
+    assert.deepEqual(res, { ok: true, data: { flow: 'emergency_loss', entities: { amount: 18000 } } });
+  });
+
+  test('TTS and STT map Sarvam responses', async () => {
+    const a = createSarvamAdapter(CFG, {
+      logger: quiet,
+      fetchImpl: async (url) => (url.endsWith('/text-to-speech') ? json({ audios: ['UklGRg=='] }) : json({ transcript: ' namaste ', language_code: 'hi-IN' })),
+    });
+    assert.deepEqual(await a.synthesize('namaste', 'hi-IN'), { ok: true, data: { audioBase64: 'UklGRg==', mimeType: 'audio/wav' } });
+    assert.deepEqual(await a.transcribe(Buffer.from('abc'), 'audio/webm', 'hi-IN'), { ok: true, data: { transcript: 'namaste', languageCode: 'hi-IN' } });
+  });
+
+  test('401 opens the breaker for 10 minutes', async () => {
+    let t = 0;
+    const a = createSarvamAdapter(CFG, { logger: quiet, now: () => t, fetchImpl: async () => json({ error: 'bad key' }, 401) });
+    const res = await a.synthesize('x');
+    assert.deepEqual(res, { ok: false, reason: 'rejected the API key' });
+    assert.equal(a.status().available, false);
+    t = 9 * 60 * 1000;
+    assert.equal(a.status().available, false);
+    t = 10 * 60 * 1000 + 1;
+    assert.equal(a.status().available, true);
+  });
+
+  test('429 opens immediately; timeouts open after 2 in a row', async () => {
+    const limited = createSarvamAdapter(CFG, { logger: quiet, fetchImpl: async () => json({}, 429) });
+    await limited.extract('x', 'hi-IN');
+    assert.equal(limited.status().available, false);
+
+    const slow = createSarvamAdapter(CFG, {
+      logger: quiet,
+      // A request that never answers. AbortSignal.timeout() timers are unref'd, so hold the
+      // event loop open (as a real socket would) or Node 20's test runner cancels the test.
+      fetchImpl: (_url, init) =>
+        new Promise((_resolve, reject) => {
+          const keepAlive = setInterval(() => {}, 1000);
+          init.signal.addEventListener('abort', () => {
+            clearInterval(keepAlive);
+            reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' }));
+          });
+        }),
+    });
+    const first = await slow.synthesize('x');
+    assert.match(first.reason, /timed out/);
+    assert.equal(slow.status().available, true, 'one timeout falls back for that request only');
+    await slow.synthesize('x');
+    assert.equal(slow.status().available, false, 'two in a row open the breaker');
+  });
+
+  test('unusable model output counts as a failure, not a crash', async () => {
+    const a = createSarvamAdapter(CFG, { logger: quiet, fetchImpl: async () => json({ choices: [{ message: { content: 'Sorry, I cannot help' } }] }) });
+    assert.deepEqual(await a.extract('x', 'hi-IN'), { ok: false, reason: 'returned no usable JSON' });
+    assert.equal(parseJsonReply('{"a":1}').a, 1);
+    assert.equal(parseJsonReply('nope'), null);
+  });
+
+  test('/api/analyze in cloud mode merges validated hints; on Sarvam failure it falls back per request', async () => {
+    let fail = false;
+    const sarvam = createSarvamAdapter(CFG, {
+      logger: quiet,
+      fetchImpl: async () =>
+        fail
+          ? json({}, 503)
+          : json({ choices: [{ message: { content: JSON.stringify({ flow: 'emergency_loss', scamPattern: 'LOTTERY_CASHBACK', entities: { bank: 'canara', minutesAgo: 5 } }) } }] }),
+    });
+    const api = await startServer({ sarvam });
+    try {
+      const health = await api.call('GET', '/api/health');
+      assert.equal(health.body.mode, 'sarvam_cloud');
+
+      const cloud = await api.call('POST', '/api/analyze', { transcript: 'mere account se 4000 rupaye chale gaye' });
+      assert.equal(cloud.body.engineMode, 'sarvam_cloud');
+      assert.equal(cloud.body.fallbackNotice, null);
+      assert.equal(cloud.body.extractedSlots.bank, 'Canara Bank', 'cloud filled a gap');
+      assert.equal(cloud.body.extractedSlots.minutesAgo, 5);
+      assert.notEqual(cloud.body.scamPattern, 'LOTTERY_CASHBACK', 'unsupported cloud verdict rejected');
+
+      fail = true;
+      const local = await api.call('POST', '/api/analyze', { transcript: 'mere account se 4000 rupaye chale gaye' });
+      assert.equal(local.status, 200);
+      assert.equal(local.body.engineMode, 'local_fallback');
+      assert.match(local.body.fallbackNotice, /Sarvam AI is temporarily down — answered with Local Voice Mode/);
+      assert.equal(local.body.extractedSlots.amount, 4000);
+    } finally {
+      await api.close();
+    }
+  });
+});

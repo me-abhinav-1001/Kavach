@@ -282,10 +282,13 @@ describe('Sarvam adapter + circuit breaker', () => {
 
   test('TTS sends natural pace and voice-friendly brand spellings', async () => {
     let sent;
-    const a = createSarvamAdapter(CFG, { logger: quiet, fetchImpl: async (url, init) => ((sent = JSON.parse(init.body)), json({ audios: ['UklGRg=='] })) });
+    const a = createSarvamAdapter({ ...CFG, ttsSpeaker: '', ttsModel: 'bulbul:v3' }, { logger: quiet, fetchImpl: async (url, init) => ((sent = JSON.parse(init.body)), json({ audios: ['UklGRg=='] })) });
     await a.synthesize('मैंने नोट कर लिया है: ₹18,000, HDFC Bank, PhonePe। GPay नहीं।', 'hi-IN');
     assert.equal(sent.pace, 1.0, 'slower than 1.0 stretches pauses and sounds choppy');
+    assert.deepEqual([sent.model, sent.speaker], ['bulbul:v4-flash', 'sanchita_hi_assistant'], 'Hindi: v4 voice picked by ear');
     assert.equal(sent.text, 'मैंने नोट कर लिया है: ₹18,000, HDFC Bank, Phone Pay। G Pay नहीं।');
+    await a.synthesize('வணக்கம்', 'ta-IN');
+    assert.deepEqual([sent.model, sent.speaker], ['bulbul:v3', 'ishita'], 'other languages keep their v3 voices');
     assert.equal(speakable('PhonePe se gaya'), 'Phone Pay se gaya');
   });
 

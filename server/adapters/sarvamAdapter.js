@@ -28,12 +28,20 @@ const TTS_LANGUAGE = {
   'hi-IN': 'hi-IN', 'en-IN': 'en-IN', 'bn-IN': 'bn-IN', 'ta-IN': 'ta-IN', 'te-IN': 'te-IN', 'kn-IN': 'kn-IN',
   'ml-IN': 'ml-IN', 'mr-IN': 'mr-IN', 'gu-IN': 'gu-IN', 'pa-IN': 'pa-IN', 'od-IN': 'od-IN', 'or-IN': 'od-IN',
 };
-/** Sarvam's recommended female v3 voice per language (Bulbul v3 best-practices table). */
-// Hindi: "neha" — picked by ear; it says short words like "डर" more naturally than "priya".
+// Voice per language. Hindi uses Bulbul v4 Flash's "sanchita_hi_assistant": picked by ear for
+// natural question intonation (v3 voices made questions sound like statements), and it reads
+// Devanagari loanwords like "कॉल" well. The other languages keep Sarvam's recommended v3 voices.
 const TTS_VOICES = {
-  'hi-IN': 'neha', 'en-IN': 'ishita', 'bn-IN': 'roopa', 'ta-IN': 'ishita', 'te-IN': 'neha', 'kn-IN': 'neha',
+  'hi-IN': { model: 'bulbul:v4-flash', speaker: 'sanchita_hi_assistant' },
+  'en-IN': 'ishita', 'bn-IN': 'roopa', 'ta-IN': 'ishita', 'te-IN': 'neha', 'kn-IN': 'neha',
   'ml-IN': 'pooja', 'mr-IN': 'priya', 'gu-IN': 'priya', 'pa-IN': 'roopa', 'od-IN': 'ritu',
 };
+/** { model, speaker } for a language. SARVAM_TTS_SPEAKER (with SARVAM_TTS_MODEL) overrides every language. */
+export function voiceFor(languageCode, cfg = {}) {
+  if (cfg.ttsSpeaker) return { model: cfg.ttsModel || 'bulbul:v3', speaker: cfg.ttsSpeaker };
+  const v = TTS_VOICES[languageCode] ?? TTS_VOICES['hi-IN'];
+  return typeof v === 'string' ? { model: cfg.ttsModel || 'bulbul:v3', speaker: v } : v;
+}
 
 const EXTRACTION_PROMPT = `You extract facts for India's 1930 cyber-fraud helpline from what a frightened senior citizen said (Hindi, Hinglish or English).
 Return ONLY one JSON object, no prose, with exactly these keys:
@@ -171,8 +179,8 @@ export function createSarvamAdapter(cfg, { fetchImpl = globalThis.fetch, now = (
     async synthesizeStream(rawText, language = 'hi-IN') {
       const text = speakable(rawText);
       const languageCode = TTS_LANGUAGE[language] ?? 'hi-IN';
-      const speaker = cfg.ttsSpeaker || TTS_VOICES[languageCode] || 'priya';
-      const cacheKey = `mp3|${languageCode}|${speaker}|${text}`;
+      const { model, speaker } = voiceFor(languageCode, cfg);
+      const cacheKey = `mp3|${languageCode}|${model}|${speaker}|${text}`;
       if (mp3Cache.has(cacheKey)) return { ok: true, cached: mp3Cache.get(cacheKey) };
       if (!status().available) return { ok: false, reason: status().reason ?? 'is unavailable' };
       let response;
@@ -184,7 +192,7 @@ export function createSarvamAdapter(cfg, { fetchImpl = globalThis.fetch, now = (
           body: JSON.stringify({
             text: text.slice(0, TTS_STREAM_MAX_CHARS),
             language_code: languageCode,
-            model: cfg.ttsModel,
+            model,
             speaker,
             pace: TTS_PACE,
             enable_preprocessing: true,
@@ -215,8 +223,8 @@ export function createSarvamAdapter(cfg, { fetchImpl = globalThis.fetch, now = (
     async synthesize(rawText, language = 'hi-IN') {
       const text = speakable(rawText);
       const languageCode = TTS_LANGUAGE[language] ?? 'hi-IN';
-      const speaker = cfg.ttsSpeaker || TTS_VOICES[languageCode] || 'priya';
-      const cacheKey = `${languageCode}|${speaker}|${text}`;
+      const { model, speaker } = voiceFor(languageCode, cfg);
+      const cacheKey = `${languageCode}|${model}|${speaker}|${text}`;
       // Kavach's warnings are mostly fixed sentences: replay them instantly from memory.
       if (ttsCache.has(cacheKey)) return { ok: true, data: { ...ttsCache.get(cacheKey), cached: true } };
       const res = await call('/text-to-speech', {
@@ -225,7 +233,7 @@ export function createSarvamAdapter(cfg, { fetchImpl = globalThis.fetch, now = (
         body: JSON.stringify({
           text: text.slice(0, TTS_MAX_CHARS),
           language_code: languageCode,
-          model: cfg.ttsModel,
+          model,
           speaker,
           pace: TTS_PACE,
           enable_preprocessing: true, // reads ₹, numbers and dates naturally

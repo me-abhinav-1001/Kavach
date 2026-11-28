@@ -15,7 +15,8 @@
     "install:all": "npm install && npm --prefix client install",
     "build": "npm --prefix client run build",
     "test": "node --test server/tests/",
-    "eval:detection": "node server/scripts/evalDetection.js"
+    "eval:detection": "node server/scripts/evalDetection.js",
+    "i18n:translate": "node server/scripts/translateI18n.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

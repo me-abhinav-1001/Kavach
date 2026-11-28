@@ -225,8 +225,8 @@ describe('Hard rules without a named scam type get their own warning', () => {
       assert.equal(r.riskLevel, 'CRITICAL');
       assert.equal(r.scamPattern, id);
       assert.match(r.spokenReplyEnglish, english);
-      if (r.detectedLanguage === 'hi-IN') assert.match(r.spokenReplyDevanagari, /^रुकिए!/);
-      else assert.equal(r.spokenReplyDevanagari, null, 'English input gets an English voice reply');
+      assert.match(r.spokenReplyDevanagari, /^रुकिए!/);
+      assert.match(r.spokenReplyHinglish, /^Rukiye!/);
       fs.rmSync(dir, { recursive: true, force: true });
     });
   }

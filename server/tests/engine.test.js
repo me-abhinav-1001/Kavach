@@ -31,6 +31,7 @@ const FIXED_NOW = new Date('2026-11-27T15:30:00.000Z'); // 9:00 PM IST
 function freshManager(now = () => FIXED_NOW) {
   counter += 1;
   const store = createStore({ filePath: path.join(tmpDir, `store-${counter}.json`) });
+  store.loadDemoData(); // the demo family (Rohan as primary SOS contact) used by these flow tests
   return { store, manager: new SessionManager({ store, now }) };
 }
 
@@ -418,11 +419,45 @@ describe('Packet builder, store & cloud-hint safety', () => {
     assert.match(p.ncrpSummary, /Financial Loss \(INR\): To be confirmed/);
   });
 
-  test('store seeds Rohan (Son) and 2 resolved incidents on first boot', () => {
-    const { store } = freshManager();
-    const state = store.getState();
-    assert.deepEqual(state.familyContact, { name: 'Rohan', relation: 'Son', phone: '919812345678' });
-    assert.equal(state.incidents.length, 2);
+  test('a fresh install starts empty; demo data is opt-in and clearable', () => {
+    const store = createStore({ filePath: path.join(tmpDir, `fresh-${Date.now()}.json`) });
+    assert.deepEqual(store.getState().contacts, []);
+    assert.equal(store.getState().setupComplete, false);
+    assert.equal(store.getState().incidents.length, 0);
+    const demo = store.loadDemoData();
+    assert.equal(demo.familyContact.name, 'Rohan');
+    assert.equal(demo.contacts.length, 2);
+    assert.equal(demo.incidents.length, 2);
+    assert.equal(store.reset().contacts.length, 0);
+  });
+
+  test('SOS contacts: up to 3, exactly one primary, primary hand-over on delete', () => {
+    const store = createStore({ filePath: path.join(tmpDir, `contacts-${Date.now()}.json`) });
+    const a = store.addContact({ name: 'A', relation: 'Son', phone: '919800000001' });
+    const b = store.addContact({ name: 'B', relation: 'Daughter', phone: '919800000002', primary: true });
+    store.addContact({ name: 'C', relation: 'Neighbour', phone: '919800000003' });
+    assert.throws(() => store.addContact({ name: 'D', relation: 'x', phone: '919800000004' }), /up to 3/);
+    assert.equal(store.getFamilyContact().id, b.id, 'new primary replaces the old one');
+    assert.equal(store.getContacts().filter((c) => c.primary).length, 1);
+    store.removeContact(b.id);
+    assert.equal(store.getFamilyContact().id, a.id, 'primary moves to the first remaining contact');
+  });
+
+  test('old single-contact stores migrate to the contacts list', () => {
+    const file = path.join(tmpDir, `old-${Date.now()}.json`);
+    fs.writeFileSync(file, JSON.stringify({ version: 1, profile: { name: 'X' }, familyContact: { name: 'Rohan', relation: 'Son', phone: '919812345678' }, incidents: [], sessions: {} }));
+    const store = createStore({ filePath: file });
+    assert.equal(store.getContacts().length, 1);
+    assert.equal(store.getFamilyContact().primary, true);
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).familyContact, undefined);
+  });
+
+  test('every SOS contact gets its own WhatsApp link; none saved → WhatsApp contact picker', async () => {
+    const { contactAlerts } = await import('../engine/packetBuilder.js');
+    const alerts = contactAlerts([{ name: 'B', phone: '919800000002' }, { name: 'A', phone: '919800000001', primary: true }], 'help');
+    assert.deepEqual(alerts.map((x) => x.name), ['A', 'B'], 'primary first');
+    assert.ok(alerts[0].url.startsWith('https://wa.me/919800000001?text=help'));
+    assert.equal(contactAlerts([], 'help')[0].url, 'https://wa.me/?text=help');
   });
 
   test('family contact validation', () => {
@@ -430,6 +465,7 @@ describe('Packet builder, store & cloud-hint safety', () => {
       name: 'Priya',
       relation: 'Daughter',
       phone: '919876500000',
+      primary: false,
     });
     assert.ok(validateFamilyContact({ name: '', phone: '9876500000' }).error);
     assert.ok(validateFamilyContact({ name: 'X', phone: '123' }).error);
@@ -545,10 +581,14 @@ describe('Hindi voice output is Devanagari', () => {
     assert.ok(c.actionPacket.call1930LinesDevanagari[1].includes('बिजली बिल धोखा'));
   });
 
-  test('English replies have no Devanagari speech', () => {
+  test('every reply carries English, Hinglish and Devanagari versions plus catalog parts', () => {
     const { manager } = freshManager();
     const r = manager.processTurn({ transcript: 'Someone from CBI on a video call says I am under digital arrest and must transfer money', language: 'en-IN' });
-    assert.equal(r.spokenReplyDevanagari, null);
+    assert.match(r.spokenReply, /^Stop!/, 'reply follows the spoken language');
+    assert.match(r.spokenReplyHinglish, /^Rukiye!/);
+    assert.match(r.spokenReplyDevanagari, /^रुकिए!/);
+    assert.deepEqual(r.replyParts[0], { id: 'warning.DIGITAL_ARREST' });
+    assert.equal(r.doNotIds.length, 3);
   });
 });
 

@@ -1,0 +1,62 @@
+import { FileWarning, IndianRupee, MessageCircle, Phone } from 'lucide-react';
+import { useI18n } from '../i18n/index.jsx';
+
+/**
+ * Phone-only bar pinned to the bottom so the two most important actions are always one tap
+ * away, however far the senior has scrolled. Hidden on laptops (actions sit beside the content).
+ */
+export default function ActionBar({ result, onEscalate, onSkip, busy }) {
+  const { t } = useI18n();
+  if (!result) return null;
+  const primaryAlert = (result.actionPacket?.familyAlerts ?? result.familyAlert?.alerts ?? [])[0];
+  let left;
+  let right;
+  if (result.actionPacket) {
+    left = (
+      <a href="tel:1930" className="btn flex-1 bg-crimson text-white">
+        <Phone aria-hidden className="h-5 w-5" />
+        {t('packet.call')}
+      </a>
+    );
+    right = primaryAlert && (
+      <a href={primaryAlert.url} target="_blank" rel="noopener noreferrer" className="btn flex-1 bg-emerald-700 text-white">
+        <MessageCircle aria-hidden className="h-5 w-5" />
+        WhatsApp
+      </a>
+    );
+  } else if (result.needsFollowUp) {
+    left = (
+      <a href="tel:1930" className="btn flex-1 bg-white text-crimson ring-2 ring-crimson">
+        <Phone aria-hidden className="h-5 w-5" />
+        {t('packet.call')}
+      </a>
+    );
+    right = (
+      <button type="button" onClick={onSkip} disabled={busy} className="btn flex-1 bg-crimson text-white">
+        <FileWarning aria-hidden className="h-5 w-5" />
+        {t('followup.generate')}
+      </button>
+    );
+  } else {
+    left = primaryAlert && (
+      <a href={primaryAlert.url} target="_blank" rel="noopener noreferrer" className="btn flex-1 bg-emerald-700 text-white">
+        <MessageCircle aria-hidden className="h-5 w-5" />
+        {primaryAlert.name ?? 'WhatsApp'}
+      </a>
+    );
+    right = (
+      <button type="button" onClick={onEscalate} disabled={busy} className="btn flex-1 bg-white text-crimson ring-2 ring-crimson">
+        <IndianRupee aria-hidden className="h-5 w-5" />
+        {t('verdict.alreadySent')}
+      </button>
+    );
+  }
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
+      <div className="mx-auto flex max-w-2xl gap-2 text-base">
+        {left}
+        {right}
+      </div>
+    </div>
+  );
+}

@@ -10,12 +10,14 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import multer from 'multer';
 import { config, LOCAL_FALLBACK_NOTICE } from './config.js';
-import { createStore, validateFamilyContact } from './store/db.js';
+import { createStore, validateFamilyContact, validateProfile } from './store/db.js';
 import { SessionManager } from './engine/sessionManager.js';
 import { createSarvamAdapter } from './adapters/sarvamAdapter.js';
 import { createAiReviewer } from './adapters/aiReviewer.js';
 import { createTranslator, isRegional } from './adapters/translator.js';
 import { attachSttProxy } from './realtime/sttProxy.js';
+import { localizeTurn } from './i18n/localize.js';
+import { toDisplayCode } from './i18n/catalog.js';
 import { analyzeTranscript } from './engine/localAnalyzer.js';
 
 /** The 11 languages Kavach can hear AND speak (Bulbul v3 voices). */
@@ -68,11 +70,39 @@ export function createApp(deps = {}) {
     res.json(store.getState());
   });
 
+  // Backwards-compatible single-contact endpoint (sets the primary SOS contact).
   app.put('/api/family-contact', (req, res) => {
     const { value, error } = validateFamilyContact(req.body);
     if (error) return res.status(400).json({ error });
     return res.json({ familyContact: store.setFamilyContact(value) });
   });
+
+  // SOS contacts (up to 3, one primary) and the senior's profile.
+  const sendError = (res, err) => res.status(err.status ?? 500).json({ error: err.message });
+  app.put('/api/profile', (req, res) => res.json({ profile: store.setProfile(validateProfile(req.body).value) }));
+  app.post('/api/contacts', (req, res) => {
+    const { value, error } = validateFamilyContact(req.body);
+    if (error) return res.status(400).json({ error });
+    try {
+      return res.status(201).json({ contact: store.addContact(value), state: store.getState() });
+    } catch (err) {
+      return sendError(res, err);
+    }
+  });
+  app.put('/api/contacts/:id', (req, res) => {
+    const { value, error } = validateFamilyContact(req.body);
+    if (error) return res.status(400).json({ error });
+    const contact = store.updateContact(req.params.id, value);
+    if (!contact) return res.status(404).json({ error: 'Contact not found' });
+    return res.json({ contact, state: store.getState() });
+  });
+  app.delete('/api/contacts/:id', (req, res) => {
+    if (!store.removeContact(req.params.id)) return res.status(404).json({ error: 'Contact not found' });
+    return res.json({ state: store.getState() });
+  });
+  // Demo data for judges / demos, and a full reset.
+  app.post('/api/demo-data', (_req, res) => res.json({ state: store.loadDemoData() }));
+  app.post('/api/reset', (_req, res) => res.json({ state: store.reset() }));
 
   app.post('/api/analyze', async (req, res, next) => {
     try {
@@ -123,34 +153,22 @@ export function createApp(deps = {}) {
         skipFollowUp,
         aiAssessment,
       });
-      const { usedCloud, ...rest } = turn;
-      rest.replyLanguage = String(rest.detectedLanguage).startsWith('en') ? 'en-IN' : 'hi-IN';
+      const { usedCloud, ...turnBody } = turn;
+      let rest = turnBody;
       if (regional) {
         rest.transcript = transcript;
         rest.transcriptEnglish = analysisText;
         rest.detectedLanguage = language;
-        const reasons = rest.reasons ?? [];
-        const strings = [
-          rest.spokenReplyEnglish,
-          ...(rest.doNotRulesEnglish ?? []),
-          ...reasons.map((r) => r.en),
-          ...reasons.map((r) => r.whyEn ?? ''),
-        ];
-        const out = await translator.translateAll(strings, { from: 'en-IN', to: language });
-        if (out.ok) {
-          const [reply, ...restStrings] = out.texts;
-          const rules = restStrings.slice(0, rest.doNotRulesEnglish?.length ?? 0);
-          const reasonTexts = restStrings.slice(rules.length, rules.length + reasons.length);
-          const whyTexts = restStrings.slice(rules.length + reasons.length);
-          rest.spokenReply = reply;
-          rest.doNotRules = rules;
-          // Evidence quotes come from the English translation, not the senior's words, so they are dropped here.
-          rest.reasons = reasons.map((r, i) => ({ ...r, native: reasonTexts[i], whyNative: r.whyEn ? whyTexts[i] : undefined, evidence: undefined }));
-          rest.spokenReplyDevanagari = null;
-          rest.replyLanguage = language;
-        } else {
-          translationNotice = 'Reply translation unavailable — answering in English';
-        }
+      }
+      // Display language: what the senior chose for the interface (incl. Devanagari vs Hinglish),
+      // or the regional language they spoke. Rendered from the committed catalog, so it works
+      // with no API key; a live translation fills any gaps when a key is set.
+      const display = toDisplayCode(body.displayLanguage) ?? (regional ? toDisplayCode(language) : null);
+      if (display) {
+        rest = await localizeTurn(rest, display, translator);
+        if (rest.displayFallback && !translationNotice) translationNotice = rest.displayFallback;
+      } else {
+        rest.replyLanguage = String(rest.detectedLanguage).startsWith('en') ? 'en-IN' : 'hi-IN';
       }
       const status = engineStatus();
       const aiProvider = aiAssessment?.meta?.provider;

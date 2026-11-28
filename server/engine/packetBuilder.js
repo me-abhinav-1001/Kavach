@@ -66,7 +66,7 @@ const or = (value, fallback) => (value === null || value === undefined || value 
  * @param {string} [p.sessionId]
  * @param {Date}   [p.now]
  */
-export function buildActionPacket({ slots, scam, familyContact, profile, transcripts = [], incidentAt, sessionId, transactionNature = 'unclear', now = new Date() }) {
+export function buildActionPacket({ slots, scam, familyContact, contacts = [], profile, transcripts = [], incidentAt, sessionId, transactionNature = 'unclear', now = new Date() }) {
   const minutesAgo = incidentAt ? Math.max(0, Math.round((now.getTime() - new Date(incidentAt).getTime()) / 60000)) : null;
   const effectiveIncidentAt = incidentAt ?? now.toISOString();
   const goldenHourRemainingMinutes = Math.max(0, GOLDEN_HOUR_MINUTES - (minutesAgo ?? 0));
@@ -210,6 +210,7 @@ export function buildActionPacket({ slots, scam, familyContact, profile, transcr
     `4) SMS / call log delete na karein — yeh saboot hai`,
   ].join('\n');
   const familyWhatsAppUrl = buildWhatsAppUrl(familyContact?.phone, familyWhatsAppText);
+  const familyAlerts = contactAlerts(contacts.length ? contacts : familyContact ? [familyContact] : [], familyWhatsAppText);
 
   return {
     goldenHourRemainingMinutes,
@@ -230,11 +231,19 @@ export function buildActionPacket({ slots, scam, familyContact, profile, transcr
     familyWhatsAppText,
     familyWhatsAppUrl,
     familyContactName: familyContact ? `${familyContact.name}${familyContact.relation ? ` (${familyContact.relation})` : ''}` : null,
+    familyAlerts,
   };
 }
 
 /** WhatsApp alert for Flow A — a scam is in progress but no money has left yet. */
-export function buildPreventionFamilyAlert({ scam, amount, profile, familyContact, now = new Date() }) {
+/** One WhatsApp link per SOS contact (primary first). With none saved, WhatsApp's own contact picker opens. */
+export function contactAlerts(contacts, text) {
+  const list = [...contacts].sort((a, b) => Number(Boolean(b.primary)) - Number(Boolean(a.primary)));
+  if (!list.length) return [{ name: null, relation: null, primary: true, url: buildWhatsAppUrl('', text) }];
+  return list.map((c) => ({ name: c.name, relation: c.relation, primary: Boolean(c.primary), url: buildWhatsAppUrl(c.phone, text) }));
+}
+
+export function buildPreventionFamilyAlert({ scam, amount, profile, familyContact, contacts = [], now = new Date() }) {
   const seniorName = profile?.name || 'Aapke parivaar ke sadasya';
   const text = [
     `⚠️ KAVACH ALERT — Scam call/message`,
@@ -243,5 +252,5 @@ export function buildPreventionFamilyAlert({ scam, amount, profile, familyContac
     `Kripya unhe turant call karke shaant karein aur saath rahein.`,
     `Agar paisa chala gaya ho toh turant 1930 par call karein.`,
   ].join('\n');
-  return { text, url: buildWhatsAppUrl(familyContact?.phone, text) };
+  return { text, url: buildWhatsAppUrl(familyContact?.phone, text), alerts: contactAlerts(contacts.length ? contacts : familyContact ? [familyContact] : [], text) };
 }

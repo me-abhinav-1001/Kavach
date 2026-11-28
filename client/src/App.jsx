@@ -1,124 +1,119 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, MessageSquareQuote } from 'lucide-react';
+import { AlertCircle, MessageSquareQuote, Undo2 } from 'lucide-react';
 import HeaderBar from './components/HeaderBar.jsx';
+import LanguageSheet from './components/LanguageSheet.jsx';
 import VoiceConsole from './components/VoiceConsole.jsx';
+import { HowItWorks, QuickActions, SetupCard } from './components/HomeCards.jsx';
 import DemoPresets from './components/DemoPresets.jsx';
 import VerdictCard from './components/VerdictCard.jsx';
 import FollowUpCard from './components/FollowUpCard.jsx';
 import FreezePacket from './components/FreezePacket.jsx';
-import FamilyDrawer from './components/FamilyDrawer.jsx';
+import ActionBar from './components/ActionBar.jsx';
+import SettingsDrawer from './components/SettingsDrawer.jsx';
 import { useVoiceIO } from './hooks/useVoiceIO.js';
 import { api } from './lib/api.js';
-import { pick } from './lib/ui.js';
-import { HELPLINE } from './config.js';
-
-const LANG_KEY = 'kavach.lang';
-const readLang = () => {
-  try {
-    return localStorage.getItem(LANG_KEY) === 'en-IN' ? 'en-IN' : 'hi-IN';
-  } catch {
-    return 'hi-IN';
-  }
-};
-const replyLang = (result, fallback) => (String(result?.detectedLanguage ?? fallback).startsWith('en') ? 'en-IN' : 'hi-IN');
-
-/** Spoken when the AI second opinion takes longer than ~1.3 s, so the senior isn't left in silence. */
-const FILLERS = {
-  'hi-IN': { say: 'एक सेकंड, मैं ध्यान से जाँच रही हूँ।', lang: 'hi-IN', caption: 'Ek second, main dhyaan se jaanch rahi hoon.' },
-  'en-IN': { say: 'One moment, I am checking this carefully.', lang: 'en-IN', caption: 'One moment, I am checking this carefully.' },
-};
+import { codeFromSpeech, languageByCode, speechLanguageForText, tFor, useI18n } from './i18n/index.jsx';
 
 export default function App() {
-  const [lang, setLang] = useState(readLang);
+  const i18n = useI18n();
+  const { t, base, display, setLanguage } = i18n;
   const [health, setHealth] = useState(null); // null = loading, undefined = unreachable
-  const [appState, setAppState] = useState({ familyContact: null, incidents: [] });
+  const [appState, setAppState] = useState({ profile: {}, contacts: [], incidents: [], setupComplete: true });
   const [result, setResult] = useState(null);
-  const [lastUtterance, setLastUtterance] = useState('');
+  const [lastUtterance, setLastUtterance] = useState(null); // { text, language }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawer, setDrawer] = useState({ open: false, startWithAdd: false });
+  const [langSheet, setLangSheet] = useState(false);
+  const [toast, setToast] = useState(null);
   const resultRef = useRef(null);
 
-  const voice = useVoiceIO({ cloudMode: health?.mode === 'sarvam_cloud', uiLang: lang });
+  const voice = useVoiceIO({ cloudMode: health?.mode === 'sarvam_cloud', t });
   const voiceRef = useRef(voice);
   voiceRef.current = voice;
-  const resultRefLatest = useRef(null);
-  resultRefLatest.current = result;
-
-  /**
-   * Speaks a reply in the senior's language and resolves when it has been heard.
-   * Regional languages use the reply translated on the server (Sarvam voice); Hindi is voiced
-   * from Devanagari with the Hinglish caption as the fallback when no Hindi voice exists.
-   */
-  const speakReply = (res) => {
-    const v = voiceRef.current;
-    if (res.replyLanguage && !['hi-IN', 'en-IN'].includes(res.replyLanguage)) return v.speak(res.spokenReply, res.replyLanguage);
-    const l = replyLang(res, lang);
-    if (l === 'hi-IN' && res.spokenReplyDevanagari) return v.speak(res.spokenReplyDevanagari, 'hi-IN', { fallbackText: res.spokenReply });
-    return v.speak(res.spokenReply, l);
-  };
-
-  /** Listen for one turn; spoken answers to a follow-up question continue that case. */
-  const listenFor = (sessionId) =>
-    voiceRef.current.startListening(lang, (text, meta) => analyzeRef.current({ transcript: text, language: meta?.language ?? lang, sessionId, fromVoice: true }));
+  const latestResult = useRef(null);
+  latestResult.current = result;
+  const i18nRef = useRef(i18n);
+  i18nRef.current = i18n;
 
   const refreshState = useCallback(() => api.state().then(setAppState).catch(() => {}), []);
-
   useEffect(() => {
     api.health().then(setHealth).catch(() => setHealth(undefined));
     refreshState();
   }, [refreshState]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(LANG_KEY, lang);
-    } catch {
-      /* private mode */
-    }
-    document.documentElement.lang = lang.startsWith('en') ? 'en' : 'hi';
-  }, [lang]);
+    if (!toast) return undefined;
+    const id = setTimeout(() => setToast(null), 6000);
+    return () => clearTimeout(id);
+  }, [toast]);
 
-  /** Single entry point for speech, typed text, presets, escalation and skip. */
+  /** Speaks a reply exactly as the server rendered it for the senior's language. */
+  const speakReply = (res) => {
+    const v = voiceRef.current;
+    if (res.speech?.text) return v.speak(res.speech.text, res.speech.lang, { fallbackText: res.speech.fallbackText });
+    return v.speak(res.spokenReply, String(res.detectedLanguage).startsWith('en') ? 'en-IN' : 'hi-IN');
+  };
+
+  /** Display code for a reply: the language spoken (Hindi in the chosen script), else the UI language. */
+  const displayFor = (speech) => {
+    const code = codeFromSpeech(speech);
+    if (!code) return i18nRef.current.display;
+    if (code === 'hi') return i18nRef.current.display === 'hi-Latn' ? 'hi-Latn' : 'hi';
+    return code;
+  };
+
+  const listenFor = (sessionId) =>
+    voiceRef.current.startListening(i18nRef.current.speech, (text, meta) =>
+      analyzeRef.current({ transcript: text, language: meta?.language, sessionId, fromVoice: true }),
+    );
+
+  /** Single entry point for speech, typed text, quick actions, presets, escalation and skip. */
   const analyze = useCallback(
-    async ({ transcript = '', forceFlow = null, skipFollowUp = false, continueSession = false, newSession = false, language = lang, sessionId: explicitSession, fromVoice = false }) => {
+    async ({ transcript = '', forceFlow = null, skipFollowUp = false, continueSession = false, newSession = false, language, sessionId: explicitSession, fromVoice = false }) => {
       setBusy(true);
       setError(null);
       voice.stopSpeaking();
-      // Speech during a pending follow-up answers it; a fresh demo scenario always starts a new case.
+      const speechLang = language ?? (transcript ? speechLanguageForText(transcript, base) : i18n.speech);
+      const displayLanguage = fromVoice ? displayFor(speechLang) : display;
       const sessionId = explicitSession ?? (!newSession && (continueSession || result?.needsFollowUp) ? result?.sessionId : undefined);
-      // If the AI second opinion takes a moment, say so instead of leaving a silent gap.
-      const filler = FILLERS[language];
-      const fillerTimer = fromVoice && filler ? setTimeout(() => voiceRef.current.speak(filler.say, filler.lang, { fallbackText: filler.caption }), 1300) : null;
+
+      // Speaking in another language switches the interface too (with an undo).
+      const spokenCode = fromVoice ? codeFromSpeech(speechLang) : null;
+      if (spokenCode && spokenCode !== base) {
+        setToast({ type: 'language', code: spokenCode, undo: base });
+        setLanguage(spokenCode);
+      }
+
+      // If the AI review takes a moment, say so in the senior's language instead of a silent gap.
+      const fillerCode = displayLanguage === 'hi-Latn' ? 'hi' : displayLanguage;
+      const fillerTimer = fromVoice
+        ? setTimeout(() => voiceRef.current.speak(tFor(fillerCode, 'voice.filler'), languageByCode(fillerCode === 'hi-Latn' ? 'hi' : fillerCode).speech, { fallbackText: tFor('hi-Latn', 'voice.filler') }), 1300)
+        : null;
       try {
-        const res = await api.analyze({ sessionId, transcript, language, forceFlow, skipFollowUp });
+        const res = await api.analyze({ sessionId, transcript, language: speechLang, displayLanguage, forceFlow, skipFollowUp });
         clearTimeout(fillerTimer);
         setResult(res);
-        if (transcript) setLastUtterance(transcript);
+        if (transcript) setLastUtterance({ text: transcript, language: res.detectedLanguage });
         const spoken = speakReply(res);
         // Hands-free follow-up: after Kavach asks its question aloud, listen for the answer.
         if (fromVoice && res.needsFollowUp && voiceRef.current.sttEngine !== 'none') {
           Promise.resolve(spoken).then(() => {
-            const latest = resultRefLatest.current;
+            const latest = latestResult.current;
             if (latest?.sessionId === res.sessionId && latest.needsFollowUp && !voiceRef.current.listening) listenFor(res.sessionId);
           });
         }
         refreshState();
         requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       } catch (err) {
-        setError(
-          pick(
-            lang,
-            `Kavach server se jud nahi paaye (${err.message}). Emergency ho toh seedha ${HELPLINE} par call karein.`,
-            `Could not reach Kavach (${err.message}). In an emergency, call ${HELPLINE} directly.`,
-          ),
-        );
+        setError(t('error.server', { message: err.message }));
       } finally {
         clearTimeout(fillerTimer);
         setBusy(false);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lang, result, voice, refreshState],
+    [base, display, i18n.speech, result, voice, refreshState, t, setLanguage],
   );
   const analyzeRef = useRef(analyze);
   analyzeRef.current = analyze;
@@ -133,7 +128,7 @@ export default function App() {
     voice.stopListening();
     voice.resetLanguage(); // a new case starts with automatic language detection again
     setResult(null);
-    setLastUtterance('');
+    setLastUtterance(null);
     setError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -142,41 +137,62 @@ export default function App() {
     const continues = Boolean(preset.continuesSession);
     analyze({ transcript: preset.text, language: preset.language, continueSession: continues, newSession: !continues });
   };
-
-  const escalate = () =>
-    analyze({ transcript: pick(lang, 'Paise pehle hi kat gaye', 'I already sent the money'), forceFlow: 'emergency_loss', continueSession: true });
+  const moneyLost = () => analyze({ transcript: t('quick.lostUtterance'), language: i18n.speech, forceFlow: 'emergency_loss', newSession: true });
+  const escalate = () => analyze({ transcript: t('quick.lostUtterance'), language: i18n.speech, forceFlow: 'emergency_loss', continueSession: true });
   const skip = () => analyze({ transcript: '', skipFollowUp: true, continueSession: true });
-  const dontKnow = () => analyze({ transcript: pick(lang, 'Pata nahi', "I don't know"), continueSession: true });
+  const dontKnow = () => analyze({ transcript: t('followup.dontKnow'), language: i18n.speech, continueSession: true });
   const replay = () => result && speakReply(result);
 
-  const saveFamily = async (contact) => {
-    const { familyContact } = await api.saveFamilyContact(contact);
-    setAppState((s) => ({ ...s, familyContact }));
-    return familyContact;
+  const withState = (fn) => async (...args) => {
+    const res = await fn(...args);
+    if (res?.state) setAppState(res.state);
+    else refreshState();
+    return res;
+  };
+  const actions = {
+    addContact: withState((c) => api.addContact(c)),
+    updateContact: withState((id, c) => api.updateContact(id, c)),
+    deleteContact: withState((id) => api.deleteContact(id)),
+    saveProfile: withState((p) => api.saveProfile(p)),
+    loadDemo: withState(async () => {
+      const res = await api.loadDemoData();
+      setToast({ type: 'text', text: t('setup.demoLoaded') });
+      return res;
+    }),
+    reset: withState(() => api.reset()),
   };
 
   const followUp = result?.needsFollowUp;
   const isPacket = result?.flow === 'emergency_loss' && result?.actionPacket;
   const isVerdict = result && result.flow === 'prevention';
-  const familyName = appState.familyContact?.name;
-
-  const consoleProps = {
-    lang,
-    voice,
-    busy,
-    onMicPress,
-    onSubmitText: (text) => analyze({ transcript: text }),
-  };
+  const showActionBar = Boolean(result) && (followUp || isPacket || (isVerdict && result.riskLevel !== 'SAFE'));
+  const consoleProps = { voice, busy, onMicPress, onSubmitText: (text) => analyze({ transcript: text }) };
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className={showActionBar ? 'min-h-screen pb-28 lg:pb-12' : 'min-h-screen pb-12'}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2">
-        {pick(lang, 'Mukhya hisse par jaayein', 'Skip to main content')}
+        {t('skip')}
       </a>
-      <HeaderBar lang={lang} onLangChange={setLang} health={health} onOpenFamily={() => setDrawerOpen(true)} />
+      <HeaderBar onOpenLanguage={() => setLangSheet(true)} onOpenMenu={() => setDrawer({ open: true, startWithAdd: false })} />
 
-      <main id="main" className="mx-auto max-w-2xl space-y-5 px-4 pt-5">
-        {!result && <VoiceConsole {...consoleProps} />}
+      <main id="main" className="mx-auto max-w-6xl space-y-5 px-4 pt-5">
+        {health === undefined && (
+          <p role="alert" className="flex items-start gap-3 rounded-2xl bg-crimson-soft px-4 py-3 text-lg font-medium text-crimson-dark ring-1 ring-red-200">
+            <AlertCircle aria-hidden className="mt-1 h-5 w-5 shrink-0" />
+            {t('error.server', { message: 'offline' })}
+          </p>
+        )}
+
+        {!result && (
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
+            <VoiceConsole {...consoleProps} />
+            <div className="space-y-5">
+              {!appState.setupComplete && <SetupCard onAddContact={() => setDrawer({ open: true, startWithAdd: true })} onLoadDemo={actions.loadDemo} />}
+              <QuickActions onSuspicious={onMicPress} onMoneyLost={moneyLost} busy={busy || voice.listening} />
+              <HowItWorks />
+            </div>
+          </div>
+        )}
 
         {error && (
           <p role="alert" className="flex items-start gap-3 rounded-2xl bg-crimson-soft px-4 py-3 text-lg font-medium text-crimson-dark ring-1 ring-red-200">
@@ -189,63 +205,63 @@ export default function App() {
           <figure className="flex items-start gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200">
             <MessageSquareQuote aria-hidden className="mt-1 h-5 w-5 shrink-0 text-ink-muted" />
             <div>
-              <figcaption className="text-sm font-semibold uppercase tracking-wide text-ink-muted">{pick(lang, 'Aapne kaha', 'You said')}</figcaption>
-              <blockquote className="text-lg italic">“{lastUtterance}”</blockquote>
+              <figcaption className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
+                {t('result.youSaid')}
+                {codeFromSpeech(lastUtterance.language) && ` · ${languageByCode(codeFromSpeech(lastUtterance.language)).native}`}
+              </figcaption>
+              <blockquote className="text-lg italic">“{lastUtterance.text}”</blockquote>
             </div>
           </figure>
         )}
 
-        <div ref={resultRef} className="scroll-mt-36 space-y-5" aria-live="polite">
-          {isVerdict && (
-            <VerdictCard
-              result={result}
-              lang={lang}
-              onReplay={replay}
-              speaking={voice.speaking}
-              onEscalate={escalate}
-              onReset={reset}
-              busy={busy}
-              familyName={familyName}
-            />
-          )}
-
+        <div ref={resultRef} className="scroll-mt-24 space-y-5" aria-live="polite">
+          {isVerdict && <VerdictCard result={result} onReplay={replay} speaking={voice.speaking} onEscalate={escalate} onReset={reset} busy={busy} />}
           {followUp && (
-            <FollowUpCard result={result} lang={lang} onReplay={replay} speaking={voice.speaking} onSkip={skip} onDontKnow={dontKnow} busy={busy}>
+            <FollowUpCard result={result} onReplay={replay} speaking={voice.speaking} onSkip={skip} onDontKnow={dontKnow} busy={busy}>
               <VoiceConsole {...consoleProps} compact followUp />
             </FollowUpCard>
           )}
-
-          {isPacket && !followUp && (
-            <FreezePacket result={result} lang={lang} onSpeak={(text, l, opts) => voice.speak(text, l, opts)} speaking={voice.speaking} onReplay={replay} onReset={reset} />
-          )}
+          {isPacket && !followUp && <FreezePacket result={result} onSpeak={(text, l, opts) => voice.speak(text, l, opts)} speaking={voice.speaking} onReplay={replay} onReset={reset} />}
+          {result?.displayFallback && <p className="text-center text-sm text-ink-muted">{result.displayFallback}</p>}
         </div>
 
-        <DemoPresets lang={lang} onRun={runPreset} busy={busy || voice.listening} canContinue={Boolean(followUp)} />
+        <DemoPresets onRun={runPreset} busy={busy || voice.listening} canContinue={Boolean(followUp)} />
 
         <footer className="px-2 pt-2 text-center text-base text-ink-muted">
-          <p>
-            {pick(lang, 'Paisa kat gaya? Turant', 'Money lost? Immediately call')}{' '}
-            <a href={`tel:${HELPLINE}`} className="font-bold text-crimson underline">
-              {HELPLINE}
-            </a>{' '}
-            {pick(lang, 'par call karein ya', 'or report at')}{' '}
-            <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" className="font-semibold underline">
-              cybercrime.gov.in
-            </a>
-          </p>
-          <p className="mt-1 text-sm">
-            {pick(lang, 'Kavach ek sahayak hai — yeh police ya bank nahi hai.', 'Kavach is an assistant — not the police or your bank.')}
-          </p>
+          <p>{t('footer.moneyLost')}</p>
+          <p className="mt-1 text-sm">{t('about.disclaimer')}</p>
         </footer>
       </main>
 
-      <FamilyDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        lang={lang}
-        familyContact={appState.familyContact}
-        incidents={appState.incidents}
-        onSave={saveFamily}
+      {showActionBar && <ActionBar result={result} onEscalate={escalate} onSkip={skip} busy={busy} />}
+
+      {toast && (
+        <div role="status" className="fixed inset-x-0 top-20 z-50 mx-auto flex w-fit max-w-[92vw] items-center gap-3 rounded-full bg-ink px-5 py-3 text-base font-semibold text-white shadow-lg">
+          {toast.type === 'language' ? t('language.switched', { language: languageByCode(toast.code).native }) : toast.text}
+          {toast.type === 'language' && (
+            <button
+              type="button"
+              onClick={() => {
+                setLanguage(toast.undo);
+                setToast(null);
+              }}
+              className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 hover:bg-white/25"
+            >
+              <Undo2 aria-hidden className="h-4 w-4" />
+              {t('language.undo')}
+            </button>
+          )}
+        </div>
+      )}
+
+      <LanguageSheet open={langSheet} onClose={() => setLangSheet(false)} />
+      <SettingsDrawer
+        open={drawer.open}
+        startWithAdd={drawer.startWithAdd}
+        onClose={() => setDrawer({ open: false, startWithAdd: false })}
+        appState={appState}
+        health={health}
+        actions={actions}
       />
     </div>
   );

@@ -55,10 +55,31 @@ describe('API contract in Zero-Key Local Mode', () => {
     assert.match(body.notice, /Cloud AI key not set/);
   });
 
-  test('GET /api/state → seeded family contact and incidents', async () => {
-    const { body } = await api.call('GET', '/api/state');
-    assert.equal(body.familyContact.name, 'Rohan');
-    assert.equal(body.incidents.length, 2);
+  test('GET /api/state → a fresh install is empty until set up; demo data on request', async () => {
+    const fresh = await api.call('GET', '/api/state');
+    assert.deepEqual(fresh.body.contacts, []);
+    assert.equal(fresh.body.setupComplete, false);
+    const demo = await api.call('POST', '/api/demo-data');
+    assert.equal(demo.body.state.familyContact.name, 'Rohan');
+    assert.equal(demo.body.state.incidents.length, 2);
+  });
+
+  test('SOS contacts API: add, edit, primary, delete, limit of 3', async () => {
+    await api.call('POST', '/api/reset');
+    const a = await api.call('POST', '/api/contacts', { name: 'Asha', relation: 'Daughter', phone: '98111 22233' });
+    assert.equal(a.status, 201);
+    assert.equal(a.body.contact.primary, true);
+    assert.equal(a.body.contact.phone, '919811122233');
+    const b = await api.call('POST', '/api/contacts', { name: 'Vikram', relation: 'Son', phone: '9822233344', primary: true });
+    assert.equal(b.body.state.familyContact.name, 'Vikram');
+    await api.call('POST', '/api/contacts', { name: 'Neighbour', relation: 'Friend', phone: '9833344455' });
+    assert.equal((await api.call('POST', '/api/contacts', { name: 'Fourth', phone: '9844455566' })).status, 400);
+    const edited = await api.call('PUT', `/api/contacts/${a.body.contact.id}`, { name: 'Asha S', relation: 'Daughter', phone: '9811122233' });
+    assert.equal(edited.body.contact.name, 'Asha S');
+    const del = await api.call('DELETE', `/api/contacts/${b.body.contact.id}`);
+    assert.equal(del.body.state.contacts.length, 2);
+    assert.equal(del.body.state.contacts.filter((c) => c.primary).length, 1);
+    assert.equal((await api.call('PUT', '/api/profile', { name: 'Kamla Devi' })).body.profile.name, 'Kamla Devi');
   });
 
   test('PUT /api/family-contact validates and saves', async () => {

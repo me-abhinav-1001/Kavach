@@ -12,6 +12,12 @@ import { analyzeTranscript, classifyTransactionNature, mergeAiAssessment, mergeC
 import { formatINR, isUnknownAnswer } from './hinglishParser.js';
 import { GENERIC_LOSS_PATTERN, SAFE_PATTERN, SUSPICIOUS_PATTERN, getPlaybook } from './scamPlaybooks.js';
 import { levelRank } from './riskEngine.js';
+import { EMERGENCY_DO_NOT as EMERGENCY_DO_NOT_CATALOG, QUESTION_FRAGMENTS as QF, RELATED_SLOTS } from '../i18n/catalog.js';
+import { timeAgoDev } from './hindiSpeech.js';
+
+// Local shapes used by the original string builders (catalog is the single source of the text).
+const QUESTION_FRAGMENTS = Object.fromEntries(Object.entries(QF).map(([k, v]) => [k, { en: v.en, hi: v['hi-Latn'] }]));
+const EMERGENCY_DO_NOT = { en: EMERGENCY_DO_NOT_CATALOG.en, hi: EMERGENCY_DO_NOT_CATALOG['hi-Latn'] };
 
 const mergeReasons = (a = [], b = []) => [...a, ...b.filter((r) => !a.some((x) => x.id === r.id))];
 import { buildActionPacket, buildPreventionFamilyAlert } from './packetBuilder.js';
@@ -21,37 +27,7 @@ export const REQUIRED_SLOTS = ['amount', 'bank', 'channel', 'timeElapsed', 'susp
 export const MAX_FOLLOW_UP_TURNS = 2;
 const MAX_TRANSCRIPT_CHARS = 2000;
 
-/** Which missing facts are natural to ask about together. */
-const RELATED_SLOTS = {
-  amount: ['bank', 'channel'],
-  bank: ['channel', 'amount'],
-  channel: ['bank'],
-  timeElapsed: ['suspectContact'],
-  suspectContact: ['timeElapsed'],
-};
-
-const QUESTION_FRAGMENTS = {
-  amount: { hi: 'kitne rupaye kate', en: 'how much money was taken' },
-  bank: { hi: 'kis bank ke khaate se paisa gaya', en: 'which bank account the money went from' },
-  channel: { hi: 'paisa kaise gaya — PhonePe, Google Pay, UPI, card ya net banking se', en: 'how it was paid — PhonePe, Google Pay, UPI, card or net banking' },
-  timeElapsed: { hi: 'paisa kitni der pehle kata', en: 'how long ago the money was debited' },
-  suspectContact: { hi: 'scammer ka phone number ya UPI ID kya tha', en: "what was the scammer's phone number or UPI ID" },
-};
-
 const SLOT_LABELS = { amount: 'Amount', bank: 'Bank', channel: 'Payment mode', timeElapsed: 'Time', suspectContact: 'Scammer number', utr: 'UTR' };
-
-const EMERGENCY_DO_NOT = {
-  hi: [
-    '"Paisa wapas dilaane" wale kisi bhi agent ko paise mat dijiye',
-    'Ab koi bhi OTP ya PIN kisi ko mat bataiye',
-    'Bank ka SMS aur call log delete mat kijiye — yeh saboot hai',
-  ],
-  en: [
-    "Do NOT pay anyone who promises to 'recover' your money",
-    'Do NOT share any more OTPs or PINs with anyone',
-    'Do NOT delete the bank SMS or call log — it is evidence',
-  ],
-};
 
 const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const langKey = (lang) => (String(lang).toLowerCase().startsWith('en') ? 'en' : 'hi');
@@ -244,11 +220,20 @@ export class SessionManager {
       known.length ? `I have noted: ${known.join(', ')}.` : '',
       `Please tell me ${q1.en}${q2 ? `, and ${q2.en}` : ''}.`,
     ].filter(Boolean).join(' ');
+    const knownDev = ['amount', 'bank', 'channel', 'timeElapsed', 'suspectContact']
+      .filter((sl) => session.slots[sl] !== null)
+      .map((sl) => (sl === 'timeElapsed' ? timeAgoDev(session.slots.minutesAgo) ?? session.slots[sl] : sl === 'channel' ? String(session.slots[sl]).split(' / ')[0] : formatSlotValue(sl, session.slots[sl])));
     return {
       spokenReply: lang === 'en' ? en : hi,
       spokenReplyEnglish: en,
+      spokenReplyHinglish: hi,
       // What the Hindi voice actually reads (Devanagari); captions stay in Hinglish.
-      spokenReplyDevanagari: lang === 'en' ? null : followUpQuestionDev({ slots: session.slots, askSlots, firstAsk }),
+      spokenReplyDevanagari: followUpQuestionDev({ slots: session.slots, askSlots, firstAsk }),
+      replyParts: [
+        { id: firstAsk ? 'followup.lead.first' : 'followup.lead.again' },
+        ...(known.length ? [{ id: 'followup.noted', vars: { list: { byLang: { en: known.join(', '), 'hi-Latn': known.join(', '), hi: knownDev.join(', ') } } } }] : []),
+        { id: `followup.ask.${askSlots.join('+')}` },
+      ],
     };
   }
 
@@ -264,11 +249,11 @@ export class SessionManager {
         : { hi: '', en: '' };
     const spokenReplyEnglish = `${pattern.warning.en}${amountLine.en}`;
     const spokenReply = key === 'en' ? spokenReplyEnglish : `${pattern.warning.hi}${amountLine.hi}`;
-    const spokenReplyDevanagari =
-      key === 'en' ? null : `${WARNINGS_DEV[pattern.id] ?? WARNINGS_DEV.SUSPICIOUS_REQUEST}${amountLine.hi ? amountWarningDev(amount) : ''}`;
+    const spokenReplyDevanagari = `${WARNINGS_DEV[pattern.id] ?? WARNINGS_DEV.SUSPICIOUS_REQUEST}${amountLine.hi ? amountWarningDev(amount) : ''}`;
+    const replyParts = [{ id: `warning.${pattern.id}` }, ...(amountLine.hi ? [{ id: 'amount.doNotSend', vars: { amount: formatINR(amount) } }] : [])];
     const profile = this.store.getProfile();
     const familyContact = this.store.getFamilyContact();
-    const familyAlert = buildPreventionFamilyAlert({ scam: { title: scam.title }, amount: isAlarm ? amount : null, profile, familyContact, now });
+    const familyAlert = buildPreventionFamilyAlert({ scam: { title: scam.title }, amount: isAlarm ? amount : null, profile, familyContact, contacts: this.store.getContacts?.() ?? [], now });
 
     if (isAlarm) {
       session.incidentId = session.incidentId ?? randomUUID();
@@ -304,9 +289,14 @@ export class SessionManager {
       askedSlots: [],
       spokenReply,
       spokenReplyEnglish,
+      spokenReplyHinglish: `${pattern.warning.hi}${amountLine.hi}`,
       spokenReplyDevanagari,
+      replyParts,
+      titleId: `title.${pattern.id}`,
       doNotRules: pattern.doNotRules[key],
       doNotRulesEnglish: pattern.doNotRules.en,
+      doNotRulesHinglish: pattern.doNotRules.hi,
+      doNotIds: pattern.doNotRules.en.map((_, i) => `doNot.${pattern.id}.${i}`),
       familyAlert,
       actionPacket: null,
     };
@@ -328,6 +318,9 @@ export class SessionManager {
       unknownSlots: [...session.unknownSlots],
       doNotRules: EMERGENCY_DO_NOT[key],
       doNotRulesEnglish: EMERGENCY_DO_NOT.en,
+      doNotRulesHinglish: EMERGENCY_DO_NOT.hi,
+      doNotIds: EMERGENCY_DO_NOT.en.map((_, i) => `doNot.EMERGENCY.${i}`),
+      titleId: `title.${pattern.id}`,
       familyAlert: null,
     };
 
@@ -359,6 +352,7 @@ export class SessionManager {
       slots: session.slots,
       scam: pattern,
       familyContact,
+      contacts: this.store.getContacts?.() ?? [],
       profile,
       transcripts: session.transcripts,
       incidentAt: session.incidentAt,
@@ -412,7 +406,13 @@ export class SessionManager {
       askedSlots: [],
       spokenReply: key === 'en' ? en : hi,
       spokenReplyEnglish: en,
-      spokenReplyDevanagari: key === 'en' ? null : packetReadyDev({ remaining, familyName: familyContact?.name }),
+      spokenReplyHinglish: hi,
+      spokenReplyDevanagari: packetReadyDev({ remaining, familyName: familyContact?.name }),
+      replyParts: [
+        { id: 'packet.ready' },
+        remaining > 0 ? { id: 'packet.remaining', vars: { minutes: remaining } } : { id: 'packet.passed' },
+        familyContact?.name ? { id: 'packet.whatsapp', vars: { name: familyContact.name } } : { id: 'packet.whatsappFamily' },
+      ],
       actionPacket,
     };
   }

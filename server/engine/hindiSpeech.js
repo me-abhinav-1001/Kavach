@@ -59,6 +59,9 @@ export const TITLES_DEV = {
   SECRECY_WITH_DEMAND: 'चुपके से पैसे माँगने वाला धोखा',
   PAY_TO_RECEIVE: 'पहले फ़ीस भरो वाला धोखा',
   UNAUTHORIZED_DEBIT: 'ऑनलाइन धोखा',
+  SUSPICIOUS_REQUEST: 'शक वाली माँग — धोखा हो सकता है',
+  CAUTION: 'रुकिए और पक्का कीजिए',
+  NONE: 'कोई जाना-पहचाना ख़तरा नहीं दिखा',
 };
 
 export const amountWarningDev = (amount) => ` यह ${formatINR(amount)} बिल्कुल मत भेजिए।`;

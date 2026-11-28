@@ -26,40 +26,52 @@ When an Indian senior gets a *"Digital Arrest"* video call from "Mumbai Police",
 | Kavach does | Checks for warning signs with **7 hard rules backed by RBI / I4C guidance** and names 10 Indian scam types, then shows a **RED / AMBER / BLUE / GREEN** card that explains *why*, and speaks a calm warning ("Rukiye! Yeh 100% nakli call hai…") with 3 "Do NOT" rules | Understands panicked Hinglish **including self-corrections**, then asks **one calm question at a time** for the missing 1930 facts |
 | One tap | WhatsApp the family · **"I Already Sent Money"** (switches to Flow B and keeps the scam type + amount) | **Golden-Hour Freeze Packet**: live 60-min countdown · 3-line 1930 script (read-aloud + `tel:1930`) · NCRP case summary (copy) · RBI zero-liability bank email (`mailto:`) · WhatsApp SOS to son/daughter |
 
-Every saved case shows up in the **Family drawer** (seeded with *Rohan (Son)* and 2 past incidents).
+The senior adds up to **3 SOS contacts** (son, daughter, neighbour — one is the main contact); every warning and Freeze Packet has a WhatsApp button for each of them. Every saved case appears under **Family and settings**. A fresh install starts empty; one tap loads a demo family for a quick look.
 
 ---
 
 ## Test both flows in 60 seconds
 
-1. `docker compose up --build`, then open **http://localhost:3000** (Chrome/Edge gives live voice; any browser works for the rest).
-2. Open **"Try Demo Voice Scenarios"** (works on muted or headless laptops; uses the same pipeline as real speech):
-   - **①** Digital Arrest call → **CRITICAL** red card, spoken Hinglish warning, Do-NOT rules. Tap **"Paise pehle hi kat gaye"** to see the escalation into Flow B.
-   - **②** UPI QR "receive money" trap → **CRITICAL**: *"Paise lene ke liye kabhi UPI PIN nahi daalna padta."*
-   - **③** Electricity scam with money lost → the **"Amount corrected: ₹18,500 → ₹18,000"** badge plus *one* question: *"Paisa kitni der pehle kata, aur scammer ka phone number ya UPI ID kya tha?"*
-   - **④** Follow-up answer → full **Freeze Packet** with a ticking timer (≈50:00), 1930 script, NCRP summary, RBI email, WhatsApp SOS.
-3. Or tap the mic and say anything. You can also type, or dictate with **Wispr Flow**, in the text box.
-4. Tap **हिं / EN** to switch language and the 👥 icon to edit the family contact and see the incident log.
+1. `docker compose up --build`, then open **http://localhost:3000**. Chrome or Edge gives live voice; any browser works for everything else.
+2. Optional: on the green card, tap **"Load a demo family"**, or add your own SOS contact. Contacts make the WhatsApp buttons appear with names.
+3. Open **"Try demo voice scenarios"**. These work on muted or headless laptops and use the same pipeline as real speech:
+   - **①** Fake police "digital arrest" call → **CRITICAL** red card, spoken warning, Do-NOT rules, "Why Kavach said this" with the official source. Tap **"I have already sent money"** to switch to the money-lost flow.
+   - **②** QR-code "receive money" trap → **CRITICAL**: *a UPI PIN is never needed to receive money (RBI)*.
+   - **③** Electricity scam with money lost → the **"₹18,500 → ₹18,000"** correction badge, plus *one* calm question about when the money left and the scammer's number.
+   - **④** The answer → the full **Freeze Packet**: a ticking Golden-Hour timer (≈50:00), the 1930 script (Devanagari / Hinglish / English), the cybercrime.gov.in summary, the bank email and the family WhatsApp alert.
+4. Tap the **language button** in the header and pick any of the **11 languages**, for example தமிழ். Run a scenario again: the interface *and* Kavach's reply switch to Tamil, **with no API key**.
+5. Or tap the mic and speak, or type in the text box (dictation apps like **Wispr Flow** work there too). With a Sarvam key, just speak in any of the 11 languages: Kavach detects it and replies in it.
 
 ---
 
-## Zero-Key Local Mode vs optional Sarvam Cloud Mode
+## Languages
 
-The app **always boots fully working with zero keys**. The header badge says honestly which mode is active.
-
-| Stage | **Zero-Key Local Mode** (default) | **Sarvam AI Cloud Mode** (when `SARVAM_API_KEY` is set) |
+| | Interface | Kavach's replies and voice |
 |---|---|---|
-| Speech → text | Browser Web Speech API (`hi-IN` / `en-IN`) + text box + demo presets | `MediaRecorder` → `POST /api/stt` → Sarvam **saarika:v2.5** (auto language) |
-| Understanding | Deterministic Indian scam + Hinglish engine (`server/engine/`) | Sarvam chat (`sarvam-m`) JSON extraction, **validated by the local engine** |
-| Text → speech | `speechSynthesis` (Hindi / Indian-English voice, calm 0.92×) + large captions | `POST /api/tts` → Sarvam **Bulbul** (base64 WAV) |
+| **Hindi** | Devanagari (default), or Hinglish with a toggle — both hand-written | Spoken from Devanagari text |
+| **English** | ✓ | ✓ |
+| **Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia** | Machine-translated with Sarvam Mayura and **committed** (`client/src/i18n/*.json`), so it works offline | Every fixed reply sentence is in a catalog with placeholders (`server/i18n/catalog.js`); regional versions are committed (`server/i18n/regional/*.json`). Bulbul v3 voices with a Sarvam key. |
 
-**Circuit breaker** (`server/adapters/sarvamAdapter.js`): every Sarvam call has an **8-second timeout**. If the key is missing, wrong (401/403), rate-limited (429), slow or down, that request is silently answered by Local Mode. Repeated failures pause cloud calls (60 s, or 10 min for a bad key), so a senior never waits on a dead API.
+The regional text is **marked as machine-translated** and should be reviewed by native speakers. The app says so under *About Kavach*. Regenerate after changing English text with `npm run i18n:translate` (it is resumable and checks placeholders).
 
-**No hallucinated verdicts.** The cloud model can only *fill gaps* with facts that validate: phone, UPI and UTR values must literally appear in the transcript, and banks and channels must be known. A cloud scam label is accepted only when the local engine already sees evidence for that playbook, and **CRITICAL can only come from local scoring**.
+---
 
-To enable cloud mode:
+## Zero-Key Local Mode vs optional cloud mode
+
+The app **always boots fully working with zero keys**; *About Kavach* (in the menu) shows which mode is active.
+
+| Stage | **Zero-key** (default) | **With `SARVAM_API_KEY` / `ANTHROPIC_API_KEY`** |
+|---|---|---|
+| Speech → text | Browser Web Speech API (Hindi / English) + text box + demo scenarios | **Sarvam Saaras v4 real-time** streaming via Kavach's WebSocket relay, automatic language detection (11 languages) |
+| Understanding | Rule engine with 7 RBI / I4C hard rules (`server/engine/`), see [docs/DETECTION.md](docs/DETECTION.md) | Same rules **plus an AI second opinion**: Claude Sonnet 5.5, with Sarvam-105B as fallback. The AI can only *raise* a verdict, with quotes verified against the transcript. |
+| Replies | Catalog in 12 display languages | Same, with live Mayura translation filling any gaps |
+| Text → speech | Browser voice (Hindi read from Devanagari) | **Sarvam Bulbul v3**, streamed MP3 (≈0.5–1 s to first sound) |
+
+**Fallbacks everywhere:** every Sarvam call has an 8-second timeout and a circuit breaker; AI review has a 5-second limit. Any failure falls back to the browser and the rules, so a senior never waits on a dead API.
+
+To enable the cloud features:
 ```bash
-cp .env.example .env   # then set SARVAM_API_KEY=...
+cp .env.example .env   # then set SARVAM_API_KEY=... and/or ANTHROPIC_API_KEY=...
 docker compose up --build
 ```
 
@@ -83,7 +95,7 @@ Browser (React 18 + Vite + Tailwind, mobile-first)          Node 20 + Express, s
                                                             └──────────────────────────────────────────────┘
 ```
 
-- **No external database** containers. State lives in an embedded JSON file (atomic temp-file + rename writes), auto-seeded on first boot and kept in a named Docker volume.
+- **No external database** containers. State lives in an embedded JSON file (atomic temp-file + rename writes), starts empty (demo data on request) and is kept in a named Docker volume. Older single-contact stores migrate automatically.
 - **Multi-stage Dockerfile**: stage 1 builds the Vite client; stage 2 runs Express as the non-root `node` user, with a healthcheck on `/api/health`.
 
 ### Voice (with a Sarvam key)
@@ -112,6 +124,17 @@ Kavach separates *how dangerous* from *which scam*. Danger comes from warning-si
 
 | Method | Route | Purpose |
 |---|---|---|
+| GET | `/api/health` | `{ status, mode: "sarvam_cloud" \| "local_fallback", sarvamConfigured, aiReview }` |
+| GET | `/api/state` | `profile`, `contacts[]` (≤ 3, one `primary`), `incidents[]`, `setupComplete` |
+| PUT | `/api/profile` | `{ name }` — the senior's name, used in family messages |
+| POST / PUT / DELETE | `/api/contacts`, `/api/contacts/:id` | Add / edit (incl. `primary: true`) / remove SOS contacts |
+| POST | `/api/demo-data`, `/api/reset` | Load a demo family and cases · remove all data |
+| POST | `/api/analyze` | `{ sessionId?, transcript, language, displayLanguage?, forceFlow?, skipFollowUp? }` → verdict / follow-up / `actionPacket`, rendered in `displayLanguage`, with `speech: { text, lang }` for the voice |
+| WS | `/api/stt/stream` | Real-time speech-to-text relay (PCM16 16 kHz in; `partial` / `final` with detected language out) |
+| GET | `/api/tts/stream?text=&language=` | Streamed MP3 voice (Bulbul v3) |
+| POST | `/api/tts`, `/api/stt` | Whole-clip voice / speech (fallbacks); return `local_fallback` without a key |
+
+---|---|---|
 | GET | `/api/health` | `{ status: "ok", mode: "sarvam_cloud" \| "local_fallback", sarvamConfigured }` |
 | GET | `/api/state` | `familyContact` + recent `incidents[]` |
 | PUT | `/api/family-contact` | `{ name, relation, phone }` (validated, normalised to `91XXXXXXXXXX`) |
@@ -125,7 +148,7 @@ Kavach separates *how dangerous* from *which scam*. Danger comes from warning-si
 
 ```bash
 npm run install:all      # server + client deps
-npm test                 # 110 tests: parser, self-correction, risk rules, Flows A/B, escalation, API, circuit breaker, evaluation gates
+npm test                 # 140+ tests: parser, self-correction, risk rules, flows, languages, voice relay, API, evaluation gates
 npm run eval:detection   # detection accuracy report on the labelled set
 npm run build && npm start   # → http://localhost:3000
 # or hot reload:  npm run dev:server   +   npm run dev:client  (Vite on :5173, proxies /api)

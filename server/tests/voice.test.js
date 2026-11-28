@@ -176,14 +176,17 @@ describe('Regional-language turn through /api/analyze', () => {
       });
       const body = await res.json();
       assert.equal(body.riskLevel, 'CRITICAL');
-      assert.equal(body.replyLanguage, 'ta-IN');
       assert.equal(body.detectedLanguage, 'ta-IN');
       assert.equal(body.transcript, 'வங்கி ஊழியர் OTP கேட்கிறார்');
       assert.equal(body.transcriptEnglish, 'The bank employee is asking for my OTP');
-      assert.match(body.spokenReply, /^\[ta-IN\] /);
-      assert.ok(body.doNotRules.every((r) => r.startsWith('[ta-IN] ')));
-      assert.ok(body.reasons.every((r) => r.native?.startsWith('[ta-IN] ')));
-      assert.equal(body.spokenReplyDevanagari, null);
+      // From the committed Tamil catalog when available, else the live translator.
+      const tamil = (s) => /[\u0B80-\u0BFF]/.test(s) || s.startsWith('[ta-IN] ');
+      assert.ok(tamil(body.spokenReply), body.spokenReply);
+      assert.ok(body.doNotRules.every(tamil));
+      assert.ok(body.reasons.every((r) => tamil(r.text)), 'reasons rendered in Tamil');
+      assert.ok(body.reasons.every((r) => r.evidence === undefined), 'no English-translation quotes shown as "heard"');
+      assert.deepEqual(body.speech, { text: body.spokenReply, lang: 'ta-IN' });
+      assert.equal(body.replyLanguage, 'ta');
     } finally {
       server.closeAllConnections();
       server.close();

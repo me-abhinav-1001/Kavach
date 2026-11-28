@@ -35,12 +35,21 @@ const MAX_RESTARTS = 8;
 const SPEECH_RATE = 0.92;
 const LANGUAGE_LOCK_CONFIDENCE = 0.7;
 
-const RECOGNITION_ERRORS = {
-  'not-allowed': { hi: 'Mic ki permission nahi mili. Neeche likh kar bhejiye ya Demo try kijiye.', en: 'Microphone permission was denied. Type below or try a demo scenario.' },
-  'service-not-allowed': { hi: 'Is browser mein awaaz pehchaan band hai. Neeche likh kar bhejiye.', en: 'Speech recognition is blocked in this browser. Please type below.' },
-  'no-speech': { hi: 'Kuch sunaai nahi diya. Mic dabakar phir se boliye.', en: "I didn't hear anything. Tap the mic and speak again." },
-  'audio-capture': { hi: 'Mic nahi mila. Neeche likh kar bhejiye.', en: 'No microphone found. Please type below.' },
-  network: { hi: 'Awaaz pehchaanne ke liye internet chahiye. Neeche likh kar bhejiye.', en: 'Speech recognition needs internet. Please type below.' },
+/** Speech-recognition error codes → translation keys (see client/src/i18n). */
+const ERROR_KEYS = {
+  'not-allowed': 'voice.errNotAllowed',
+  'service-not-allowed': 'voice.errBlocked',
+  'no-speech': 'voice.errNoSpeech',
+  'audio-capture': 'voice.errNoMic',
+  network: 'voice.errNetwork',
+};
+
+/** Browser recognisers only cover Hindi/English well enough for Kavach's rules without the
+ *  cloud key: South Indian languages default to Indian English, the others to Hindi. */
+const browserRecognitionLanguage = (speech) => {
+  const base = String(speech).slice(0, 2);
+  if (base === 'en' || base === 'hi') return `${base}-IN`;
+  return ['ta', 'te', 'kn', 'ml'].includes(base) ? 'en-IN' : 'hi-IN';
 };
 
 // Words that, at the end of a sentence, mean the speaker is probably not finished.
@@ -130,7 +139,7 @@ function playEarcon(kind) {
 
 const canStream = typeof window !== 'undefined' && Boolean(window.AudioWorkletNode && window.WebSocket && navigator.mediaDevices?.getUserMedia);
 
-export function useVoiceIO({ cloudMode = false, uiLang = 'hi-IN' } = {}) {
+export function useVoiceIO({ cloudMode = false, t = (k) => k } = {}) {
   const recognitionSupported = Boolean(SpeechRecognitionImpl);
   const ttsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
@@ -153,18 +162,15 @@ export function useVoiceIO({ cloudMode = false, uiLang = 'hi-IN' } = {}) {
   const speakTokenRef = useRef(0);
   const speakDoneRef = useRef(null);
   const lockedLanguageRef = useRef(null);
-  const uiLangRef = useRef(uiLang);
-  uiLangRef.current = uiLang;
+  const tRef = useRef(t);
+  tRef.current = t;
 
   useEffect(() => {
     if (!ttsSupported) return;
     loadVoices().then((voices) => setHindiVoiceAvailable(Boolean(findHindiVoice(voices))));
   }, [ttsSupported]);
 
-  const message = (key) => {
-    const entry = RECOGNITION_ERRORS[key] ?? { hi: 'Awaaz sunne mein dikkat hui. Neeche likh kar bhejiye.', en: 'Something went wrong with the microphone. Please type below.' };
-    return uiLangRef.current.startsWith('en') ? entry.en : entry.hi;
-  };
+  const message = (code) => tRef.current(ERROR_KEYS[code] ?? 'voice.errGeneric');
 
   // ---------------------------------------------------------------------------
   // Speaking
@@ -319,7 +325,7 @@ export function useVoiceIO({ cloudMode = false, uiLang = 'hi-IN' } = {}) {
   const startBrowserRecognition = useCallback((lang, onFinal) => {
     const session = { kind: 'browser', committed: '', current: '', interim: '', heard: false, stopping: false, done: false, restarts: 0, rec: null, timers: {} };
     sessionRef.current = session;
-    const recLang = lang.startsWith('en') ? 'en-IN' : 'hi-IN';
+    const recLang = browserRecognitionLanguage(lang);
     const fullText = () => `${session.committed} ${session.current} ${session.interim}`.replace(/\s+/g, ' ').trim();
     const clearTimers = () => Object.values(session.timers).forEach(clearTimeout);
 

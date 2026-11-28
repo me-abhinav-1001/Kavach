@@ -19,13 +19,12 @@ async function request(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
 export const api = {
   health: () => request('/api/health', { timeoutMs: 5000 }),
   state: () => request('/api/state'),
-  saveFamilyContact: (contact) => request('/api/family-contact', { method: 'PUT', body: contact }),
-  analyze: (payload) => request('/api/analyze', { method: 'POST', body: payload, timeoutMs: 20000 }),
+  saveProfile: (profile) => request('/api/profile', { method: 'PUT', body: profile }),
+  addContact: (contact) => request('/api/contacts', { method: 'POST', body: contact }),
+  updateContact: (id, contact) => request(`/api/contacts/${encodeURIComponent(id)}`, { method: 'PUT', body: contact }),
+  deleteContact: (id) => request(`/api/contacts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  loadDemoData: () => request('/api/demo-data', { method: 'POST' }),
+  reset: () => request('/api/reset', { method: 'POST' }),
+  analyze: (payload) => request('/api/analyze', { method: 'POST', body: payload, timeoutMs: 25000 }),
   tts: (text, language) => request('/api/tts', { method: 'POST', body: { text, language }, timeoutMs: 12000 }),
-  stt: (blob, language) => {
-    const form = new FormData();
-    form.append('audio', blob, blob.type.includes('wav') ? 'speech.wav' : 'speech.webm');
-    form.append('language', language);
-    return request('/api/stt', { method: 'POST', body: form, timeoutMs: 15000 });
-  },
 };

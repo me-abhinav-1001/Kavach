@@ -23,6 +23,7 @@ import { renderEntry, toDisplayCode } from './i18n/catalog.js';
 const REGIONAL_SCRIPT = /[\u0980-\u0D7F]/;
 import { analyzeTranscript } from './engine/localAnalyzer.js';
 import { isUnknownAnswer } from './engine/hinglishParser.js';
+import { budgeted, createConcurrencyGate, createDailyBudget, rateLimit } from './security/limits.js';
 
 /** The 11 languages Kavach can hear AND speak (Bulbul v3 voices). */
 const SUPPORTED_LANGUAGES = new Set(['hi-IN', 'en-IN', 'bn-IN', 'ta-IN', 'te-IN', 'mr-IN', 'gu-IN', 'kn-IN', 'ml-IN', 'pa-IN', 'od-IN']);
@@ -32,29 +33,57 @@ const normalizeLanguage = (lang) => {
 };
 
 /**
- * @param {{ store?: object, sarvam?: object, reviewer?: object|null, translator?: object|null, now?: () => Date }} [deps] injectable for tests
+ * @param {{ store?: object, sarvam?: object, reviewer?: object|null, translator?: object|null, now?: () => Date, limits?: object }} [deps] injectable for tests
  */
 export function createApp(deps = {}) {
   const store = deps.store ?? createStore({ filePath: config.dataFile });
   const sarvam = deps.sarvam ?? createSarvamAdapter(config.sarvam);
-  const sessions = new SessionManager({ store, now: deps.now });
-  // Each session's latest turn before localisation, so the reply can be re-rendered when the
-  // senior switches language with a result on screen (POST /api/relocalize). Bounded.
-  const lastTurns = new Map();
-  const rememberTurn = (sessionId, entry) => {
-    lastTurns.delete(sessionId);
-    lastTurns.set(sessionId, entry);
-    if (lastTurns.size > 500) lastTurns.delete(lastTurns.keys().next().value);
+  // One private space per device (X-Kavach-Device header), each with its own conversations.
+  const managers = new Map();
+  const spaceFor = (req) => {
+    const space = store.forDevice ? store.forDevice(req.get('x-kavach-device')) : store;
+    const key = space.space ?? 'default';
+    let sessions = managers.get(key);
+    if (!sessions) {
+      sessions = new SessionManager({ store: space, now: deps.now });
+      managers.set(key, sessions);
+      if (managers.size > 1000) managers.delete(managers.keys().next().value);
+    }
+    return { key, store: space, sessions };
   };
-  const reviewer =
-    deps.reviewer !== undefined ? deps.reviewer : createAiReviewer({ ...config.ai, sarvamKey: config.sarvam.apiKey, sarvamBaseUrl: config.sarvam.baseUrl });
-  const translator =
-    deps.translator !== undefined ? deps.translator : config.sarvam.apiKey ? createTranslator({ apiKey: config.sarvam.apiKey, baseUrl: config.sarvam.baseUrl }) : null;
+  // Public-link protection (see security/limits.js): per-visitor rate limits + a shared daily
+  // budget for paid cloud calls, after which Kavach falls back to local mode until tomorrow.
+  const limits = { ...config.limits, ...(deps.limits ?? {}) };
+  const cloudBudget = createDailyBudget({ limit: limits.enabled ? limits.cloudDailyLimit : 0 });
+  const reviewer = budgeted(
+    deps.reviewer !== undefined ? deps.reviewer : createAiReviewer({ ...config.ai, sarvamKey: config.sarvam.apiKey, sarvamBaseUrl: config.sarvam.baseUrl }),
+    'review',
+    cloudBudget,
+  );
+  const translator = budgeted(
+    deps.translator !== undefined ? deps.translator : config.sarvam.apiKey ? createTranslator({ apiKey: config.sarvam.apiKey, baseUrl: config.sarvam.baseUrl }) : null,
+    'translate',
+    cloudBudget,
+  );
+  const voiceAvailable = () => sarvam.status().available && cloudBudget.take();
 
   const app = express();
   app.locals.sarvam = sarvam;
+  app.locals.cloudBudget = cloudBudget;
   app.disable('x-powered-by');
+  if (limits.trustProxy) app.set('trust proxy', limits.trustProxy); // visitor IP behind the host's proxy
   app.use(express.json({ limit: '100kb' }));
+  if (limits.enabled) {
+    const writes = rateLimit({ max: 30 });
+    app.use('/api', rateLimit({ max: 300 }));
+    app.use('/api/analyze', rateLimit({ max: 30 }));
+    app.use('/api/relocalize', rateLimit({ max: 30 }));
+    app.use('/api/stt', rateLimit({ max: 20 }));
+    app.use('/api/tts', rateLimit({ max: 90 })); // also covers /api/tts/stream
+    for (const p of ['/api/contacts', '/api/profile', '/api/family-contact', '/api/demo-data', '/api/reset']) {
+      app.use(p, (req, res, next) => (req.method === 'GET' ? next() : writes(req, res, next)));
+    }
+  }
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 } });
 
   const engineStatus = () => {
@@ -80,7 +109,7 @@ export function createApp(deps = {}) {
 
   // ?display=ta adds each past case's scam name in that language (scamTitleLocal).
   app.get('/api/state', (req, res) => {
-    const state = store.getState();
+    const state = spaceFor(req).store.getState();
     const display = toDisplayCode(req.query.display);
     if (display && display !== 'en') {
       state.incidents = state.incidents.map((inc) => ({ ...inc, scamTitleLocal: (inc.scamPattern && renderEntry(`title.${inc.scamPattern}`, display)) || null }));
@@ -92,17 +121,18 @@ export function createApp(deps = {}) {
   app.put('/api/family-contact', (req, res) => {
     const { value, error } = validateFamilyContact(req.body);
     if (error) return res.status(400).json({ error });
-    return res.json({ familyContact: store.setFamilyContact(value) });
+    return res.json({ familyContact: spaceFor(req).store.setFamilyContact(value) });
   });
 
   // SOS contacts (up to 3, one primary) and the senior's profile.
   const sendError = (res, err) => res.status(err.status ?? 500).json({ error: err.message });
-  app.put('/api/profile', (req, res) => res.json({ profile: store.setProfile(validateProfile(req.body).value) }));
+  app.put('/api/profile', (req, res) => res.json({ profile: spaceFor(req).store.setProfile(validateProfile(req.body).value) }));
   app.post('/api/contacts', (req, res) => {
     const { value, error } = validateFamilyContact(req.body);
     if (error) return res.status(400).json({ error });
+    const { store: space } = spaceFor(req);
     try {
-      return res.status(201).json({ contact: store.addContact(value), state: store.getState() });
+      return res.status(201).json({ contact: space.addContact(value), state: space.getState() });
     } catch (err) {
       return sendError(res, err);
     }
@@ -110,20 +140,27 @@ export function createApp(deps = {}) {
   app.put('/api/contacts/:id', (req, res) => {
     const { value, error } = validateFamilyContact(req.body);
     if (error) return res.status(400).json({ error });
-    const contact = store.updateContact(req.params.id, value);
+    const { store: space } = spaceFor(req);
+    const contact = space.updateContact(req.params.id, value);
     if (!contact) return res.status(404).json({ error: 'Contact not found' });
-    return res.json({ contact, state: store.getState() });
+    return res.json({ contact, state: space.getState() });
   });
   app.delete('/api/contacts/:id', (req, res) => {
-    if (!store.removeContact(req.params.id)) return res.status(404).json({ error: 'Contact not found' });
-    return res.json({ state: store.getState() });
+    const { store: space } = spaceFor(req);
+    if (!space.removeContact(req.params.id)) return res.status(404).json({ error: 'Contact not found' });
+    return res.json({ state: space.getState() });
   });
   // Demo data for judges / demos, and a full reset.
-  app.post('/api/demo-data', (_req, res) => res.json({ state: store.loadDemoData() }));
-  app.post('/api/reset', (_req, res) => res.json({ state: store.reset() }));
+  app.post('/api/demo-data', (req, res) => res.json({ state: spaceFor(req).store.loadDemoData() }));
+  app.post('/api/reset', (req, res) => {
+    const { key, store: space } = spaceFor(req);
+    managers.delete(key); // forget this device's conversations too
+    res.json({ state: space.reset() });
+  });
 
   app.post('/api/analyze', async (req, res, next) => {
     try {
+      const { store: space, sessions } = spaceFor(req);
       const body = req.body ?? {};
       const transcript = typeof body.transcript === 'string' ? body.transcript.trim() : '';
       const forceFlow = ['emergency_loss', 'prevention'].includes(body.forceFlow) ? body.forceFlow : null;
@@ -226,17 +263,24 @@ export function createApp(deps = {}) {
               ? null
               : status.notice ?? LOCAL_FALLBACK_NOTICE,
       };
-      rememberTurn(rest.sessionId, { turn: baseTurn, extra });
+      // Keep the latest reply with the conversation, so it can be shown again after a refresh
+      // or re-rendered in another language (POST /api/relocalize).
+      const live = sessions.getSession(rest.sessionId);
+      if (live) {
+        live.lastTurn = { turn: baseTurn, extra };
+        space.saveSession(live);
+      }
       return res.json({ ...rest, ...extra });
     } catch (err) {
       return next(err);
     }
   });
 
-  // Re-render the latest reply of a session in another display language (no new turn).
+  // The latest reply of one of this device's conversations, in any display language (no new
+  // turn). Used when the senior switches language, and to restore the case after a refresh.
   app.post('/api/relocalize', async (req, res, next) => {
     try {
-      const saved = lastTurns.get(String(req.body?.sessionId ?? ''));
+      const saved = spaceFor(req).sessions.getSession(String(req.body?.sessionId ?? ''))?.lastTurn;
       const display = toDisplayCode(req.body?.displayLanguage);
       if (!display) return res.status(400).json({ error: 'displayLanguage is required' });
       if (!saved) return res.status(404).json({ error: 'No recent reply for this session' });
@@ -250,8 +294,9 @@ export function createApp(deps = {}) {
   app.post('/api/stt', upload.single('audio'), async (req, res, next) => {
     try {
       const language = req.body?.language ? String(req.body.language) : 'unknown';
-      if (!sarvam.status().available) {
-        return res.json({ mode: 'local_fallback', transcript: null, message: 'SARVAM_API_KEY not set — use browser Web Speech API' });
+      if (!voiceAvailable()) {
+        const why = sarvam.status().configured ? 'Cloud voice not available' : 'SARVAM_API_KEY not set';
+        return res.json({ mode: 'local_fallback', transcript: null, message: `${why} — use browser Web Speech API` });
       }
       if (!req.file?.buffer?.length) return res.status(400).json({ error: 'audio file is required (field name "audio")' });
       const result = await sarvam.transcribe(req.file.buffer, req.file.mimetype, language);
@@ -269,7 +314,7 @@ export function createApp(deps = {}) {
       const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
       const language = normalizeLanguage(req.body?.language);
       if (!text) return res.status(400).json({ error: 'text is required' });
-      if (!sarvam.status().available) return res.json({ mode: 'local_fallback', audioBase64: null });
+      if (!voiceAvailable()) return res.json({ mode: 'local_fallback', audioBase64: null });
       const result = await sarvam.synthesize(text, language);
       if (!result.ok) return res.json({ mode: 'local_fallback', audioBase64: null, message: `Sarvam TTS ${result.reason}` });
       return res.json({ mode: 'sarvam_cloud', audioBase64: result.data.audioBase64, mimeType: result.data.mimeType });
@@ -284,7 +329,7 @@ export function createApp(deps = {}) {
       const text = typeof req.query.text === 'string' ? req.query.text.trim().slice(0, 1500) : '';
       const language = normalizeLanguage(req.query.language);
       if (!text) return res.status(400).json({ error: 'text is required' });
-      if (!sarvam.status().available) return res.status(503).json({ mode: 'local_fallback', error: 'cloud voice unavailable' });
+      if (!voiceAvailable()) return res.status(503).json({ mode: 'local_fallback', error: 'cloud voice unavailable' });
       const result = await sarvam.synthesizeStream(text, language);
       if (!result.ok) return res.status(502).json({ mode: 'local_fallback', error: `Sarvam TTS ${result.reason}` });
       res.set({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' });
@@ -339,10 +384,23 @@ if (isMain) {
     console.log(`[${config.appName}] listening on http://localhost:${config.port} — ${mode}`);
   });
   // Realtime speech-to-text relay (browser ⇄ Sarvam Saaras v4) on the same port.
+  const gate = createConcurrencyGate({ maxPerKey: 2 }); // live-speech connections per visitor
+  const clientIp = (req) => (config.limits.trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',').pop().trim() : '') || req.socket.remoteAddress;
   attachSttProxy(server, {
     apiKey: config.sarvam.apiKey,
     baseUrl: config.sarvam.baseUrl,
     isAvailable: () => app.locals.sarvam.status().available,
+    admit: config.limits.enabled
+      ? (req) => {
+          const ip = clientIp(req);
+          if (!gate.enter(ip)) return null;
+          if (!app.locals.cloudBudget.take()) {
+            gate.leave(ip);
+            return null;
+          }
+          return () => gate.leave(ip);
+        }
+      : undefined,
   });
   const shutdown = () => server.close(() => process.exit(0));
   process.on('SIGTERM', shutdown);

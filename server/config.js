@@ -49,6 +49,14 @@ export const config = {
     sarvamModel: env('SARVAM_CHAT_MODEL', 'sarvam-105b'),
     timeoutMs: Number.parseInt(env('AI_TIMEOUT_MS', '5000'), 10) || 5000,
   },
+  /** Protection for a public link: per-visitor rate limits and a shared daily budget for paid cloud calls. */
+  limits: {
+    enabled: env('RATE_LIMITS', 'on') !== 'off',
+    /** Paid cloud calls per day across all visitors (0 = unlimited). After that: local mode until tomorrow (UTC). */
+    cloudDailyLimit: Number.parseInt(env('CLOUD_DAILY_LIMIT', '3000'), 10) || 0,
+    /** Number of reverse proxies in front of the app (1 on Render / most hosts), so the visitor's IP is used. */
+    trustProxy: Number.parseInt(env('TRUST_PROXY', '1'), 10) || 0,
+  },
 };
 
 export const isSarvamConfigured = () => config.sarvam.apiKey.length > 0;

@@ -1,9 +1,30 @@
 /** Thin fetch wrapper for the Kavach API (same origin in production, proxied in dev). */
+
+/**
+ * This browser's private space on the server: a random key made on first visit and kept in
+ * localStorage. No login — contacts and cases stay with this browser, and other visitors of a
+ * shared link never see them. (Private window / cleared data → a fresh, empty space.)
+ */
+let memoryKey = null;
+export function deviceKey() {
+  try {
+    let key = localStorage.getItem('kavach.device');
+    if (!key || !/^[A-Za-z0-9-]{16,64}$/.test(key)) {
+      key = crypto.randomUUID();
+      localStorage.setItem('kavach.device', key);
+    }
+    return key;
+  } catch {
+    memoryKey ??= globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-tab`;
+    return memoryKey;
+  }
+}
+
 async function request(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
-  const init = { method, signal: AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined };
+  const init = { method, headers: { 'X-Kavach-Device': deviceKey() }, signal: AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined };
   if (body instanceof FormData) init.body = body;
   else if (body !== undefined) {
-    init.headers = { 'Content-Type': 'application/json' };
+    init.headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);
   }
   const res = await fetch(path, init);

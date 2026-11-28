@@ -1,0 +1,24 @@
+# Render Blueprint — deploys the same Docker image that `docker compose up` runs.
+# New → Blueprint → pick this repo. Render asks for the two keys (never commit them).
+services:
+  - type: web
+    name: kavach
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter          # always on (the free plan sleeps after 15 min idle)
+    region: singapore      # closest Render region to India
+    healthCheckPath: /api/health
+    autoDeploy: true       # redeploys on every push to main
+    envVars:
+      - key: PORT
+        value: "3000"
+      # Optional — without them Kavach runs in Zero-Key Local Mode.
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # Public-link protection (server/security/limits.js)
+      - key: CLOUD_DAILY_LIMIT  # paid cloud calls per day for all visitors; then local mode until tomorrow
+        value: "3000"
+      - key: TRUST_PROXY        # Render puts one proxy in front of the app
+        value: "1"

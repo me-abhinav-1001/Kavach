@@ -20,23 +20,98 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 
 async function startServer(deps) {
   // reviewer/translator: null by default — tests must never call paid APIs, even when .env has keys.
-  const app = createApp({ store: createStore({ filePath: path.join(tmpDir, `${Math.random()}.json`) }), reviewer: null, translator: null, ...deps });
+  const app = createApp({ store: createStore({ filePath: path.join(tmpDir, `${Math.random()}.json`) }), reviewer: null, translator: null, limits: { enabled: false }, ...deps });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });
   const base = `http://127.0.0.1:${server.address().port}`;
-  const call = async (method, url, body) => {
-    const init = { method };
+  const call = async (method, url, body, headers = {}) => {
+    const init = { method, headers: { ...headers } };
     if (body instanceof FormData) init.body = body;
     else if (body !== undefined) {
-      init.headers = { 'Content-Type': 'application/json' };
+      init.headers['Content-Type'] = 'application/json';
       init.body = typeof body === 'string' ? body : JSON.stringify(body);
     }
     const res = await fetch(base + url, init);
     return { status: res.status, body: await res.json() };
   };
-  return { call, close: () => new Promise((r) => server.close(r)) };
+  return { call, close: () => new Promise((r) => server.close(r)), app };
 }
+
+// ---------------------------------------------------------------------------
+describe('Private space per device (public link)', () => {
+  const A = { 'X-Kavach-Device': 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa' };
+  const B = { 'X-Kavach-Device': 'bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb' };
+
+  test('contacts, name, cases and conversations are separate per device', async () => {
+    const api = await startServer({});
+    await api.call('POST', '/api/contacts', { name: 'Rohan', relation: 'Son', phone: '9876543210' }, A);
+    await api.call('PUT', '/api/profile', { name: 'Sunita' }, A);
+    const a = await api.call('GET', '/api/state', undefined, A);
+    const b = await api.call('GET', '/api/state', undefined, B);
+    const none = await api.call('GET', '/api/state');
+    assert.deepEqual(a.body.contacts.map((c) => c.name), ['Rohan']);
+    assert.equal(a.body.profile.name, 'Sunita');
+    assert.deepEqual(b.body.contacts, [], 'device B sees nothing of A');
+    assert.deepEqual(none.body.contacts, [], 'no key → the separate default space');
+
+    // A's case and packet use A's contact; B's packet has no contact of A's.
+    const t = await api.call('POST', '/api/analyze', { transcript: 'Mere account se 20000 kat gaye', skipFollowUp: true }, A);
+    assert.match(t.body.actionPacket.familyWhatsAppUrl, /wa\.me\/919876543210/);
+    const tb = await api.call('POST', '/api/analyze', { transcript: 'Mere account se 20000 kat gaye', skipFollowUp: true }, B);
+    assert.doesNotMatch(tb.body.actionPacket.familyWhatsAppUrl, /9876543210/);
+    assert.equal((await api.call('GET', '/api/state', undefined, A)).body.incidents.length, 1);
+
+    // B cannot read or continue A's conversation.
+    assert.equal((await api.call('POST', '/api/relocalize', { sessionId: t.body.sessionId, displayLanguage: 'ta' }, B)).status, 404);
+    // Demo data and reset only touch the caller's space.
+    await api.call('POST', '/api/demo-data', undefined, B);
+    await api.call('POST', '/api/reset', undefined, B);
+    assert.deepEqual((await api.call('GET', '/api/state', undefined, A)).body.contacts.map((c) => c.name), ['Rohan']);
+    assert.deepEqual((await api.call('GET', '/api/state', undefined, B)).body.contacts, []);
+    // A malformed key falls back to the default space instead of creating junk.
+    assert.deepEqual((await api.call('GET', '/api/state', undefined, { 'X-Kavach-Device': '../../etc' })).body.contacts, []);
+    await api.close();
+  });
+
+  test('the latest reply survives a server restart (restore after refresh)', async () => {
+    const filePath = path.join(tmpDir, `restart-${Math.random()}.json`);
+    const first = await startServer({ store: createStore({ filePath }) });
+    const t = await first.call('POST', '/api/analyze', { transcript: 'Bank wala OTP maang raha hai', displayLanguage: 'en' }, A);
+    await first.close();
+    const second = await startServer({ store: createStore({ filePath }) });
+    const back = await second.call('POST', '/api/relocalize', { sessionId: t.body.sessionId, displayLanguage: 'hi' }, A);
+    assert.equal(back.status, 200);
+    assert.equal(back.body.riskLevel, 'CRITICAL');
+    assert.match(back.body.spokenReply, /^रुकिए!/);
+    await second.close();
+  });
+});
+
+describe('Public-link protection', () => {
+  test('per-visitor rate limit → 429 with a calm message pointing to 1930', async () => {
+    const api = await startServer({ limits: { enabled: true, cloudDailyLimit: 0, trustProxy: 0 } });
+    let last;
+    for (let i = 0; i < 31; i++) last = await api.call('POST', '/api/analyze', { transcript: 'hello' });
+    assert.equal(last.status, 429);
+    assert.match(last.body.error, /1930/);
+    assert.equal((await api.call('GET', '/api/health')).status, 200, 'other routes still work');
+    await api.close();
+  });
+
+  test('daily cloud budget: when used up, the AI review is skipped and the rules still answer', async () => {
+    let calls = 0;
+    const reviewer = { provider: 'claude', model: 'fake', review: async () => (calls++, { ok: false, reason: 'unused' }) };
+    const api = await startServer({ reviewer, limits: { enabled: true, cloudDailyLimit: 2, trustProxy: 0 } });
+    for (let i = 0; i < 4; i++) {
+      const r = await api.call('POST', '/api/analyze', { transcript: `Mera pota kal aa raha hai ${i}` });
+      assert.equal(r.status, 200);
+      assert.equal(r.body.riskLevel, 'SAFE');
+    }
+    assert.equal(calls, 2, 'only two paid calls were made');
+    await api.close();
+  });
+});
 
 // ---------------------------------------------------------------------------
 describe('API contract in Zero-Key Local Mode', () => {

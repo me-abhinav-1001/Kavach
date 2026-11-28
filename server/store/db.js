@@ -1,22 +1,31 @@
 /**
  * Embedded JSON store — no external database, so the single container never waits on one.
  *
- * Holds the senior's profile, up to three SOS contacts (one primary), the incident history
- * and multi-turn session state. A fresh install starts EMPTY; realistic demo data can be
- * loaded on request (for judges / demos) and cleared again. Writes are atomic
- * (temp file + rename), so a crash mid-write can never corrupt the store.
+ * Data is kept in separate SPACES, one per device. A browser creates a random device key the
+ * first time it opens Kavach and sends it with every request (X-Kavach-Device), so on a shared
+ * live link each visitor has their own profile, up to three SOS contacts (one primary),
+ * incident history and conversations, and never sees anyone else's. Requests without a key
+ * use the "default" space (single-user installs, scripts, tests).
+ *
+ * A fresh space starts EMPTY; demo data can be loaded into it on request and cleared again.
+ * Writes are atomic (temp file + rename), so a crash mid-write can never corrupt the store.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 export const MAX_CONTACTS = 3;
-const MAX_INCIDENTS = 200;
-const MAX_SESSIONS = 100;
+const MAX_INCIDENTS = 50;
+const MAX_SESSIONS = 30;
+const MAX_SPACES = 2000; // least recently used spaces are removed beyond this
 const DAY_MS = 24 * 60 * 60 * 1000;
-const STORE_VERSION = 2;
+const STORE_VERSION = 3;
+export const DEFAULT_SPACE = 'default';
 
-export const emptyData = () => ({ version: STORE_VERSION, demo: false, profile: { name: '', preferredLanguage: null }, contacts: [], incidents: [], sessions: {} });
+/** A device key is a random ID made by the browser (crypto.randomUUID). */
+export const isDeviceKey = (key) => typeof key === 'string' && /^[A-Za-z0-9-]{16,64}$/.test(key);
+
+export const emptyData = () => ({ demo: false, profile: { name: '', preferredLanguage: null }, contacts: [], incidents: [], sessions: {} });
 
 /** Sample family, contacts and two past cases so a demo shows a lived-in app. */
 export function buildDemoData(now = new Date()) {
@@ -65,17 +74,27 @@ export function buildDemoData(now = new Date()) {
   };
 }
 
-/** Upgrades older store files (single `familyContact`) to the contacts list. */
-function migrate(parsed) {
+/** Normalises one space (and upgrades the old single `familyContact` to the contacts list). */
+function normaliseSpace(parsed) {
   const data = { ...emptyData(), ...parsed };
   if (!Array.isArray(data.contacts)) data.contacts = [];
   if (parsed.familyContact && data.contacts.length === 0) {
     data.contacts = [{ id: randomUUID(), ...parsed.familyContact, primary: true }];
   }
   delete data.familyContact;
+  delete data.version;
   data.profile = { name: '', preferredLanguage: null, ...(data.profile ?? {}) };
-  data.version = STORE_VERSION;
+  if (!Array.isArray(data.incidents)) data.incidents = [];
+  if (!data.sessions || typeof data.sessions !== 'object') data.sessions = {};
   return data;
+}
+
+/** v1/v2 files held one user at the top level; they become the default space. */
+function migrate(parsed) {
+  if (parsed.version === STORE_VERSION && parsed.spaces && typeof parsed.spaces === 'object') {
+    return { version: STORE_VERSION, spaces: Object.fromEntries(Object.entries(parsed.spaces).map(([k, v]) => [k, normaliseSpace(v ?? {})])) };
+  }
+  return { version: STORE_VERSION, spaces: { [DEFAULT_SPACE]: normaliseSpace(parsed) } };
 }
 
 const ensureOnePrimary = (contacts) => {
@@ -85,19 +104,27 @@ const ensureOnePrimary = (contacts) => {
 
 export function createStore({ filePath, demo = false } = {}) {
   if (!filePath) throw new Error('createStore requires a filePath');
-  let data;
+  let root;
 
+  // If the disk is read-only or full, keep serving from memory (and say so once) — a scared
+  // senior must never get an error page because a file could not be written.
+  let warned = false;
   const persist = () => {
-    fs.mkdirSync(path.dirname(filePath), { recursive: true });
-    const tmp = `${filePath}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
-    fs.renameSync(tmp, filePath);
+    try {
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      const tmp = `${filePath}.${process.pid}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(root));
+      fs.renameSync(tmp, filePath);
+    } catch (err) {
+      if (!warned) console.warn(`[store] cannot write ${filePath} (${err.code ?? err.message}); keeping data in memory only`);
+      warned = true;
+    }
   };
 
   try {
     const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     if (!parsed || typeof parsed !== 'object') throw new Error('invalid store');
-    data = migrate(parsed);
+    root = migrate(parsed);
     persist();
   } catch (err) {
     if (err.code !== 'ENOENT') {
@@ -108,108 +135,162 @@ export function createStore({ filePath, demo = false } = {}) {
       }
       console.warn(`[store] could not read ${filePath} (${err.message}); starting fresh`);
     }
-    data = demo ? buildDemoData() : emptyData();
+    root = { version: STORE_VERSION, spaces: demo ? { [DEFAULT_SPACE]: buildDemoData() } : {} };
     persist();
   }
 
-  const publicState = () => ({
-    profile: data.profile,
-    contacts: data.contacts,
-    familyContact: data.contacts.find((c) => c.primary) ?? null,
-    incidents: data.incidents.slice(0, 20),
-    demo: data.demo,
-    setupComplete: data.contacts.length > 0,
-  });
-
-  return {
-    filePath,
-    getState: publicState,
-    getProfile: () => data.profile,
-    getContacts: () => data.contacts,
-    /** The primary SOS contact (or null). */
-    getFamilyContact: () => data.contacts.find((c) => c.primary) ?? null,
-
-    setProfile(profile) {
-      data.profile = { ...data.profile, ...profile };
-      persist();
-      return data.profile;
-    },
-
-    addContact(contact) {
-      if (data.contacts.length >= MAX_CONTACTS) throw Object.assign(new Error(`You can save up to ${MAX_CONTACTS} SOS contacts`), { status: 400 });
-      const entry = { id: randomUUID(), name: contact.name, relation: contact.relation, phone: contact.phone, primary: data.contacts.length === 0 || Boolean(contact.primary) };
-      if (entry.primary) data.contacts.forEach((c) => (c.primary = false));
-      data.contacts.push(entry);
-      persist();
-      return entry;
-    },
-
-    updateContact(id, patch) {
-      const contact = data.contacts.find((c) => c.id === id);
-      if (!contact) return null;
-      Object.assign(contact, { name: patch.name, relation: patch.relation, phone: patch.phone });
-      if (patch.primary) data.contacts.forEach((c) => (c.primary = c.id === id));
-      persist();
-      return contact;
-    },
-
-    removeContact(id) {
-      const before = data.contacts.length;
-      data.contacts = ensureOnePrimary(data.contacts.filter((c) => c.id !== id));
-      persist();
-      return data.contacts.length < before;
-    },
-
-    /** Backwards-compatible: replaces the primary contact. */
-    setFamilyContact(contact) {
-      const primary = data.contacts.find((c) => c.primary);
-      if (primary) Object.assign(primary, { name: contact.name, relation: contact.relation, phone: contact.phone });
-      else data.contacts.unshift({ id: randomUUID(), ...contact, primary: true });
-      persist();
-      return data.contacts.find((c) => c.primary);
-    },
-
-    /** Loads the sample family and cases (keeps any real incidents the user already has). */
-    loadDemoData() {
-      const demo = buildDemoData();
-      const realIncidents = data.incidents.filter((i) => !i.demo);
-      data = { ...demo, incidents: [...realIncidents, ...demo.incidents], sessions: data.sessions };
-      persist();
-      return publicState();
-    },
-
-    /** Removes everything: profile, contacts, incidents and sessions. */
-    reset() {
-      data = emptyData();
-      persist();
-      return publicState();
-    },
-
-    listIncidents: (limit = 20) => data.incidents.slice(0, limit),
-
-    upsertIncident(incident) {
-      const idx = data.incidents.findIndex((i) => i.id === incident.id);
-      if (idx >= 0) data.incidents[idx] = { ...data.incidents[idx], ...incident, updatedAt: new Date().toISOString() };
-      else data.incidents.unshift(incident);
-      data.incidents = data.incidents.slice(0, MAX_INCIDENTS);
-      persist();
-      return incident;
-    },
-
-    getSession: (id) => (id && data.sessions[id] ? structuredClone(data.sessions[id]) : null),
-
-    saveSession(session) {
-      data.sessions[session.id] = session;
-      const ids = Object.keys(data.sessions);
-      if (ids.length > MAX_SESSIONS) {
-        ids
-          .sort((a, b) => String(data.sessions[a].updatedAt).localeCompare(String(data.sessions[b].updatedAt)))
-          .slice(0, ids.length - MAX_SESSIONS)
-          .forEach((sid) => delete data.sessions[sid]);
+  /** Reads never create a space; the first write does (and evicts the least recently used). */
+  const read = (key) => root.spaces[key] ?? emptyData();
+  const write = (key, mutate) => {
+    if (!root.spaces[key]) {
+      root.spaces[key] = emptyData();
+      const keys = Object.keys(root.spaces);
+      if (keys.length > MAX_SPACES) {
+        keys
+          .filter((k) => k !== key && k !== DEFAULT_SPACE)
+          .sort((a, b) => String(root.spaces[a].lastSeen ?? '').localeCompare(String(root.spaces[b].lastSeen ?? '')))
+          .slice(0, keys.length - MAX_SPACES)
+          .forEach((k) => delete root.spaces[k]);
       }
-      persist();
-      return session;
+    }
+    const space = root.spaces[key];
+    space.lastSeen = new Date().toISOString();
+    const result = mutate(space);
+    persist();
+    return result;
+  };
+
+  function spaceApi(key) {
+    const publicState = () => {
+      const data = read(key);
+      return {
+        profile: data.profile,
+        contacts: data.contacts,
+        familyContact: data.contacts.find((c) => c.primary) ?? null,
+        incidents: data.incidents.slice(0, 20),
+        demo: data.demo,
+        setupComplete: data.contacts.length > 0,
+      };
+    };
+    return {
+      filePath,
+      space: key,
+      getState: publicState,
+      getProfile: () => read(key).profile,
+      getContacts: () => read(key).contacts,
+      /** The primary SOS contact (or null). */
+      getFamilyContact: () => read(key).contacts.find((c) => c.primary) ?? null,
+
+      setProfile: (profile) =>
+        write(key, (data) => {
+          data.profile = { ...data.profile, ...profile };
+          return data.profile;
+        }),
+
+      addContact(contact) {
+        if (read(key).contacts.length >= MAX_CONTACTS) throw Object.assign(new Error(`You can save up to ${MAX_CONTACTS} SOS contacts`), { status: 400 });
+        return write(key, (data) => {
+          const entry = { id: randomUUID(), name: contact.name, relation: contact.relation, phone: contact.phone, primary: data.contacts.length === 0 || Boolean(contact.primary) };
+          if (entry.primary) data.contacts.forEach((c) => (c.primary = false));
+          data.contacts.push(entry);
+          return entry;
+        });
+      },
+
+      updateContact(id, patch) {
+        if (!read(key).contacts.some((c) => c.id === id)) return null;
+        return write(key, (data) => {
+          const contact = data.contacts.find((c) => c.id === id);
+          Object.assign(contact, { name: patch.name, relation: patch.relation, phone: patch.phone });
+          if (patch.primary) data.contacts.forEach((c) => (c.primary = c.id === id));
+          return contact;
+        });
+      },
+
+      removeContact(id) {
+        if (!read(key).contacts.some((c) => c.id === id)) return false;
+        return write(key, (data) => {
+          data.contacts = ensureOnePrimary(data.contacts.filter((c) => c.id !== id));
+          return true;
+        });
+      },
+
+      /** Backwards-compatible: replaces the primary contact. */
+      setFamilyContact: (contact) =>
+        write(key, (data) => {
+          const primary = data.contacts.find((c) => c.primary);
+          if (primary) Object.assign(primary, { name: contact.name, relation: contact.relation, phone: contact.phone });
+          else data.contacts.unshift({ id: randomUUID(), ...contact, primary: true });
+          return data.contacts.find((c) => c.primary);
+        }),
+
+      /** Loads the sample family and cases (keeps any real incidents the user already has). */
+      loadDemoData() {
+        write(key, (data) => {
+          const sample = buildDemoData();
+          const realIncidents = data.incidents.filter((i) => !i.demo);
+          Object.assign(data, { ...sample, incidents: [...realIncidents, ...sample.incidents], sessions: data.sessions });
+        });
+        return publicState();
+      },
+
+      /** Removes everything in this space: profile, contacts, incidents and sessions. */
+      reset() {
+        if (root.spaces[key]) {
+          delete root.spaces[key];
+          persist();
+        }
+        return publicState();
+      },
+
+      listIncidents: (limit = 20) => read(key).incidents.slice(0, limit),
+
+      upsertIncident: (incident) =>
+        write(key, (data) => {
+          const idx = data.incidents.findIndex((i) => i.id === incident.id);
+          if (idx >= 0) data.incidents[idx] = { ...data.incidents[idx], ...incident, updatedAt: new Date().toISOString() };
+          else data.incidents.unshift(incident);
+          data.incidents = data.incidents.slice(0, MAX_INCIDENTS);
+          return incident;
+        }),
+
+      getSession: (id) => {
+        const s = read(key).sessions[id];
+        return id && s ? structuredClone(s) : null;
+      },
+
+      saveSession: (session) =>
+        write(key, (data) => {
+          data.sessions[session.id] = session;
+          const ids = Object.keys(data.sessions);
+          if (ids.length > MAX_SESSIONS) {
+            ids
+              .sort((a, b) => String(data.sessions[a].updatedAt).localeCompare(String(data.sessions[b].updatedAt)))
+              .slice(0, ids.length - MAX_SESSIONS)
+              .forEach((sid) => delete data.sessions[sid]);
+          }
+          return session;
+        }),
+    };
+  }
+
+  const defaultSpace = spaceApi(DEFAULT_SPACE);
+  const spaces = new Map([[DEFAULT_SPACE, defaultSpace]]);
+  return {
+    ...defaultSpace,
+    /** The store for one device's private space ("default" when the key is missing or malformed). */
+    forDevice(deviceKey) {
+      const key = isDeviceKey(deviceKey) ? deviceKey : DEFAULT_SPACE;
+      if (!spaces.has(key)) {
+        spaces.set(key, spaceApi(key));
+        if (spaces.size > MAX_SPACES) {
+          const oldest = [...spaces.keys()].find((k) => k !== DEFAULT_SPACE);
+          spaces.delete(oldest);
+        }
+      }
+      return spaces.get(key);
     },
+    spaceCount: () => Object.keys(root.spaces).length,
   };
 }
 

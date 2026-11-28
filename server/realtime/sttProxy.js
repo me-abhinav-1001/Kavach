@@ -52,9 +52,10 @@ const defaultConnectUpstream = ({ baseUrl, apiKey, language }) => {
 
 /**
  * @param {import('node:http').Server} server
- * @param {{ apiKey: string, baseUrl: string, isAvailable?: () => boolean, connectUpstream?: Function, logger?: Pick<Console,'warn'> }} opts
+ * @param {{ apiKey: string, baseUrl: string, isAvailable?: () => boolean, connectUpstream?: Function, logger?: Pick<Console,'warn'>, admit?: (req: import('node:http').IncomingMessage) => (() => void) | null }} opts
+ *   admit: per-visitor admission; returns a release function (called on close) or null to refuse with 429.
  */
-export function attachSttProxy(server, { apiKey, baseUrl, isAvailable = () => Boolean(apiKey), connectUpstream = defaultConnectUpstream, logger = console }) {
+export function attachSttProxy(server, { apiKey, baseUrl, isAvailable = () => Boolean(apiKey), connectUpstream = defaultConnectUpstream, logger = console, admit = () => () => {} }) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
 
   server.on('upgrade', (req, socket, head) => {
@@ -68,12 +69,18 @@ export function attachSttProxy(server, { apiKey, baseUrl, isAvailable = () => Bo
     } catch {
       sameOrigin = false;
     }
-    if (!sameOrigin || wss.clients.size >= MAX_CONCURRENT_SESSIONS) {
-      socket.write(`HTTP/1.1 ${sameOrigin ? '503 Service Unavailable' : '403 Forbidden'}\r\nConnection: close\r\n\r\n`);
+    // Per-visitor admission (concurrency + daily budget). Returns a release function, or null.
+    const release = sameOrigin && wss.clients.size < MAX_CONCURRENT_SESSIONS ? admit(req) : null;
+    if (!release) {
+      const status = !sameOrigin ? '403 Forbidden' : wss.clients.size >= MAX_CONCURRENT_SESSIONS ? '503 Service Unavailable' : '429 Too Many Requests';
+      socket.write(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`);
       socket.destroy();
       return;
     }
-    wss.handleUpgrade(req, socket, head, (client) => wss.emit('connection', client, url));
+    wss.handleUpgrade(req, socket, head, (client) => {
+      client.once('close', release);
+      wss.emit('connection', client, url);
+    });
   });
 
   wss.on('connection', (client, url) => {

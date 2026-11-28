@@ -12,6 +12,33 @@ import ActionBar from './components/ActionBar.jsx';
 import SettingsDrawer from './components/SettingsDrawer.jsx';
 import { useVoiceIO } from './hooks/useVoiceIO.js';
 import { api } from './lib/api.js';
+
+/**
+ * The conversation currently on screen, so a refresh brings it back. A refresh (or back /
+ * forward) always restores it; opening Kavach afresh restores it only if it was active in the
+ * last 30 minutes — a senior opening the app days later should start at home, not at an old case.
+ */
+const CASE_KEY = 'kavach.case';
+const RESTORE_WINDOW_MS = 30 * 60 * 1000;
+const readCase = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CASE_KEY) ?? 'null');
+    if (!saved?.id) return null;
+    const nav = performance.getEntriesByType?.('navigation')?.[0]?.type;
+    const reopened = nav === 'reload' || nav === 'back_forward';
+    return reopened || Date.now() - saved.at < RESTORE_WINDOW_MS ? saved.id : null;
+  } catch {
+    return null;
+  }
+};
+const rememberCase = (sessionId) => {
+  try {
+    if (sessionId) localStorage.setItem(CASE_KEY, JSON.stringify({ id: sessionId, at: Date.now() }));
+    else localStorage.removeItem(CASE_KEY);
+  } catch {
+    /* private mode: the case just won't survive a refresh */
+  }
+};
 import { codeFromSpeech, languageByCode, speechLanguageForText, tFor, useI18n } from './i18n/index.jsx';
 
 export default function App() {
@@ -124,6 +151,24 @@ export default function App() {
   const analyzeRef = useRef(analyze);
   analyzeRef.current = analyze;
 
+  // The case on screen survives a refresh: remember its conversation, and on load ask the
+  // server for its latest reply (in the current language). Silent — nothing is spoken again.
+  useEffect(() => {
+    if (result?.sessionId) rememberCase(result.sessionId);
+  }, [result]);
+  useEffect(() => {
+    const saved = readCase();
+    if (!saved) return;
+    api
+      .relocalize(saved, i18nRef.current.display)
+      .then((res) => {
+        if (latestResult.current) return; // the senior already started something new
+        setResult(res);
+        if (res.transcript) setLastUtterance({ text: res.transcript, language: res.detectedLanguage });
+      })
+      .catch(() => rememberCase(null)); // gone (e.g. data removed) → start fresh
+  }, []);
+
   // Switching language with a result on screen re-renders that reply in the new language.
   useEffect(() => {
     const current = latestResult.current;
@@ -151,6 +196,7 @@ export default function App() {
     voice.stopSpeaking();
     voice.stopListening();
     voice.resetLanguage(); // a new case starts with automatic language detection again
+    rememberCase(null);
     setResult(null);
     setLastUtterance(null);
     setError(null);
@@ -184,7 +230,11 @@ export default function App() {
       setToast({ type: 'text', text: t('setup.demoLoaded') });
       return res;
     }),
-    reset: withState(() => api.reset()),
+    reset: withState(async () => {
+      const res = await api.reset();
+      reset(); // the case on screen belonged to the data just removed
+      return res;
+    }),
   };
 
   const followUp = result?.needsFollowUp;

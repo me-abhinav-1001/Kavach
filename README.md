@@ -133,16 +133,25 @@ Kavach separates *how dangerous* from *which scam*. Danger comes from warning-si
 | WS | `/api/stt/stream` | Real-time speech-to-text relay (PCM16 16 kHz in; `partial` / `final` with detected language out) |
 | GET | `/api/tts/stream?text=&language=` | Streamed MP3 voice (Bulbul v3) |
 | POST | `/api/tts`, `/api/stt` | Whole-clip voice / speech (fallbacks); return `local_fallback` without a key |
+| POST | `/api/relocalize` | `{ sessionId, displayLanguage }` → the latest reply of a conversation in another language (no new turn); also restores the case after a page refresh |
+| PUT | `/api/family-contact` | Older single-contact form: sets the primary SOS contact |
 
----|---|---|
-| GET | `/api/health` | `{ status: "ok", mode: "sarvam_cloud" \| "local_fallback", sarvamConfigured }` |
-| GET | `/api/state` | `familyContact` + recent `incidents[]` |
-| PUT | `/api/family-contact` | `{ name, relation, phone }` (validated, normalised to `91XXXXXXXXXX`) |
-| POST | `/api/analyze` | `{ sessionId?, transcript, language, forceFlow?, skipFollowUp? }` → verdict / follow-up / `actionPacket` |
-| POST | `/api/stt` | multipart `audio` + `language` → Sarvam transcript, or `200 { mode: "local_fallback" }` |
-| POST | `/api/tts` | `{ text, language }` → `{ mode, audioBase64 }` (`null` in local mode → browser voice) |
+Every request may carry an **`X-Kavach-Device`** header: a random key the browser creates on its first visit. Each key gets its own private space (profile, contacts, cases, conversations), so on a shared live link visitors never see each other's data. Requests without the header use one default space, which suits a single-user install.
 
 ---
+
+## Live deployment (Render)
+
+The live link runs **the same Docker image** as `docker compose up`, using [`render.yaml`](render.yaml):
+
+1. On [render.com](https://render.com), choose **New → Blueprint** and pick this repository.
+2. When asked, paste `SARVAM_API_KEY` and `ANTHROPIC_API_KEY`. They are stored only in Render's dashboard, never in the repo. Both are optional: without them the live link runs in Zero-Key Local Mode.
+3. Render builds the Dockerfile, checks `/api/health`, and gives an `https://…onrender.com` link. HTTPS is required for the microphone on phones.
+
+**Protection for a public link** ([`server/security/limits.js`](server/security/limits.js)):
+- **Per-visitor rate limits.** Analysis 30/min, voice 90/min, speech upload 20/min, data changes 30/min, and at most 2 live-speech connections per visitor. Above that, the server answers HTTP 429 with *"please wait a minute — in an emergency call 1930"*.
+- **Daily cloud budget.** `CLOUD_DAILY_LIMIT` (default 3000) caps the paid Claude and Sarvam calls across all visitors each day. After that, Kavach **does not fail**: it switches to its own rules and the browser's voice (Zero-Key Local Mode) until the next day.
+- **Private spaces per device** (see above). Turn limits off for local load tests with `RATE_LIMITS=off`.
 
 ## Local development (without Docker)
 
@@ -159,4 +168,5 @@ Requirements: Node ≥ 20.12. Rename the product with `APP_NAME` (server) and `c
 ## Security & privacy
 - No secrets are committed: `.env` is git- and docker-ignored, and `.env.example` documents the only optional key.
 - Data stays on your machine in `server/data/store.json`. Without a Sarvam key, **no audio or text ever leaves the device/server**. The browser's own speech service may still process audio, depending on the browser.
+- **No login, but private per device.** Each browser has its own space, identified by a random key it keeps in local storage. A private window or cleared browser data starts a fresh, empty Kavach. This is convenience, not strong authentication: a real launch would add phone-number OTP login and a family link so a son or daughter can set up a parent's Kavach.
 - Kavach is an assistant, not the police or a bank. In any emergency, **call 1930** or report at **cybercrime.gov.in**.

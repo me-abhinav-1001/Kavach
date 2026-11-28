@@ -69,7 +69,7 @@ function ContactForm({ initial, onSave, onCancel }) {
 
 /** Family & settings: name, SOS contacts (≤3, one main), past cases, demo data, about. */
 export default function SettingsDrawer({ open, onClose, appState, health, actions, startWithAdd }) {
-  const { t, base } = useI18n();
+  const { t, base, display, locale } = useI18n();
   const [editing, setEditing] = useState(null); // contact id | 'new' | null
   const [name, setName] = useState('');
   const [savedName, setSavedName] = useState(false);
@@ -210,14 +210,14 @@ export default function SettingsDrawer({ open, onClose, appState, health, action
               {appState.incidents.map((inc) => (
                 <li key={inc.id} className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-lg font-semibold">{inc.scamTitle}</span>
+                    <span className="text-lg font-semibold">{inc.scamTitleLocal ?? inc.scamTitle}</span>
                     <span className={cx('rounded-full px-2.5 py-0.5 text-sm font-bold ring-1', STATUS_STYLE[inc.status] ?? STATUS_STYLE.blocked)}>{t(`status.${inc.status}`)}</span>
                   </div>
                   <p className="mt-1 text-base text-ink-muted">
-                    {formatISTShort(inc.createdAt)} IST{inc.amount ? ` · ${formatINR(inc.amount)}` : ''}
+                    {formatISTShort(inc.createdAt, locale)} IST{inc.amount ? ` · ${formatINR(inc.amount)}` : ''}
                     {inc.bank ? ` · ${inc.bank}` : ''}
                   </p>
-                  {inc.outcome && <p className="mt-1 text-base">{inc.outcome}</p>}
+                  {inc.outcome && display === 'en' && <p className="mt-1 text-base">{inc.outcome}</p>}
                 </li>
               ))}
             </ul>

@@ -36,11 +36,14 @@ export default function App() {
   const i18nRef = useRef(i18n);
   i18nRef.current = i18n;
 
-  const refreshState = useCallback(() => api.state().then(setAppState).catch(() => {}), []);
+  const refreshState = useCallback(() => api.state(i18nRef.current.display).then(setAppState).catch(() => {}), []);
   useEffect(() => {
     api.health().then(setHealth).catch(() => setHealth(undefined));
+  }, []);
+  // Reload saved state when the language changes, so past cases are named in that language.
+  useEffect(() => {
     refreshState();
-  }, [refreshState]);
+  }, [refreshState, i18n.display]);
 
   useEffect(() => {
     if (!toast) return undefined;

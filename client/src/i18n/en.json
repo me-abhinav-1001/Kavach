@@ -154,5 +154,15 @@
   "footer.moneyLost": "Money lost? Call 1930 at once, or report it at cybercrime.gov.in",
   "error.server": "Could not reach Kavach ({message}). In an emergency, call 1930 directly.",
   "skip": "Skip to the main content",
-  "correction.title": "Your correction was understood"
+  "correction.title": "Your correction was understood",
+  "time.justNow": "just now",
+  "time.minutesAgo": "{n} minutes ago",
+  "time.hoursAgo": "about {n} hours ago",
+  "time.daysAgo": "{n} days ago",
+  "correction.item": "{what}: {from} → {to}",
+  "slot.utr": "UTR number",
+  "level.CRITICAL": "Danger",
+  "level.HIGH": "High risk",
+  "level.CAUTION": "Be careful",
+  "level.SAFE": "Safe"
 }

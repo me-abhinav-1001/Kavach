@@ -9,7 +9,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { cx, formatISTShort } from '../lib/ui.js';
 
 function GoldenHourTimer({ packet }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const ms = useCountdown(packet.goldenHourEndsAt);
   const expired = ms === 0;
   const pct = ms === null ? 100 : Math.round((ms / 3600000) * 100);
@@ -33,7 +33,7 @@ function GoldenHourTimer({ packet }) {
         </>
       )}
       <p className="mt-2 text-base opacity-90">
-        {packet.goldenHourBasis === 'reported_time' ? t('packet.debitedAt', { time: formatISTShort(packet.incidentAt) }) : t('packet.timeUnknown')}
+        {packet.goldenHourBasis === 'reported_time' ? t('packet.debitedAt', { time: formatISTShort(packet.incidentAt, locale) }) : t('packet.timeUnknown')}
       </p>
       <a href="tel:1930" className="btn mt-4 flex w-full bg-white py-4 text-2xl text-crimson-dark hover:bg-red-50">
         <Phone aria-hidden className="h-7 w-7" />
@@ -83,12 +83,12 @@ export default function FreezePacket({ result, onSpeak, speaking, onReplay, onRe
               <Volume2 aria-hidden className={cx('h-5 w-5', speaking && 'animate-pulse')} />
               {t('verdict.play')}
             </button>
-            <CorrectionBadge corrections={result.correctionsApplied} />
+            <CorrectionBadge corrections={result.correctionsApplied} details={result.correctionDetails} />
             <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {SLOTS.map((slot) => (
                 <div key={slot} className="rounded-2xl bg-calm-panel px-4 py-2 ring-1 ring-slate-200">
                   <dt className="text-sm font-semibold uppercase tracking-wide text-ink-muted">{t(`slot.${slot}`)}</dt>
-                  <dd className="text-lg font-semibold">{slots[slot] !== null && slots[slot] !== undefined ? formatSlot(slot, slots[slot]) : t('packet.notKnown')}</dd>
+                  <dd className="text-lg font-semibold">{slots[slot] !== null && slots[slot] !== undefined ? formatSlot(slot, slots[slot], { t, display, minutesAgo: slots.minutesAgo }) : t('packet.notKnown')}</dd>
                 </div>
               ))}
             </dl>
@@ -132,9 +132,9 @@ export default function FreezePacket({ result, onSpeak, speaking, onReplay, onRe
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Section step={3} icon={FileText} title={t('packet.step2')}>
-          <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-2xl bg-calm-panel p-4 font-sans text-base leading-relaxed ring-1 ring-slate-200">{packet.ncrpSummary}</pre>
+          <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-2xl bg-calm-panel p-4 font-sans text-base leading-relaxed ring-1 ring-slate-200">{packet.ncrpSummary}</pre>
           <div className="grid gap-3 sm:grid-cols-2">
             <CopyButton text={packet.ncrpSummary} label={t('packet.copySummary')} />
             <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" className="btn-ghost">
@@ -148,7 +148,7 @@ export default function FreezePacket({ result, onSpeak, speaking, onReplay, onRe
           <p className="rounded-2xl bg-calm-panel px-4 py-3 text-base font-semibold ring-1 ring-slate-200">{packet.bankDisputeSubject}</p>
           <details className="rounded-2xl bg-calm-panel ring-1 ring-slate-200">
             <summary className="cursor-pointer px-4 py-3 text-base font-semibold">{t('packet.viewEmail')}</summary>
-            <pre className="whitespace-pre-wrap px-4 pb-4 font-sans text-base leading-relaxed">{packet.bankDisputeBody}</pre>
+            <pre className="whitespace-pre-wrap break-words px-4 pb-4 font-sans text-base leading-relaxed">{packet.bankDisputeBody}</pre>
           </details>
           <div className="grid gap-3 sm:grid-cols-2">
             <a href={packet.bankDisputeMailto} className="btn bg-blue-800 text-white hover:bg-blue-900">

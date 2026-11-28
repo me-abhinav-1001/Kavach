@@ -78,6 +78,8 @@ export function I18nProvider({ children }) {
   /** The dictionary / display code: 'hi' | 'hi-Latn' | 'en' | 'ta' … */
   const display = base === 'hi' && hindiScript === 'latn' ? 'hi-Latn' : base;
   const language = languageByCode(base);
+  /** Locale for dates: Hinglish and English use en-IN; Odia's locale code is "or". */
+  const locale = display === 'hi-Latn' || base === 'en' ? 'en-IN' : `${base === 'od' ? 'or' : base}-IN`;
 
   useEffect(() => {
     document.documentElement.lang = display === 'hi-Latn' ? 'hi-Latn' : base;
@@ -93,8 +95,8 @@ export function I18nProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ t, base, display, language, speech: language.speech, hindiScript, setLanguage: setBase, setHindiScript }),
-    [t, base, display, language, hindiScript],
+    () => ({ t, base, display, locale, language, speech: language.speech, hindiScript, setLanguage: setBase, setHindiScript }),
+    [t, base, display, locale, language, hindiScript],
   );
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

@@ -5,10 +5,26 @@ export const isEnglish = (lang) => String(lang).startsWith('en');
 export const formatINR = (amount) =>
   amount === null || amount === undefined ? '' : `₹${Number(amount).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 
-const IST = new Intl.DateTimeFormat('en-IN', {
-  timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true,
-});
-export const formatISTShort = (iso) => (iso ? IST.format(new Date(iso)) : '');
+const FORMATTERS = new Map();
+/** "28 Nov, 4:21 pm" in the given locale (month names in that language, digits kept as 0-9). */
+export const formatISTShort = (iso, locale = 'en-IN') => {
+  if (!iso) return '';
+  if (!FORMATTERS.has(locale)) {
+    FORMATTERS.set(locale, new Intl.DateTimeFormat(`${locale}-u-nu-latn`, {
+      timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true,
+    }));
+  }
+  return FORMATTERS.get(locale).format(new Date(iso));
+};
+
+/** "10 minutes ago" in the interface language, from a minute count. */
+export const formatAgo = (minutes, t) => {
+  const m = Math.max(0, Math.round(Number(minutes)));
+  if (m < 2) return t('time.justNow');
+  if (m < 60) return t('time.minutesAgo', { n: m });
+  if (m < 1440) return t('time.hoursAgo', { n: Math.round(m / 60) });
+  return t('time.daysAgo', { n: Math.round(m / 1440) });
+};
 
 export const cx = (...parts) => parts.filter(Boolean).join(' ');
 

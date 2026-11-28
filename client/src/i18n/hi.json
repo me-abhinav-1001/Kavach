@@ -154,5 +154,15 @@
   "footer.moneyLost": "पैसा कट गया? तुरंत 1930 पर कॉल कीजिए या cybercrime.gov.in पर शिकायत कीजिए",
   "error.server": "कवच से जुड़ नहीं पाए ({message})। इमरजेंसी हो तो सीधे 1930 पर कॉल कीजिए।",
   "skip": "मुख्य हिस्से पर जाइए",
-  "correction.title": "आपका सुधार समझ लिया"
+  "correction.title": "आपका सुधार समझ लिया",
+  "time.justNow": "अभी-अभी",
+  "time.minutesAgo": "{n} मिनट पहले",
+  "time.hoursAgo": "लगभग {n} घंटे पहले",
+  "time.daysAgo": "{n} दिन पहले",
+  "correction.item": "{what}: {from} → {to}",
+  "slot.utr": "यूटीआर नंबर",
+  "level.CRITICAL": "ख़तरा",
+  "level.HIGH": "बड़ा जोखिम",
+  "level.CAUTION": "सावधान",
+  "level.SAFE": "सुरक्षित"
 }

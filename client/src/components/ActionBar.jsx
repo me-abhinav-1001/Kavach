@@ -13,41 +13,41 @@ export default function ActionBar({ result, onEscalate, onSkip, busy }) {
   let right;
   if (result.actionPacket) {
     left = (
-      <a href="tel:1930" className="btn flex-1 bg-crimson text-white">
-        <Phone aria-hidden className="h-5 w-5" />
-        {t('packet.call')}
+      <a href="tel:1930" className="btn min-w-0 flex-1 basis-0 px-3 text-center text-base leading-tight bg-crimson text-white">
+        <Phone aria-hidden className="h-5 w-5 shrink-0" />
+        <span className="min-w-0 break-words">{t('packet.call')}</span>
       </a>
     );
     right = primaryAlert && (
-      <a href={primaryAlert.url} target="_blank" rel="noopener noreferrer" className="btn flex-1 bg-emerald-700 text-white">
-        <MessageCircle aria-hidden className="h-5 w-5" />
+      <a href={primaryAlert.url} target="_blank" rel="noopener noreferrer" className="btn min-w-0 flex-1 basis-0 px-3 text-center text-base leading-tight bg-emerald-700 text-white">
+        <MessageCircle aria-hidden className="h-5 w-5 shrink-0" />
         WhatsApp
       </a>
     );
   } else if (result.needsFollowUp) {
     left = (
-      <a href="tel:1930" className="btn flex-1 bg-white text-crimson ring-2 ring-crimson">
-        <Phone aria-hidden className="h-5 w-5" />
-        {t('packet.call')}
+      <a href="tel:1930" className="btn min-w-0 flex-1 basis-0 px-3 text-center text-base leading-tight bg-white text-crimson ring-2 ring-crimson">
+        <Phone aria-hidden className="h-5 w-5 shrink-0" />
+        <span className="min-w-0 break-words">{t('packet.call')}</span>
       </a>
     );
     right = (
-      <button type="button" onClick={onSkip} disabled={busy} className="btn flex-1 bg-crimson text-white">
-        <FileWarning aria-hidden className="h-5 w-5" />
-        {t('followup.generate')}
+      <button type="button" onClick={onSkip} disabled={busy} className="btn min-w-0 flex-1 basis-0 px-3 text-center text-base leading-tight bg-crimson text-white">
+        <FileWarning aria-hidden className="h-5 w-5 shrink-0" />
+        <span className="min-w-0 break-words">{t('followup.generate')}</span>
       </button>
     );
   } else {
     left = primaryAlert && (
-      <a href={primaryAlert.url} target="_blank" rel="noopener noreferrer" className="btn flex-1 bg-emerald-700 text-white">
-        <MessageCircle aria-hidden className="h-5 w-5" />
-        {primaryAlert.name ?? 'WhatsApp'}
+      <a href={primaryAlert.url} target="_blank" rel="noopener noreferrer" className="btn min-w-0 flex-1 basis-0 px-3 text-center text-base leading-tight bg-emerald-700 text-white">
+        <MessageCircle aria-hidden className="h-5 w-5 shrink-0" />
+        <span className="min-w-0 truncate">{primaryAlert.name ?? 'WhatsApp'}</span>
       </a>
     );
     right = (
-      <button type="button" onClick={onEscalate} disabled={busy} className="btn flex-1 bg-white text-crimson ring-2 ring-crimson">
-        <IndianRupee aria-hidden className="h-5 w-5" />
-        {t('verdict.alreadySent')}
+      <button type="button" onClick={onEscalate} disabled={busy} className="btn min-w-0 flex-1 basis-0 px-3 text-center text-base leading-tight bg-white text-crimson ring-2 ring-crimson">
+        <IndianRupee aria-hidden className="h-5 w-5 shrink-0" />
+        <span className="min-w-0 break-words">{t('verdict.alreadySent')}</span>
       </button>
     );
   }

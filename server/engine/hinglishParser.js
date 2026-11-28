@@ -482,6 +482,18 @@ export const formatINR = (amount) =>
 
 const LOSS_VERB_NEAR_RE = /^[^.?!]{0,40}?(?:kat|kaat|chala|chale|gaya|gaye|gye|nikal|debit|deduct|bhej|transfer|lost|loot|lut|गए|गया|कट)/;
 
+/** Self-corrections are reported as "<Label> corrected: <from> → <to>" (the API contract). */
+export const CORRECTION_LABELS = { amount: 'Amount', bank: 'Bank', channel: 'Payment mode', timeElapsed: 'Time', suspectContact: 'Scammer number', utr: 'UTR' };
+export const describeCorrection = (slot, from, to) => `${CORRECTION_LABELS[slot]} corrected: ${from} → ${to}`;
+const CORRECTION_RE = new RegExp(`^(${Object.values(CORRECTION_LABELS).join('|')}) corrected: (.*) → (.*)$`);
+/** The structured form of a correction string, so the interface can show it in any language. */
+export function parseCorrection(text) {
+  const m = CORRECTION_RE.exec(String(text));
+  if (!m) return null;
+  const slot = Object.keys(CORRECTION_LABELS).find((k) => CORRECTION_LABELS[k] === m[1]);
+  return { slot, from: m[2], to: m[3] };
+}
+
 /**
  * Extracts all 1930 slots from a transcript.
  * @returns {{ entities: object, correctionsApplied: string[], spans: object }}
@@ -503,12 +515,12 @@ export function extractEntities(transcript) {
   const amountRes = resolveWithCorrections(amountCandidates, normalized, {
     pickDefault: (alive) => alive.filter((c) => LOSS_VERB_NEAR_RE.test(normalized.slice(c.end))).pop() ?? alive[alive.length - 1],
   });
-  for (const c of amountRes.corrections) correctionsApplied.push(`Amount corrected: ${formatINR(c.from.value)} → ${formatINR(c.to.value)}`);
+  for (const c of amountRes.corrections) correctionsApplied.push(describeCorrection('amount', formatINR(c.from.value), formatINR(c.to.value)));
 
   // Bank
   const bankCandidates = findPhrases(normalized, BANKS);
   const bankRes = resolveWithCorrections(bankCandidates, normalized);
-  for (const c of bankRes.corrections) correctionsApplied.push(`Bank corrected: ${c.from.value} → ${c.to.value}`);
+  for (const c of bankRes.corrections) correctionsApplied.push(describeCorrection('bank', c.from.value, c.to.value));
 
   // Channel — ignore channel words that are really part of a bank name ("Paytm Payments Bank").
   const channelCandidates = findPhrases(normalized, CHANNELS).filter((c) => !bankCandidates.some((b) => c.start < b.end && c.end > b.start));
@@ -516,17 +528,17 @@ export function extractEntities(transcript) {
   const specificChannels = channelCandidates.filter((c) => CHANNELS.find((ch) => ch.value === c.value)?.specific);
   const channelPool = specificChannels.length ? specificChannels : channelCandidates;
   const channelRes = resolveWithCorrections(channelPool, normalized);
-  for (const c of channelRes.corrections) correctionsApplied.push(`Payment mode corrected: ${c.from.value} → ${c.to.value}`);
+  for (const c of channelRes.corrections) correctionsApplied.push(describeCorrection('channel', c.from.value, c.to.value));
 
   // Suspect contact
   const contactRes = resolveWithCorrections(contactCandidates, normalized);
-  for (const c of contactRes.corrections) correctionsApplied.push(`Scammer number corrected: ${c.from.value} → ${c.to.value}`);
+  for (const c of contactRes.corrections) correctionsApplied.push(describeCorrection('suspectContact', c.from.value, c.to.value));
 
   // Time elapsed — ignore weak phrases ("kal", "subah") when a precise one exists.
   const timeCandidatesAll = findTimeCandidates(normalized);
   const strongTimes = timeCandidatesAll.filter((t) => !t.weak);
   const timeRes = resolveWithCorrections(strongTimes.length ? strongTimes : timeCandidatesAll, normalized);
-  for (const c of timeRes.corrections) correctionsApplied.push(`Time corrected: ${c.from.label} → ${c.to.label}`);
+  for (const c of timeRes.corrections) correctionsApplied.push(describeCorrection('timeElapsed', c.from.label, c.to.label));
 
   return {
     normalized,

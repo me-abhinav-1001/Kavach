@@ -2,13 +2,18 @@ import { CheckCircle2, CircleHelp, FileWarning, Timer, Volume2 } from 'lucide-re
 import CorrectionBadge from './CorrectionBadge.jsx';
 import { formatClock, useCountdown } from '../hooks/useCountdown.js';
 import { useI18n } from '../i18n/index.jsx';
-import { cx, formatINR } from '../lib/ui.js';
+import { cx, formatAgo, formatINR } from '../lib/ui.js';
 
 export const SLOTS = ['amount', 'bank', 'channel', 'timeElapsed', 'suspectContact'];
-export const formatSlot = (slot, value) => (slot === 'amount' ? formatINR(value) : value);
+/** A fact for display. Time is rebuilt from the minute count so it reads in the interface language. */
+export const formatSlot = (slot, value, { t, display, minutesAgo } = {}) => {
+  if (slot === 'amount') return formatINR(value);
+  if (slot === 'timeElapsed' && t && display !== 'en' && Number.isFinite(minutesAgo)) return formatAgo(minutesAgo, t);
+  return value;
+};
 
-function SlotPill({ slot, value, asked, unknown }) {
-  const { t } = useI18n();
+function SlotPill({ slot, value, asked, unknown, minutesAgo }) {
+  const { t, display } = useI18n();
   const filled = value !== null && value !== undefined;
   return (
     <li
@@ -20,7 +25,7 @@ function SlotPill({ slot, value, asked, unknown }) {
       {filled ? <CheckCircle2 aria-hidden className="h-5 w-5 shrink-0" /> : <CircleHelp aria-hidden className={cx('h-5 w-5 shrink-0', asked && 'animate-pulse')} />}
       <span>
         <span className="font-semibold">{t(`slot.${slot}`)}:</span>{' '}
-        {filled ? formatSlot(slot, value) : unknown ? t('followup.notKnown') : asked ? t('followup.asking') : '—'}
+        {filled ? formatSlot(slot, value, { t, display, minutesAgo }) : unknown ? t('followup.notKnown') : asked ? t('followup.asking') : '—'}
       </span>
     </li>
   );
@@ -68,12 +73,12 @@ export default function FollowUpCard({ result, onReplay, speaking, onSkip, onDon
           {children}
         </div>
         <div className="space-y-5">
-          <CorrectionBadge corrections={result.correctionsApplied} />
+          <CorrectionBadge corrections={result.correctionsApplied} details={result.correctionDetails} />
           <div>
             <h3 className="text-lg font-bold">{t('followup.facts')}</h3>
             <ul className="mt-2 grid gap-2">
               {SLOTS.map((slot) => (
-                <SlotPill key={slot} slot={slot} value={slots[slot]} asked={result.askedSlots?.includes(slot)} unknown={result.unknownSlots?.includes(slot)} />
+                <SlotPill key={slot} slot={slot} value={slots[slot]} minutesAgo={slots.minutesAgo} asked={result.askedSlots?.includes(slot)} unknown={result.unknownSlots?.includes(slot)} />
               ))}
             </ul>
           </div>

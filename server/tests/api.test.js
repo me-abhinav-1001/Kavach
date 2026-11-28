@@ -62,6 +62,10 @@ describe('API contract in Zero-Key Local Mode', () => {
     const demo = await api.call('POST', '/api/demo-data');
     assert.equal(demo.body.state.familyContact.name, 'Rohan');
     assert.equal(demo.body.state.incidents.length, 2);
+    const tamil = await api.call('GET', '/api/state?display=ta');
+    assert.ok(tamil.body.incidents.every((inc) => inc.scamTitleLocal && !/[A-Za-z]{3}/.test(inc.scamTitleLocal)), 'past cases are named in Tamil');
+    const hindi = await api.call('GET', '/api/state?display=hi');
+    assert.equal(hindi.body.incidents.find((i) => i.scamPattern === 'DIGITAL_ARREST').scamTitleLocal, 'डिजिटल अरेस्ट धोखा');
   });
 
   test('SOS contacts API: add, edit, primary, delete, limit of 3', async () => {
@@ -104,6 +108,8 @@ describe('API contract in Zero-Key Local Mode', () => {
     assert.equal(t1.body.engineMode, 'local_fallback');
     assert.equal(t1.body.fallbackNotice, 'Cloud AI key not set — running Local Voice Mode');
     assert.equal(t1.body.needsFollowUp, true);
+    assert.deepEqual(t1.body.correctionsApplied, ['Amount corrected: ₹18,500 → ₹18,000']);
+    assert.deepEqual(t1.body.correctionDetails, [{ slot: 'amount', from: '₹18,500', to: '₹18,000' }], 'structured form for other languages');
 
     const t2 = await api.call('POST', '/api/analyze', { sessionId: t1.body.sessionId, transcript: '10 minute pehle kata tha, aur jis number se call aaya woh 9876543210 tha.' });
     assert.equal(t2.body.needsFollowUp, false);

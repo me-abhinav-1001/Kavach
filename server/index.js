@@ -17,7 +17,7 @@ import { createAiReviewer } from './adapters/aiReviewer.js';
 import { createTranslator, isRegional } from './adapters/translator.js';
 import { attachSttProxy } from './realtime/sttProxy.js';
 import { localizeTurn } from './i18n/localize.js';
-import { toDisplayCode } from './i18n/catalog.js';
+import { renderEntry, toDisplayCode } from './i18n/catalog.js';
 import { analyzeTranscript } from './engine/localAnalyzer.js';
 
 /** The 11 languages Kavach can hear AND speak (Bulbul v3 voices). */
@@ -66,8 +66,14 @@ export function createApp(deps = {}) {
     });
   });
 
-  app.get('/api/state', (_req, res) => {
-    res.json(store.getState());
+  // ?display=ta adds each past case's scam name in that language (scamTitleLocal).
+  app.get('/api/state', (req, res) => {
+    const state = store.getState();
+    const display = toDisplayCode(req.query.display);
+    if (display && display !== 'en') {
+      state.incidents = state.incidents.map((inc) => ({ ...inc, scamTitleLocal: (inc.scamPattern && renderEntry(`title.${inc.scamPattern}`, display)) || null }));
+    }
+    res.json(state);
   });
 
   // Backwards-compatible single-contact endpoint (sets the primary SOS contact).

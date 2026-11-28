@@ -32,7 +32,9 @@ export async function localizeTurn(turn, display, translator) {
   const speechLang = toSpeechLanguage(display);
   const live = async (english) => {
     if (!english || !translator || (!isRegional(display) && display !== 'hi')) return null;
-    const res = await translator.translate(english, { from: 'en-IN', to: speechLang });
+    // Formal mode keeps the text in the language's own script; the colloquial mode leaves
+    // English words in English letters, which many seniors cannot read.
+    const res = await translator.translate(english, { from: 'en-IN', to: speechLang, mode: 'formal' });
     return res.ok ? res.text : null;
   };
   let usedEnglishFallback = false;

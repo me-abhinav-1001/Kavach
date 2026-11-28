@@ -4,6 +4,8 @@ import { DEMO_PRESETS } from '../data/presets.js';
 import { useI18n } from '../i18n/index.jsx';
 import { cx } from '../lib/ui.js';
 
+const LEVEL_TAGS = { CRITICAL: true, HIGH: true, CAUTION: true, SAFE: true };
+
 const TONES = { crimson: 'bg-crimson-soft text-crimson-dark ring-red-200', amber: 'bg-amberx-soft text-amberx ring-amber-200' };
 
 /** Collapsible one-tap scenarios so anyone can test every flow without a microphone. */
@@ -28,7 +30,7 @@ export default function DemoPresets({ onRun, busy, canContinue }) {
               <li key={preset.id} className="rounded-2xl bg-calm-panel p-4 ring-1 ring-slate-200">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm font-bold text-white">{i + 1}</span>
-                  <span className={cx('rounded-full px-2.5 py-0.5 text-sm font-bold ring-1', TONES[preset.tone])}>{preset.tag}</span>
+                  <span className={cx('rounded-full px-2.5 py-0.5 text-sm font-bold ring-1', TONES[preset.tone])}>{preset.tag in LEVEL_TAGS ? t(`level.${preset.tag}`) : preset.tag}</span>
                   <span className="text-lg font-semibold">{t(preset.titleKey)}</span>
                 </div>
                 <p className="mt-2 text-base italic text-ink-soft" lang="hi-Latn">

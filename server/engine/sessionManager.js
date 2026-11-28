@@ -9,7 +9,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { analyzeTranscript, classifyTransactionNature, mergeAiAssessment, mergeCloudHints } from './localAnalyzer.js';
-import { formatINR, isUnknownAnswer } from './hinglishParser.js';
+import { describeCorrection, formatINR, isUnknownAnswer, parseCorrection } from './hinglishParser.js';
 import { GENERIC_LOSS_PATTERN, SAFE_PATTERN, SUSPICIOUS_PATTERN, getPlaybook } from './scamPlaybooks.js';
 import { levelRank } from './riskEngine.js';
 import { EMERGENCY_DO_NOT as EMERGENCY_DO_NOT_CATALOG, QUESTION_FRAGMENTS as QF, RELATED_SLOTS } from '../i18n/catalog.js';
@@ -27,7 +27,6 @@ export const REQUIRED_SLOTS = ['amount', 'bank', 'channel', 'timeElapsed', 'susp
 export const MAX_FOLLOW_UP_TURNS = 2;
 const MAX_TRANSCRIPT_CHARS = 2000;
 
-const SLOT_LABELS = { amount: 'Amount', bank: 'Bank', channel: 'Payment mode', timeElapsed: 'Time', suspectContact: 'Scammer number', utr: 'UTR' };
 
 const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const langKey = (lang) => (String(lang).toLowerCase().startsWith('en') ? 'en' : 'hi');
@@ -154,6 +153,7 @@ export class SessionManager {
       detectedLanguage: lang,
       transcript: text,
       correctionsApplied: [...session.corrections],
+      correctionDetails: session.corrections.map(parseCorrection).filter(Boolean),
       turnCorrections,
       matchedSignals: session.scam?.matchedSignals ?? [],
     };
@@ -176,7 +176,7 @@ export class SessionManager {
       const shouldWrite = current === null || (String(current) !== String(incoming) && (explicitCorrection || wasAsked || fromPrevention));
       if (!shouldWrite) continue;
       if (current !== null && String(current) !== String(incoming) && !fromPrevention) {
-        corrections.push(`${SLOT_LABELS[slot]} corrected: ${formatSlotValue(slot, current)} → ${formatSlotValue(slot, incoming)}`);
+        corrections.push(describeCorrection(slot, formatSlotValue(slot, current), formatSlotValue(slot, incoming)));
       }
       session.slots[slot] = incoming;
       session.slotSource[slot] = flow === 'emergency_loss' ? 'emergency' : 'prevention';

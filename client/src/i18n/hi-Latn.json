@@ -154,5 +154,15 @@
   "footer.moneyLost": "Paisa kat gaya? Turant 1930 par call kijiye ya cybercrime.gov.in par shikayat kijiye",
   "error.server": "Kavach se jud nahi paaye ({message}). Emergency ho toh seedha 1930 par call kijiye.",
   "skip": "Mukhya hisse par jaaiye",
-  "correction.title": "Aapka sudhaar samajh liya"
+  "correction.title": "Aapka sudhaar samajh liya",
+  "time.justNow": "abhi-abhi",
+  "time.minutesAgo": "{n} minute pehle",
+  "time.hoursAgo": "lagbhag {n} ghante pehle",
+  "time.daysAgo": "{n} din pehle",
+  "correction.item": "{what}: {from} → {to}",
+  "slot.utr": "UTR number",
+  "level.CRITICAL": "Khatra",
+  "level.HIGH": "Bada jokhim",
+  "level.CAUTION": "Saavdhaan",
+  "level.SAFE": "Surakshit"
 }

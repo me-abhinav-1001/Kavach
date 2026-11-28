@@ -11,6 +11,7 @@ import { CATALOG, REGIONAL_CODES, REGIONAL_DIR, renderEntry, toDisplayCode } fro
 import { localizeTurn } from '../i18n/localize.js';
 import { SessionManager } from '../engine/sessionManager.js';
 import { createStore } from '../store/db.js';
+import { stray } from '../i18n/scriptCheck.js';
 
 const placeholders = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kavach-i18n-'));
@@ -45,6 +46,7 @@ describe('Reply catalog', () => {
       for (const [id, text] of Object.entries(strings)) {
         assert.ok(CATALOG[id], `${code}: unknown id ${id}`);
         assert.deepEqual(placeholders(text), placeholders(CATALOG[id].en), `${code}: ${id} lost a placeholder`);
+        assert.deepEqual(stray(text), [], `${code}: ${id} has English words in English letters`);
       }
     }
   });
@@ -106,8 +108,14 @@ describe('Interface dictionaries (client/src/i18n)', () => {
       }
     }
     const hi = load('hi.json');
-    const romanOnly = Object.entries(hi).filter(([, v]) => !/[ऀ-ॿ]/.test(v) && !/^[\d\s.,·:/()-]*$/.test(v));
+    const romanOnly = Object.entries(hi).filter(([, v]) => !/[ऀ-ॿ]/.test(v) && /[A-Za-z]/.test(v.replace(/\{\w+\}/g, '')));
     assert.deepEqual(romanOnly.map(([k]) => k), ['language.hinglish'].filter((k) => !/[ऀ-ॿ]/.test(hi[k])), 'Devanagari file has Roman-only strings');
+    for (const [key, text] of Object.entries(hi)) assert.deepEqual(stray(text), [], `hi.json: ${key} has English words in English letters`);
+  });
+
+  test('the script check catches code-mixed text and allows brand names, acronyms and web addresses', () => {
+    assert.deepEqual(stray('Call இல்ல message-ஆல worry-ஆ இருக்கீங்களா?'), ['Call', 'message', 'worry']);
+    assert.deepEqual(stray('{name}-க்கு WhatsApp அனுப்புங்கள் · OTP · cybercrime.gov.in'), []);
   });
 
   test('machine-translated regional files: marked, known keys only, placeholders intact', () => {
@@ -119,6 +127,7 @@ describe('Interface dictionaries (client/src/i18n)', () => {
       for (const [key, text] of Object.entries(strings)) {
         assert.ok(key in en, `${code}.json has unknown key ${key}`);
         assert.deepEqual(placeholders(text), placeholders(en[key]), `${code}.json: ${key} lost a placeholder`);
+        assert.deepEqual(stray(text), [], `${code}.json: ${key} has English words in English letters`);
       }
     }
   });

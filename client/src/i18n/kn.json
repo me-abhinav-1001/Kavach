@@ -25,7 +25,6 @@
       "voice.notSupported": "Voice input does not work in this browser (it works in Chrome and Edge). Please type below or try a demo.",
       "voice.typeInstead": "Cannot speak? Type instead",
       "voice.typeLabel": "Type what happened",
-      "voice.typePlaceholder": "Type what happened — dictation apps like Wispr Flow also work here",
       "voice.typePlaceholderFollowup": "For example: 10 minutes ago, the number was 98765…",
       "voice.send": "Send",
       "voice.errNotAllowed": "Microphone permission was not given. Please type below or try a demo.",
@@ -171,7 +170,8 @@
       "level.CRITICAL": "Danger",
       "level.HIGH": "High risk",
       "level.CAUTION": "Be careful",
-      "level.SAFE": "Safe"
+      "level.SAFE": "Safe",
+      "voice.typePlaceholder": "Type what happened, in your own words"
     }
   },
   "app.tagline": "ಮೋಸದಿಂದ ರಕ್ಷಣೆ · 1930 ಸಹಾಯ",
@@ -193,7 +193,6 @@
   "voice.notSupported": "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತನಾಡಿ ಬರೆಯುವ ಸೌಲಭ್ಯ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ (ಕ್ರೋಮ್ ಮತ್ತು ಎಡ್ಜ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ). ದಯವಿಟ್ಟು ಕೆಳಗೆ ಬರೆಯಿರಿ ಅಥವಾ ಡೆಮೊ ನೋಡಿ.",
   "voice.typeInstead": "ಮಾತನಾಡಲು ಆಗುತ್ತಿಲ್ಲವೇ? ಬರೆದು ಕಳುಹಿಸಿ",
   "voice.typeLabel": "ಏನಾಯಿತು ಎಂದು ಬರೆಯಿರಿ",
-  "voice.typePlaceholder": "ಏನಾಯಿತು ಎಂದು ಬರೆಯಿರಿ — Wispr Flow ನಂತಹ ಮಾತನಾಡಿ ಬರೆಯುವ ಆ್ಯಪ್‌ಗಳೂ ಇಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತವೆ",
   "voice.typePlaceholderFollowup": "ಉದಾಹರಣೆಗೆ: 10 ನಿಮಿಷಗಳ ಹಿಂದೆ, ನಂಬರ್ 98765… ಆಗಿತ್ತು",
   "voice.send": "ಕಳುಹಿಸಿ",
   "voice.errNotAllowed": "ಮೈಕ್ ಬಳಸಲು ಅನುಮತಿ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಕೆಳಗೆ ಬರೆಯಿರಿ ಅಥವಾ ಡೆಮೊ ನೋಡಿ.",
@@ -339,5 +338,6 @@
   "level.CRITICAL": "ಅಪಾಯ",
   "level.HIGH": "ಹೆಚ್ಚಿನ ಅಪಾಯ",
   "level.CAUTION": "ಎಚ್ಚರವಾಗಿರಿ",
-  "level.SAFE": "ಸುರಕ್ಷಿತ"
+  "level.SAFE": "ಸುರಕ್ಷಿತ",
+  "voice.typePlaceholder": "ಏನಾಯಿತು ಎಂದು ನಿಮ್ಮದೇ ಮಾತಿನಲ್ಲಿ ಬರೆಯಿರಿ"
 }

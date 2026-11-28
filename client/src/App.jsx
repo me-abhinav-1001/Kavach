@@ -259,9 +259,9 @@ export default function App() {
         )}
 
         {!result && (
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
+          <div className="stagger grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
             <VoiceConsole {...consoleProps} />
-            <div className="space-y-5">
+            <div className="stagger space-y-5">
               {!appState.setupComplete && <SetupCard onAddContact={() => setDrawer({ open: true, startWithAdd: true })} onLoadDemo={actions.loadDemo} />}
               <QuickActions onSuspicious={onMicPress} onMoneyLost={moneyLost} busy={busy || voice.listening} />
               <HowItWorks />
@@ -277,8 +277,10 @@ export default function App() {
         )}
 
         {result && lastUtterance && (
-          <figure className="flex items-start gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200">
-            <MessageSquareQuote aria-hidden className="mt-1 h-5 w-5 shrink-0 text-ink-muted" />
+          <figure className="card flex animate-rise items-start gap-3 rounded-2xl px-4 py-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700">
+              <MessageSquareQuote aria-hidden className="h-5 w-5" />
+            </span>
             <div>
               <figcaption className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
                 {t('result.youSaid')}
@@ -311,7 +313,7 @@ export default function App() {
       {showActionBar && <ActionBar result={result} onEscalate={escalate} onSkip={skip} busy={busy} />}
 
       {toast && (
-        <div role="status" className="fixed inset-x-0 top-20 z-50 mx-auto flex w-fit max-w-[92vw] items-center gap-3 rounded-full bg-ink px-5 py-3 text-base font-semibold text-white shadow-lg">
+        <div role="status" className="fixed inset-x-0 top-20 z-50 mx-auto flex w-fit max-w-[92vw] animate-rise items-center gap-3 rounded-full bg-gradient-to-br from-slate-800 to-slate-950 px-5 py-3 text-base font-semibold text-white shadow-xl">
           {toast.type === 'language' ? t('language.switched', { language: languageByCode(toast.code).native }) : toast.text}
           {toast.type === 'language' && (
             <button

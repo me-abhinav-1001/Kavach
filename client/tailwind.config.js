@@ -24,6 +24,23 @@ export default {
         '3xl': ['30px', '1.25'],
       },
       keyframes: {
+        rise: {
+          '0%': { opacity: '0', transform: 'translateY(14px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        pop: {
+          '0%': { opacity: '0', transform: 'scale(0.6)' },
+          '60%': { opacity: '1', transform: 'scale(1.08)' },
+          '100%': { transform: 'scale(1)' },
+        },
+        breathe: {
+          '0%, 100%': { transform: 'scale(1)', opacity: '0.45' },
+          '50%': { transform: 'scale(1.12)', opacity: '0.15' },
+        },
+        drift: {
+          '0%, 100%': { transform: 'translate3d(0,0,0) scale(1)' },
+          '50%': { transform: 'translate3d(2%, 3%, 0) scale(1.06)' },
+        },
         'ring-pulse': {
           '0%': { transform: 'scale(1)', opacity: '0.55' },
           '100%': { transform: 'scale(1.6)', opacity: '0' },
@@ -34,6 +51,10 @@ export default {
         },
       },
       animation: {
+        rise: 'rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both',
+        pop: 'pop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both',
+        breathe: 'breathe 3.2s ease-in-out infinite',
+        drift: 'drift 18s ease-in-out infinite',
         'ring-pulse': 'ring-pulse 1.4s ease-out infinite',
         wave: 'wave 0.9s ease-in-out infinite',
       },

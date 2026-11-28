@@ -10,8 +10,8 @@ export function QuickActions({ onSuspicious, onMoneyLost, busy }) {
         {t('quick.title')}
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
-        <button type="button" onClick={onSuspicious} disabled={busy} className="card flex items-start gap-3 p-4 text-left ring-2 ring-transparent transition hover:ring-amberx disabled:opacity-60">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amberx-soft text-amberx">
+        <button type="button" onClick={onSuspicious} disabled={busy} className="card lift flex items-start gap-3 bg-gradient-to-br from-white via-white to-indigo-50 p-4 text-left disabled:opacity-60">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/30">
             <PhoneIncoming aria-hidden className="h-6 w-6" />
           </span>
           <span>
@@ -19,8 +19,8 @@ export function QuickActions({ onSuspicious, onMoneyLost, busy }) {
             <span className="block text-base text-ink-muted">{t('quick.callBody')}</span>
           </span>
         </button>
-        <button type="button" onClick={onMoneyLost} disabled={busy} className="card flex items-start gap-3 p-4 text-left ring-2 ring-transparent transition hover:ring-crimson disabled:opacity-60">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-crimson-soft text-crimson">
+        <button type="button" onClick={onMoneyLost} disabled={busy} className="card lift flex items-start gap-3 bg-gradient-to-br from-white via-white to-rose-50 p-4 text-left disabled:opacity-60">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 text-white shadow-md shadow-red-600/30">
             <IndianRupee aria-hidden className="h-6 w-6" />
           </span>
           <span>
@@ -37,9 +37,9 @@ export function QuickActions({ onSuspicious, onMoneyLost, busy }) {
 export function SetupCard({ onAddContact, onLoadDemo }) {
   const { t } = useI18n();
   return (
-    <section className="rounded-3xl bg-emerald-50 p-5 ring-1 ring-emerald-200" aria-labelledby="setup-title">
+    <section className="rounded-3xl bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 p-5 ring-1 ring-emerald-200/80 shadow-[0_12px_32px_-16px_rgba(4,120,87,0.35)]" aria-labelledby="setup-title">
       <div className="flex items-start gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-700 text-white">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-md shadow-emerald-600/30">
           <HeartHandshake aria-hidden className="h-6 w-6" />
         </span>
         <div>
@@ -50,7 +50,7 @@ export function SetupCard({ onAddContact, onLoadDemo }) {
         </div>
       </div>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <button type="button" onClick={onAddContact} className="btn bg-emerald-700 text-white hover:bg-emerald-800">
+        <button type="button" onClick={onAddContact} className="btn bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-700/25 hover:brightness-110">
           <UserPlus aria-hidden className="h-5 w-5" />
           {t('setup.add')}
         </button>
@@ -65,20 +65,22 @@ export function SetupCard({ onAddContact, onLoadDemo }) {
 export function HowItWorks() {
   const { t } = useI18n();
   const items = [
-    [Languages, t('how.one')],
-    [ShieldCheck, t('how.two')],
-    [BookOpen, t('how.three')],
+    [Languages, t('how.one'), 'bg-sky-100 text-sky-700'],
+    [ShieldCheck, t('how.two'), 'bg-emerald-100 text-emerald-700'],
+    [BookOpen, t('how.three'), 'bg-amber-100 text-amber-800'],
   ];
   return (
-    <section className="rounded-3xl bg-white/60 p-5 ring-1 ring-slate-200" aria-labelledby="how-title">
+    <section className="card p-5" aria-labelledby="how-title">
       <h2 id="how-title" className="flex items-center gap-2 text-lg font-bold">
         <Sparkles aria-hidden className="h-5 w-5 text-indigo-700" />
         {t('how.title')}
       </h2>
       <ul className="mt-3 space-y-2.5">
-        {items.map(([Icon, text]) => (
-          <li key={text} className="flex items-start gap-3 text-base text-ink-soft">
-            <Icon aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-ink-muted" />
+        {items.map(([Icon, text, tone]) => (
+          <li key={text} className="flex items-center gap-3 text-base text-ink-soft">
+            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${tone}`}>
+              <Icon aria-hidden className="h-5 w-5" />
+            </span>
             {text}
           </li>
         ))}

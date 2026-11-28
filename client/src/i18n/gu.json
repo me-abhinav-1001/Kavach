@@ -25,7 +25,6 @@
       "voice.notSupported": "Voice input does not work in this browser (it works in Chrome and Edge). Please type below or try a demo.",
       "voice.typeInstead": "Cannot speak? Type instead",
       "voice.typeLabel": "Type what happened",
-      "voice.typePlaceholder": "Type what happened — dictation apps like Wispr Flow also work here",
       "voice.typePlaceholderFollowup": "For example: 10 minutes ago, the number was 98765…",
       "voice.send": "Send",
       "voice.errNotAllowed": "Microphone permission was not given. Please type below or try a demo.",
@@ -171,7 +170,8 @@
       "level.CRITICAL": "Danger",
       "level.HIGH": "High risk",
       "level.CAUTION": "Be careful",
-      "level.SAFE": "Safe"
+      "level.SAFE": "Safe",
+      "voice.typePlaceholder": "Type what happened, in your own words"
     }
   },
   "app.tagline": "છેતરપિંડીથી રક્ષણ · 1930 મદદ",
@@ -193,7 +193,6 @@
   "voice.notSupported": "આ બ્રાઉઝરમાં બોલીને લખવાનું કામ કરતું નથી (ક્રોમ અને એજમાં કામ કરે છે). કૃપા કરીને નીચે લખો અથવા ડેમો ચલાવો.",
   "voice.typeInstead": "બોલી નથી શકતા? લખીને મોકલો",
   "voice.typeLabel": "શું થયું તે લખો",
-  "voice.typePlaceholder": "શું થયું તે લખો — Wispr Flow જેવી બોલીને લખવાની ઍપ પણ અહીં કામ કરે છે",
   "voice.typePlaceholderFollowup": "જેમ કે: 10 મિનિટ પહેલાં, નંબર 98765… હતો",
   "voice.send": "મોકલો",
   "voice.errNotAllowed": "માઇકની પરવાનગી મળી નથી. કૃપા કરીને નીચે લખો અથવા ડેમો ચલાવો.",
@@ -339,5 +338,6 @@
   "level.CRITICAL": "ખતરો",
   "level.HIGH": "મોટું જોખમ",
   "level.CAUTION": "સાવધાન",
-  "level.SAFE": "સુરક્ષિત"
+  "level.SAFE": "સુરક્ષિત",
+  "voice.typePlaceholder": "શું થયું તે તમારા પોતાના શબ્દોમાં લખો"
 }

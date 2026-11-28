@@ -14,7 +14,7 @@ function GoldenHourTimer({ packet }) {
   const expired = ms === 0;
   const pct = ms === null ? 100 : Math.round((ms / 3600000) * 100);
   return (
-    <div className="bg-crimson px-5 py-5 text-white sm:px-7">
+    <div className="bg-gradient-to-br from-red-700 via-red-700 to-rose-600 px-5 py-5 text-white sm:px-7">
       <div className="flex items-center gap-2 text-base font-semibold uppercase tracking-wide opacity-90">
         <Siren aria-hidden className="h-5 w-5" />
         {t('packet.header')}
@@ -45,9 +45,9 @@ function GoldenHourTimer({ packet }) {
 
 function Section({ step, icon: Icon, title, children }) {
   return (
-    <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200 sm:p-6">
+    <section className="card animate-rise p-5 sm:p-6">
       <h3 className="flex items-center gap-3 text-xl font-bold">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-base font-bold text-white">{step}</span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-950 text-base font-bold text-white shadow-sm">{step}</span>
         <Icon aria-hidden className="h-6 w-6 shrink-0 text-ink-soft" />
         {title}
       </h3>
@@ -73,7 +73,7 @@ export default function FreezePacket({ result, onSpeak, speaking, onReplay, onRe
         {t('packet.header')}
       </h2>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="overflow-hidden rounded-3xl shadow-md ring-4 ring-crimson">
+        <div className="animate-rise overflow-hidden rounded-3xl border-4 border-red-700 bg-red-700 shadow-[0_18px_44px_-16px_rgba(185,28,28,0.55)]">
           <GoldenHourTimer packet={packet} />
           <div className="space-y-4 bg-white px-5 py-5 sm:px-7">
             <p className="text-xl font-medium leading-relaxed" lang={result.replyLanguage}>

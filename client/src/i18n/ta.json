@@ -25,7 +25,6 @@
       "voice.notSupported": "Voice input does not work in this browser (it works in Chrome and Edge). Please type below or try a demo.",
       "voice.typeInstead": "Cannot speak? Type instead",
       "voice.typeLabel": "Type what happened",
-      "voice.typePlaceholder": "Type what happened — dictation apps like Wispr Flow also work here",
       "voice.typePlaceholderFollowup": "For example: 10 minutes ago, the number was 98765…",
       "voice.send": "Send",
       "voice.errNotAllowed": "Microphone permission was not given. Please type below or try a demo.",
@@ -171,7 +170,8 @@
       "level.CRITICAL": "Danger",
       "level.HIGH": "High risk",
       "level.CAUTION": "Be careful",
-      "level.SAFE": "Safe"
+      "level.SAFE": "Safe",
+      "voice.typePlaceholder": "Type what happened, in your own words"
     }
   },
   "app.tagline": "மோசடி பாதுகாப்பு · 1930 உதவி",
@@ -193,7 +193,6 @@
   "voice.notSupported": "இந்த பிரவுசரில் பேசி எழுதும் வசதி வேலை செய்யாது (குரோம், எட்ஜ்-இல் வேலை செய்யும்). கீழே டைப் செய்யுங்கள் அல்லது டெமோவை முயற்சி செய்யுங்கள்.",
   "voice.typeInstead": "பேச முடியவில்லையா? டைப் செய்யுங்கள்",
   "voice.typeLabel": "என்ன நடந்தது என்று டைப் செய்யுங்கள்",
-  "voice.typePlaceholder": "என்ன நடந்தது என்று டைப் செய்யுங்கள் — Wispr Flow போன்ற பேசி எழுதும் ஆப்களும் இங்கே வேலை செய்யும்",
   "voice.typePlaceholderFollowup": "உதாரணம்: 10 நிமிடம் முன்பு, நம்பர் 98765…",
   "voice.send": "அனுப்புங்கள்",
   "voice.errNotAllowed": "மைக் அனுமதி கிடைக்கவில்லை. கீழே டைப் செய்யுங்கள் அல்லது டெமோவை முயற்சி செய்யுங்கள்.",
@@ -339,5 +338,6 @@
   "level.CRITICAL": "ஆபத்து",
   "level.HIGH": "அதிக ஆபத்து",
   "level.CAUTION": "கவனமாக இருங்கள்",
-  "level.SAFE": "பாதுகாப்பானது"
+  "level.SAFE": "பாதுகாப்பானது",
+  "voice.typePlaceholder": "என்ன நடந்தது என்று உங்கள் சொந்த வார்த்தைகளில் டைப் செய்யுங்கள்"
 }

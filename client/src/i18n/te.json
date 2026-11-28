@@ -25,7 +25,6 @@
       "voice.notSupported": "Voice input does not work in this browser (it works in Chrome and Edge). Please type below or try a demo.",
       "voice.typeInstead": "Cannot speak? Type instead",
       "voice.typeLabel": "Type what happened",
-      "voice.typePlaceholder": "Type what happened — dictation apps like Wispr Flow also work here",
       "voice.typePlaceholderFollowup": "For example: 10 minutes ago, the number was 98765…",
       "voice.send": "Send",
       "voice.errNotAllowed": "Microphone permission was not given. Please type below or try a demo.",
@@ -171,7 +170,8 @@
       "level.CRITICAL": "Danger",
       "level.HIGH": "High risk",
       "level.CAUTION": "Be careful",
-      "level.SAFE": "Safe"
+      "level.SAFE": "Safe",
+      "voice.typePlaceholder": "Type what happened, in your own words"
     }
   },
   "app.tagline": "మోసాల నుంచి రక్షణ · 1930 సహాయం",
@@ -193,7 +193,6 @@
   "voice.notSupported": "ఈ బ్రౌజర్‌లో మాట్లాడి రాయడం పనిచేయదు (క్రోమ్, ఎడ్జ్‌లో పనిచేస్తుంది). దయచేసి కింద టైప్ చేయండి లేదా డెమో చూడండి.",
   "voice.typeInstead": "మాట్లాడలేకపోతున్నారా? టైప్ చేసి పంపండి",
   "voice.typeLabel": "ఏం జరిగిందో టైప్ చేయండి",
-  "voice.typePlaceholder": "ఏం జరిగిందో టైప్ చేయండి — Wispr Flow లాంటి మాట్లాడి రాసే యాప్‌లు కూడా ఇక్కడ పనిచేస్తాయి",
   "voice.typePlaceholderFollowup": "ఉదాహరణకు: 10 నిమిషాల క్రితం, నంబర్ 98765…",
   "voice.send": "పంపండి",
   "voice.errNotAllowed": "మైక్‌కు అనుమతి ఇవ్వలేదు. దయచేసి కింద టైప్ చేయండి లేదా డెమో చూడండి.",
@@ -339,5 +338,6 @@
   "level.CRITICAL": "ప్రమాదం",
   "level.HIGH": "పెద్ద ప్రమాదం",
   "level.CAUTION": "జాగ్రత్త",
-  "level.SAFE": "సురక్షితం"
+  "level.SAFE": "సురక్షితం",
+  "voice.typePlaceholder": "ఏం జరిగిందో మీ మాటల్లోనే టైప్ చేయండి"
 }

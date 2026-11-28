@@ -25,7 +25,6 @@
       "voice.notSupported": "Voice input does not work in this browser (it works in Chrome and Edge). Please type below or try a demo.",
       "voice.typeInstead": "Cannot speak? Type instead",
       "voice.typeLabel": "Type what happened",
-      "voice.typePlaceholder": "Type what happened — dictation apps like Wispr Flow also work here",
       "voice.typePlaceholderFollowup": "For example: 10 minutes ago, the number was 98765…",
       "voice.send": "Send",
       "voice.errNotAllowed": "Microphone permission was not given. Please type below or try a demo.",
@@ -171,7 +170,8 @@
       "level.CRITICAL": "Danger",
       "level.HIGH": "High risk",
       "level.CAUTION": "Be careful",
-      "level.SAFE": "Safe"
+      "level.SAFE": "Safe",
+      "voice.typePlaceholder": "Type what happened, in your own words"
     }
   },
   "app.tagline": "തട്ടിപ്പിൽ നിന്ന് സംരക്ഷണം · 1930 സഹായം",
@@ -193,7 +193,6 @@
   "voice.notSupported": "ഈ ബ്രൗസറിൽ ശബ്ദം വഴി എഴുതാൻ പറ്റില്ല (ക്രോമിലും എഡ്ജിലും പറ്റും). ദയവായി താഴെ ടൈപ്പ് ചെയ്യൂ, അല്ലെങ്കിൽ ഒരു ഡെമോ നോക്കൂ.",
   "voice.typeInstead": "സംസാരിക്കാൻ പറ്റുന്നില്ലേ? ടൈപ്പ് ചെയ്യൂ",
   "voice.typeLabel": "എന്താണ് സംഭവിച്ചതെന്ന് എഴുതൂ",
-  "voice.typePlaceholder": "എന്താണ് സംഭവിച്ചതെന്ന് എഴുതൂ — Wispr Flow പോലുള്ള, പറഞ്ഞാൽ എഴുതുന്ന ആപ്പുകളും ഇവിടെ ഉപയോഗിക്കാം",
   "voice.typePlaceholderFollowup": "ഉദാഹരണം: 10 മിനിറ്റ് മുമ്പ്, നമ്പർ 98765… ആയിരുന്നു",
   "voice.send": "അയയ്ക്കൂ",
   "voice.errNotAllowed": "മൈക്ക് ഉപയോഗിക്കാൻ അനുവാദം കിട്ടിയില്ല. ദയവായി താഴെ ടൈപ്പ് ചെയ്യൂ, അല്ലെങ്കിൽ ഒരു ഡെമോ നോക്കൂ.",
@@ -339,5 +338,6 @@
   "level.CRITICAL": "അപകടം",
   "level.HIGH": "വലിയ അപകടസാധ്യത",
   "level.CAUTION": "സൂക്ഷിക്കണം",
-  "level.SAFE": "സുരക്ഷിതം"
+  "level.SAFE": "സുരക്ഷിതം",
+  "voice.typePlaceholder": "എന്താണ് സംഭവിച്ചതെന്ന് നിങ്ങളുടെ സ്വന്തം വാക്കുകളിൽ എഴുതൂ"
 }

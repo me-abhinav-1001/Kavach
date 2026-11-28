@@ -51,14 +51,14 @@ export default function FollowUpCard({ result, onReplay, speaking, onSkip, onDon
   const { t } = useI18n();
   const slots = result.extractedSlots;
   return (
-    <article className="overflow-hidden rounded-3xl bg-white shadow-md ring-4 ring-amberx" aria-labelledby="followup-heading">
-      <div className="bg-amberx px-5 py-4 text-white sm:px-7">
+    <article className="animate-rise overflow-hidden rounded-3xl border-4 border-amber-700 bg-amber-700 shadow-[0_18px_44px_-16px_rgba(180,83,9,0.5)]" aria-labelledby="followup-heading">
+      <div className="bg-gradient-to-br from-amber-700 to-orange-700 px-5 py-4 text-white sm:px-7">
         <p className="text-base font-semibold uppercase tracking-wide opacity-90">{t('followup.badge', { n: result.followUpTurn, total: result.maxFollowUpTurns ?? 2 })}</p>
         <h2 id="followup-heading" className="mt-1 text-2xl font-extrabold leading-snug">
           {t('followup.title')}
         </h2>
       </div>
-      <div className="grid gap-6 px-5 py-5 sm:px-7 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid gap-6 bg-white px-5 py-5 sm:px-7 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="space-y-5">
           <MiniTimer endsAt={result.goldenHour?.goldenHourEndsAt} />
           <div>

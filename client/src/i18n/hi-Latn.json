@@ -18,7 +18,7 @@
   "voice.notSupported": "Is browser mein bolkar likhna kaam nahi karta (Chrome aur Edge mein karta hai). Neeche likhiye ya demo chalaiye.",
   "voice.typeInstead": "Bol nahi pa rahe? Likh kar bhejiye",
   "voice.typeLabel": "Likhiye kya hua",
-  "voice.typePlaceholder": "Likhiye kya hua — Wispr Flow jaise bolkar likhne wale app bhi yahan kaam karte hain",
+  "voice.typePlaceholder": "Likhiye kya hua, apne shabdon mein",
   "voice.typePlaceholderFollowup": "Jaise: 10 minute pehle, number 98765… tha",
   "voice.send": "Bhejiye",
   "voice.errNotAllowed": "Mic ki permission nahi mili. Neeche likhiye ya demo chalaiye.",

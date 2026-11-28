@@ -52,7 +52,7 @@ export default function ActionBar({ result, onEscalate, onSkip, busy }) {
     );
   }
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 animate-rise border-t border-white/70 bg-white/80 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.25)] backdrop-blur-xl lg:hidden">
       <div className="mx-auto flex max-w-2xl gap-2 text-base">
         {left}
         {right}

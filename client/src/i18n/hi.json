@@ -18,7 +18,7 @@
   "voice.notSupported": "इस ब्राउज़र में बोलकर लिखना काम नहीं करता (क्रोम और एज में करता है)। नीचे लिखिए या डेमो चलाइए।",
   "voice.typeInstead": "बोल नहीं पा रहे? लिखकर भेजिए",
   "voice.typeLabel": "लिखिए क्या हुआ",
-  "voice.typePlaceholder": "लिखिए क्या हुआ — Wispr Flow जैसे बोलकर लिखने वाले ऐप भी यहाँ काम करते हैं",
+  "voice.typePlaceholder": "लिखिए क्या हुआ, अपने शब्दों में",
   "voice.typePlaceholderFollowup": "जैसे: 10 मिनट पहले, नंबर 98765… था",
   "voice.send": "भेजिए",
   "voice.errNotAllowed": "माइक की अनुमति नहीं मिली। नीचे लिखिए या डेमो चलाइए।",

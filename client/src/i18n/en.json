@@ -18,7 +18,7 @@
   "voice.notSupported": "Voice input does not work in this browser (it works in Chrome and Edge). Please type below or try a demo.",
   "voice.typeInstead": "Cannot speak? Type instead",
   "voice.typeLabel": "Type what happened",
-  "voice.typePlaceholder": "Type what happened — dictation apps like Wispr Flow also work here",
+  "voice.typePlaceholder": "Type what happened, in your own words",
   "voice.typePlaceholderFollowup": "For example: 10 minutes ago, the number was 98765…",
   "voice.send": "Send",
   "voice.errNotAllowed": "Microphone permission was not given. Please type below or try a demo.",

@@ -14,8 +14,10 @@ export default function DemoPresets({ onRun, busy, canContinue }) {
   const [open, setOpen] = useState(false);
   return (
     <section className="card overflow-hidden">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="demo-presets" className="flex w-full items-center gap-3 px-5 py-4 text-left hover:bg-slate-50">
-        <Sparkles aria-hidden className="h-6 w-6 shrink-0 text-indigo-700" />
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="demo-presets" className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-indigo-50/50">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white shadow-md shadow-indigo-500/30">
+          <Sparkles aria-hidden className="h-6 w-6" />
+        </span>
         <span className="flex-1">
           <span className="block text-lg font-bold">{t('demo.toggle')}</span>
           <span className="block text-base text-ink-muted">{t('demo.toggleSub')}</span>

@@ -557,7 +557,7 @@ export function extractEntities(transcript) {
 
 /** Detects "don't know / skip" answers to a follow-up question. */
 export function isUnknownAnswer(transcript) {
-  return /(?<![a-z])(?:pata nahi|pata nahin|nahi pata|nahin pata|maloom nahi|malum nahi|yaad nahi|yaad nahin|nahi yaad|don'?t know|do not know|not sure|no idea|skip|chhodo|chodo|पता नहीं|याद नहीं)(?![a-z])/.test(
+  return /(?<![a-z])(?:pata+ nahi|pata+ nahin|nahi pata+|nahin pata+|maloom nahi|malum nahi|yaad nahi|yaad nahin|nahi yaad|don'?t know|do not know|not sure|no idea|skip|chhodo|chodo|पता नहीं|याद नहीं)(?![a-z])/.test(
     normalizeText(transcript),
   );
 }

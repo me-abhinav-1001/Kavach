@@ -138,7 +138,8 @@
     "packet.passed": "முக்கியமான முதல் ஒரு மணி நேரம் முடிஞ்சுபோச்சு. ஆனாலும் இப்பவே 1930-க்கு கால் பண்ணுங்க — பணத்தை இன்னும் தடுக்க முடியும்.",
     "packet.whatsapp": "{name}-க்கு அனுப்ப வாட்ஸ்அப் மெசேஜும் தயாரா இருக்கு.",
     "packet.whatsappFamily": "குடும்பத்தினருக்கு அனுப்ப வாட்ஸ்அப் மெசேஜும் தயாரா இருக்கு.",
-    "filler.checking": "ஒரு நிமிஷம், இதை கவனமா சரிபார்க்கிறேன்."
+    "filler.checking": "ஒரு நிமிஷம், இதை கவனமா சரிபார்க்கிறேன்.",
+    "reply.cannotRead": "மன்னிக்கணும், இந்த மொழி இப்போ எனக்குப் புரியலை. தயவுசெய்து இந்தியிலோ ஆங்கிலத்திலோ மறுபடி சொல்லுங்க, அல்லது குடும்பத்தில் யாரிடமாவது உதவி கேளுங்க. அதுவரை ஓடிபி, பின் எதையும் யாரிடமும் சொல்லாதீங்க, பணமும் அனுப்பாதீங்க. ஏற்கனவே பணம் போயிருந்தா, உடனே 1930-க்கு கால் பண்ணுங்க."
   },
   "sources": {
     "warning.DIGITAL_ARREST": "Stop! This is a 100% fake call. Police, CBI or any government officer never arrests anyone on a video call or asks for money. There is no such thing as a \"digital arrest\". Hang up now and tell your family.",
@@ -272,6 +273,7 @@
     "packet.passed": "The Golden Hour has passed, but call 1930 right now anyway — the money can still be stopped.",
     "packet.whatsapp": "A WhatsApp message for {name} is also ready.",
     "packet.whatsappFamily": "A WhatsApp message for your family is also ready.",
-    "filler.checking": "One moment, I am checking this carefully."
+    "filler.checking": "One moment, I am checking this carefully.",
+    "reply.cannotRead": "I could not understand this language just now. Please say it again in Hindi or English, or ask someone in your family to help. Until then, do not share any OTP or PIN, and do not send money. If money has already gone, call 1930 at once."
   }
 }

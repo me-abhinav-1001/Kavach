@@ -128,6 +128,8 @@ Three hand-labelled sets of Hinglish, Devanagari Hindi and English. Scams must r
 | `detection-heldout.json` (30) | first blind run **17/30**, then tuned once | **30/30** | 18/18 | 0 | 0/9 | 3/3 |
 | `detection-fresh.json` (20) | **written after the rules were frozen; never tuned on** | **9/20** | 5/12 | **4** | 1/6 | 1/2 |
 
+(A later bug sweep added general English loss phrasings such as "I lost ₹25,000" and "taken from my account". The second one also covers fresh case `fl-1`, which now passes (10/20). Because that wording is now in the rules, the blind figure above stays at 9/20.)
+
 **How to read this.** The first two rows show the rules handle the patterns they were built from, in all three scripts. **The fresh blind row is the honest number:** on phrasings they haven't seen, the rules alone flag about 4 in 10 scams. Known misses include a "cyber cell inspector" who tells the senior not to disconnect, "card ke peeche wala number" (the CVV), an "insurance policy matured, pay GST first" story, and a parcel re-delivery fee link. The one false alarm is a **real** Amazon delivery agent asking for the delivery OTP at the door. That's legitimate, but the same words are used in phone scams, so telling them apart needs context the rules can't see.
 
 **What follows from this:** rules are a dependable, explainable **floor**, but they can't cover every way a scam is phrased. Hence the AI second opinion (Claude / Sarvam-105B) under these constraints:

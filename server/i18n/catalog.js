@@ -164,6 +164,12 @@ function buildCatalog() {
   c['packet.whatsapp'] = { en: 'A WhatsApp message for {name} is also ready.', 'hi-Latn': '{name} ke liye WhatsApp message bhi taiyaar hai.', hi: '{name} के लिए व्हाट्सऐप मैसेज भी तैयार है।' };
   c['packet.whatsappFamily'] = { en: 'A WhatsApp message for your family is also ready.', 'hi-Latn': 'Parivaar ke liye WhatsApp message bhi taiyaar hai.', hi: 'परिवार के लिए व्हाट्सऐप मैसेज भी तैयार है।' };
 
+  // Regional text that could not be read (no cloud key, or translation failed): never claim "safe".
+  c['reply.cannotRead'] = {
+    en: 'I could not understand this language just now. Please say it again in Hindi or English, or ask someone in your family to help. Until then, do not share any OTP or PIN, and do not send money. If money has already gone, call 1930 at once.',
+    'hi-Latn': 'Main abhi yeh bhasha samajh nahi paayi. Kripya Hindi ya English mein dobara boliye, ya parivaar mein kisi se madad lijiye. Tab tak koi OTP ya PIN mat bataiye, aur paise mat bhejiye. Agar paise kat chuke hain, toh turant 1930 par call kijiye.',
+    hi: 'मैं अभी यह भाषा समझ नहीं पाई। कृपया हिंदी या अंग्रेज़ी में दोबारा बोलिए, या परिवार में किसी से मदद लीजिए। तब तक कोई ओटीपी या पिन मत बताइए, और पैसे मत भेजिए। अगर पैसे कट चुके हैं, तो तुरंत 1930 पर कॉल कीजिए।',
+  };
   c['filler.checking'] = { en: 'One moment, I am checking this carefully.', 'hi-Latn': 'Ek second, main dhyaan se jaanch rahi hoon.', hi: 'एक सेकंड, मैं ध्यान से जाँच रही हूँ।' };
   return c;
 }

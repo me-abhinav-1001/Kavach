@@ -41,7 +41,12 @@ const STRONG_LOSS_PHRASES = [
   'is missing', 'missing from my account', 'gave my otp', 'gave the otp', 'shared my otp', 'shared the otp', 'gayab ho gaye',
   'gayab ho gaya', 'withdrawn from my account', 'stole my money', 'took my money', 'nikal liye', 'nikaal liye',
   'कट गए', 'कट गया', 'चले गए', 'लूट लिया',
+  'got scammed', 'was scammed', 'been scammed', 'got cheated', 'was cheated', 'been cheated', 'was debited', 'got debited',
+  'were deducted', 'taken from my account', 'gone from my account', 'account was hacked', 'account got hacked', 'lost all my money',
+  'lost my savings',
 ];
+// "I lost 25,000 rupees", "we have lost ₹40,000", "my mother lost 12k" — "lost" followed by an amount.
+const LOST_AMOUNT_RE = /(?<![a-z])lost\s+(?:(?:rs\.?|inr|₹)\s*\d|\d[\d,.]*\s*(?:k\b|lakh|thousand|rupees|rs\b)|\d{1,3},\d|\d{4,})/;
 const WEAK_LOSS_PHRASES = [
   'bhej diya', 'bhej diye', 'bhej di', 'transfer kar diya', 'transfer kar diye', 'transfer ho gaya', 'transfer ho gaye',
   'pay kar diya', 'payment kar diya', 'de diya', 'de diye', 'transferred', 'i sent', 'i paid', 'already sent', 'already paid',
@@ -49,7 +54,7 @@ const WEAK_LOSS_PHRASES = [
 ];
 const FRAUD_CONTEXT = [
   'fraud', 'scam', 'dhokha', 'dhoka', 'thag', 'cheat', 'cheated', 'fake', 'nakli', 'galti se', 'wapas nahi', 'samajh aaya',
-  'phas gaya', 'phas gayi', 'phans gaya', 'by mistake',
+  'phas gaya', 'phas gayi', 'phans gaya', 'by mistake', 'fraudster', 'scammer',
 ];
 // Active call / message / question: money has not left yet.
 const PREVENTION_PHRASES = [
@@ -77,6 +82,7 @@ const matchAll = (normalized, compiled) => compiled.filter((c) => c.re.test(norm
  */
 export function classifyIntent(normalized, scamContext = {}) {
   const strong = matchAll(normalized, STRONG_LOSS_RES);
+  if (LOST_AMOUNT_RE.test(normalized)) strong.push('lost <amount>');
   const weak = matchAll(normalized, WEAK_LOSS_RES);
   const fraudWords = matchAll(normalized, FRAUD_CONTEXT_RES);
   const prevention = matchAll(normalized, PREVENTION_RES);

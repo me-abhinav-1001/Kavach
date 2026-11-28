@@ -147,6 +147,7 @@ describe('Entity extraction', () => {
     assert.equal(detectLanguage(PRESETS.followUp), 'hi-IN');
     assert.ok(isUnknownAnswer('number toh yaad nahi hai'));
     assert.ok(isUnknownAnswer("I don't know"));
+    assert.ok(isUnknownAnswer('मुझे नहीं पता'), 'Devanagari (romanised to "nahi pataa")');
     assert.ok(!isUnknownAnswer('9876543210 tha'));
     assert.equal(normalizeText('Rs. 500'), '₹500');
   });

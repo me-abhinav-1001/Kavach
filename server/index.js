@@ -18,7 +18,11 @@ import { createTranslator, isRegional } from './adapters/translator.js';
 import { attachSttProxy } from './realtime/sttProxy.js';
 import { localizeTurn } from './i18n/localize.js';
 import { renderEntry, toDisplayCode } from './i18n/catalog.js';
+
+/** Scripts of the 9 regional languages (Bengali … Malayalam). Devanagari is read by the romanizer. */
+const REGIONAL_SCRIPT = /[\u0980-\u0D7F]/;
 import { analyzeTranscript } from './engine/localAnalyzer.js';
+import { isUnknownAnswer } from './engine/hinglishParser.js';
 
 /** The 11 languages Kavach can hear AND speak (Bulbul v3 voices). */
 const SUPPORTED_LANGUAGES = new Set(['hi-IN', 'en-IN', 'bn-IN', 'ta-IN', 'te-IN', 'mr-IN', 'gu-IN', 'kn-IN', 'ml-IN', 'pa-IN', 'od-IN']);
@@ -34,6 +38,14 @@ export function createApp(deps = {}) {
   const store = deps.store ?? createStore({ filePath: config.dataFile });
   const sarvam = deps.sarvam ?? createSarvamAdapter(config.sarvam);
   const sessions = new SessionManager({ store, now: deps.now });
+  // Each session's latest turn before localisation, so the reply can be re-rendered when the
+  // senior switches language with a result on screen (POST /api/relocalize). Bounded.
+  const lastTurns = new Map();
+  const rememberTurn = (sessionId, entry) => {
+    lastTurns.delete(sessionId);
+    lastTurns.set(sessionId, entry);
+    if (lastTurns.size > 500) lastTurns.delete(lastTurns.keys().next().value);
+  };
   const reviewer =
     deps.reviewer !== undefined ? deps.reviewer : createAiReviewer({ ...config.ai, sarvamKey: config.sarvam.apiKey, sarvamBaseUrl: config.sarvam.baseUrl });
   const translator =
@@ -142,7 +154,7 @@ export function createApp(deps = {}) {
         const factsFound = Object.values(preview.entities).some((v) => v !== null);
         if (!forceFlow && preview.intent === 'prevention' && preview.scam.riskLevel === 'CRITICAL') {
           aiAssessment = { data: null, skipped: 'rules already CRITICAL' }; // fast path: answer instantly
-        } else if (inEmergency && factsFound) {
+        } else if (inEmergency && (factsFound || isUnknownAnswer(analysisText))) {
           aiAssessment = { data: null, skipped: 'follow-up answer already understood' };
         } else {
           const result = await reviewer.review(transcript, language);
@@ -169,7 +181,31 @@ export function createApp(deps = {}) {
       // Display language: what the senior chose for the interface (incl. Devanagari vs Hinglish),
       // or the regional language they spoke. Rendered from the committed catalog, so it works
       // with no API key; a live translation fills any gaps when a key is set.
-      const display = toDisplayCode(body.displayLanguage) ?? (regional ? toDisplayCode(language) : null);
+      // Regional-script text that nothing could read (no key, translation failed, no AI verdict):
+      // the rules saw only unknown letters, so "no warning signs" would be a false all-clear.
+      const unread = Boolean(transcript) && REGIONAL_SCRIPT.test(transcript) && analysisText === transcript && !aiAssessment?.data;
+      if (unread && rest.flow === 'prevention' && rest.riskLevel === 'SAFE') {
+        const en = renderEntry('reply.cannotRead', 'en');
+        rest = {
+          ...rest,
+          riskLevel: 'CAUTION',
+          scamPattern: 'CAUTION',
+          scamTitle: renderEntry('title.CAUTION', 'en'),
+          titleId: 'title.CAUTION',
+          replyParts: [{ id: 'reply.cannotRead' }],
+          spokenReply: String(language).startsWith('en') ? en : renderEntry('reply.cannotRead', 'hi-Latn'),
+          spokenReplyEnglish: en,
+          spokenReplyHinglish: renderEntry('reply.cannotRead', 'hi-Latn'),
+          spokenReplyDevanagari: renderEntry('reply.cannotRead', 'hi'),
+          doNotIds: [0, 1, 2].map((i) => `doNot.CAUTION.${i}`),
+          doNotRules: [0, 1, 2].map((i) => renderEntry(`doNot.CAUTION.${i}`, 'en')),
+          reasons: [],
+          couldNotRead: true,
+        };
+        translationNotice ??= 'This language could not be read without the cloud voice service — Kavach asked the senior to repeat in Hindi or English.';
+      }
+      const display = toDisplayCode(body.displayLanguage) ?? (isRegional(language) ? toDisplayCode(language) : null);
+      const baseTurn = rest;
       if (display) {
         rest = await localizeTurn(rest, display, translator);
         if (rest.displayFallback && !translationNotice) translationNotice = rest.displayFallback;
@@ -178,8 +214,7 @@ export function createApp(deps = {}) {
       }
       const status = engineStatus();
       const aiProvider = aiAssessment?.meta?.provider;
-      return res.json({
-        ...rest,
+      const extra = {
         engineMode: usedCloud ? (aiProvider === 'claude' ? 'claude_review' : 'sarvam_cloud') : 'local_fallback',
         fallbackNotice: translationNotice
           ? translationNotice
@@ -190,7 +225,23 @@ export function createApp(deps = {}) {
             : reviewer
               ? null
               : status.notice ?? LOCAL_FALLBACK_NOTICE,
-      });
+      };
+      rememberTurn(rest.sessionId, { turn: baseTurn, extra });
+      return res.json({ ...rest, ...extra });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  // Re-render the latest reply of a session in another display language (no new turn).
+  app.post('/api/relocalize', async (req, res, next) => {
+    try {
+      const saved = lastTurns.get(String(req.body?.sessionId ?? ''));
+      const display = toDisplayCode(req.body?.displayLanguage);
+      if (!display) return res.status(400).json({ error: 'displayLanguage is required' });
+      if (!saved) return res.status(404).json({ error: 'No recent reply for this session' });
+      const out = await localizeTurn(saved.turn, display, translator);
+      return res.json({ ...out, ...saved.extra });
     } catch (err) {
       return next(err);
     }
@@ -259,7 +310,8 @@ export function createApp(deps = {}) {
   const indexHtml = path.join(config.clientDist, 'index.html');
   if (fs.existsSync(indexHtml)) {
     app.use(express.static(config.clientDist, { index: false, maxAge: '1h' }));
-    app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(indexHtml));
+    // Page routes fall back to the app; a missing file (anything with an extension) is a real 404.
+    app.get(/^\/(?!api\/)(?!.*\.[a-z0-9]+$).*/i, (_req, res) => res.sendFile(indexHtml));
   } else {
     app.get('/', (_req, res) =>
       res.type('text').send(`${config.appName} API is running. Build the client with "npm run build" (Docker does this automatically).`),
@@ -270,6 +322,7 @@ export function createApp(deps = {}) {
   // eslint-disable-next-line no-unused-vars
   app.use((err, _req, res, _next) => {
     if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON body' });
+    if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Request is too large' });
     if (err instanceof multer.MulterError) return res.status(400).json({ error: err.message });
     console.error('[server] unexpected error:', err);
     return res.status(500).json({ error: 'Something went wrong. Please call 1930 directly if this is an emergency.' });

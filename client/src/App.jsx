@@ -73,16 +73,19 @@ export default function App() {
 
   /** Single entry point for speech, typed text, quick actions, presets, escalation and skip. */
   const analyze = useCallback(
-    async ({ transcript = '', forceFlow = null, skipFollowUp = false, continueSession = false, newSession = false, language, sessionId: explicitSession, fromVoice = false }) => {
+    async ({ transcript = '', shownText, forceFlow = null, skipFollowUp = false, continueSession = false, newSession = false, language, sessionId: explicitSession, fromVoice = false }) => {
       setBusy(true);
       setError(null);
       voice.stopSpeaking();
       const speechLang = language ?? (transcript ? speechLanguageForText(transcript, base) : i18n.speech);
-      const displayLanguage = fromVoice ? displayFor(speechLang) : display;
+      // Typed text in a regional script switches the interface just like speech does.
+      const typedRegional = !fromVoice && Boolean(transcript) && !['hi', 'en'].includes(codeFromSpeech(speechLang));
+      const followsSpeech = fromVoice || typedRegional;
+      const displayLanguage = followsSpeech ? displayFor(speechLang) : display;
       const sessionId = explicitSession ?? (!newSession && (continueSession || result?.needsFollowUp) ? result?.sessionId : undefined);
 
       // Speaking in another language switches the interface too (with an undo).
-      const spokenCode = fromVoice ? codeFromSpeech(speechLang) : null;
+      const spokenCode = followsSpeech ? codeFromSpeech(speechLang) : null;
       if (spokenCode && spokenCode !== base) {
         setToast({ type: 'language', code: spokenCode, undo: base });
         setLanguage(spokenCode);
@@ -97,7 +100,7 @@ export default function App() {
         const res = await api.analyze({ sessionId, transcript, language: speechLang, displayLanguage, forceFlow, skipFollowUp });
         clearTimeout(fillerTimer);
         setResult(res);
-        if (transcript) setLastUtterance({ text: transcript, language: res.detectedLanguage });
+        if (transcript) setLastUtterance({ text: shownText ?? transcript, language: res.detectedLanguage });
         const spoken = speakReply(res);
         // Hands-free follow-up: after Kavach asks its question aloud, listen for the answer.
         if (fromVoice && res.needsFollowUp && voiceRef.current.sttEngine !== 'none') {
@@ -121,6 +124,24 @@ export default function App() {
   const analyzeRef = useRef(analyze);
   analyzeRef.current = analyze;
 
+  // Switching language with a result on screen re-renders that reply in the new language.
+  useEffect(() => {
+    const current = latestResult.current;
+    if (!current?.sessionId || busy || current.replyLanguage === display) return;
+    let cancelled = false;
+    api
+      .relocalize(current.sessionId, display)
+      .then((res) => {
+        // Only if nothing newer arrived meanwhile.
+        if (!cancelled && latestResult.current === current) setResult(res);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [display]);
+
   const onMicPress = () => {
     if (voice.listening) return voice.stopListening();
     return listenFor(result?.needsFollowUp ? result.sessionId : undefined);
@@ -143,7 +164,8 @@ export default function App() {
   const moneyLost = () => analyze({ transcript: t('quick.lostUtterance'), language: i18n.speech, forceFlow: 'emergency_loss', newSession: true });
   const escalate = () => analyze({ transcript: t('quick.lostUtterance'), language: i18n.speech, forceFlow: 'emergency_loss', continueSession: true });
   const skip = () => analyze({ transcript: '', skipFollowUp: true, continueSession: true });
-  const dontKnow = () => analyze({ transcript: t('followup.dontKnow'), language: i18n.speech, continueSession: true });
+  // Sends a phrase the engine always understands; the senior sees the label in their language.
+  const dontKnow = () => analyze({ transcript: tFor('en', 'followup.dontKnow'), shownText: t('followup.dontKnow'), language: 'en-IN', continueSession: true });
   const replay = () => result && speakReply(result);
 
   const withState = (fn) => async (...args) => {

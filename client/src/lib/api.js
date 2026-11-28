@@ -18,6 +18,7 @@ async function request(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
 
 export const api = {
   health: () => request('/api/health', { timeoutMs: 5000 }),
+  relocalize: (sessionId, displayLanguage) => request('/api/relocalize', { method: 'POST', body: { sessionId, displayLanguage } }),
   state: (display) => request(`/api/state${display ? `?display=${encodeURIComponent(display)}` : ''}`),
   saveProfile: (profile) => request('/api/profile', { method: 'PUT', body: profile }),
   addContact: (contact) => request('/api/contacts', { method: 'POST', body: contact }),

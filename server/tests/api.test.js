@@ -136,6 +136,38 @@ describe('API contract in Zero-Key Local Mode', () => {
     assert.match(stt.body.message, /SARVAM_API_KEY not set/);
   });
 
+  test('sweep regressions: English loss, unreadable regional text, oversized body', async () => {
+    const lost = await api.call('POST', '/api/analyze', { transcript: 'I lost 25,000 rupees from my ICICI account through UPI half an hour ago', language: 'en-IN' });
+    assert.equal(lost.body.flow, 'emergency_loss');
+    const phone = await api.call('POST', '/api/analyze', { transcript: 'I lost my phone yesterday, how do I block the SIM?', language: 'en-IN' });
+    assert.equal(phone.body.flow, 'prevention');
+
+    // No key: Tamil text cannot be read, so Kavach must not call it safe — and answers in Tamil.
+    const ta = await api.call('POST', '/api/analyze', { transcript: 'பேங்க்ல இருந்து கால் பண்ணி OTP கேக்கறாங்க', language: 'ta-IN' });
+    assert.equal(ta.status, 200);
+    assert.equal(ta.body.riskLevel, 'CAUTION');
+    assert.equal(ta.body.couldNotRead, true);
+    assert.match(ta.body.spokenReply, /[\u0B80-\u0BFF]/, 'reply in Tamil script');
+    assert.match(ta.body.spokenReply, /1930/);
+    assert.equal(ta.body.doNotRules.length, 3);
+
+    const big = await api.call('POST', '/api/analyze', { transcript: 'a'.repeat(200000) });
+    assert.equal(big.status, 413);
+  });
+
+  test('POST /api/relocalize re-renders the latest reply in another language without a new turn', async () => {
+    const first = await api.call('POST', '/api/analyze', { transcript: 'Bank wala OTP maang raha hai', displayLanguage: 'en' });
+    assert.match(first.body.spokenReply, /^Stop!/);
+    const ta = await api.call('POST', '/api/relocalize', { sessionId: first.body.sessionId, displayLanguage: 'ta' });
+    assert.equal(ta.status, 200);
+    assert.equal(ta.body.replyLanguage, 'ta');
+    assert.match(ta.body.spokenReply, /[\u0B80-\u0BFF]/);
+    assert.equal(ta.body.riskLevel, first.body.riskLevel);
+    assert.equal(ta.body.sessionId, first.body.sessionId);
+    assert.equal((await api.call('POST', '/api/relocalize', { sessionId: 'nope', displayLanguage: 'ta' })).status, 404);
+    assert.equal((await api.call('POST', '/api/relocalize', { sessionId: first.body.sessionId })).status, 400);
+  });
+
   test('unknown API routes return JSON 404', async () => {
     assert.equal((await api.call('GET', '/api/nope')).status, 404);
   });

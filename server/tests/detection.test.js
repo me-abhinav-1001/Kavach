@@ -185,9 +185,9 @@ describe('AI second opinion — merge policy (no network)', async () => {
   });
 
   test('may escalate to money-lost with evidence, never de-escalate', () => {
-    const lost = analyzeTranscript('Money was taken from my account after I clicked a link in an SMS');
+    const lost = analyzeTranscript('My balance became much lower after I clicked a link in an SMS');
     assert.equal(lost.intent, 'prevention');
-    const up = mergeAiAssessment(lost, ai({ flow: 'emergency_loss', evidence: ['Money was taken from my account'] }));
+    const up = mergeAiAssessment(lost, ai({ flow: 'emergency_loss', evidence: ['My balance became much lower'] }));
     assert.equal(up.analysis.intent, 'emergency_loss');
     const already = analyzeTranscript('mere account se 5000 kat gaye');
     assert.equal(mergeAiAssessment(already, ai({ flow: 'prevention' })).analysis.intent, 'emergency_loss');

@@ -231,7 +231,24 @@ export class SessionManager {
       spokenReplyDevanagari: followUpQuestionDev({ slots: session.slots, askSlots, firstAsk }),
       replyParts: [
         { id: firstAsk ? 'followup.lead.first' : 'followup.lead.again' },
-        ...(known.length ? [{ id: 'followup.noted', vars: { list: { byLang: { en: known.join(', '), 'hi-Latn': known.join(', '), hi: knownDev.join(', ') } } } }] : []),
+        ...(known.length
+          ? [{
+              id: 'followup.noted',
+              vars: {
+                list: {
+                  byLang: { en: known.join(', '), 'hi-Latn': known.join(', '), hi: knownDev.join(', ') },
+                  // Other languages: the same facts with the time in that language (catalog.js renders it).
+                  facts: {
+                    amount: session.slots.amount !== null ? formatSlotValue('amount', session.slots.amount) : null,
+                    bank: session.slots.bank,
+                    channel: session.slots.channel !== null ? String(session.slots.channel).split(' / ')[0] : null,
+                    minutesAgo: session.slots.timeElapsed !== null ? session.slots.minutesAgo : null,
+                    suspectContact: session.slots.suspectContact,
+                  },
+                },
+              },
+            }]
+          : []),
         { id: `followup.ask.${askSlots.join('+')}` },
       ],
     };
@@ -253,7 +270,7 @@ export class SessionManager {
     const replyParts = [{ id: `warning.${pattern.id}` }, ...(amountLine.hi ? [{ id: 'amount.doNotSend', vars: { amount: formatINR(amount) } }] : [])];
     const profile = this.store.getProfile();
     const familyContact = this.store.getFamilyContact();
-    const familyAlert = buildPreventionFamilyAlert({ scam: { title: scam.title }, amount: isAlarm ? amount : null, profile, familyContact, contacts: this.store.getContacts?.() ?? [], now });
+    const familyAlert = buildPreventionFamilyAlert({ scam: { id: scam.id, title: scam.title }, amount: isAlarm ? amount : null, profile, familyContact, contacts: this.store.getContacts?.() ?? [], now });
 
     if (isAlarm) {
       session.incidentId = session.incidentId ?? randomUUID();

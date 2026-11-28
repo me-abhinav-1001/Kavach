@@ -87,6 +87,50 @@ describe('Replies in the chosen display language (no API key)', () => {
     assert.equal(out.spokenReply, 'घबराइए मत, हम अभी फ़्रीज़ रिक्वेस्ट बनाएँगे। मैंने नोट कर लिया है: ₹18,000, HDFC Bank, PhonePe। पैसा कितनी देर पहले कटा, और स्कैमर का फ़ोन नंबर या यूपीआई आईडी क्या था?');
   });
 
+  const packetTurn = () => {
+    const m = manager();
+    const first = m.processTurn({ transcript: 'Mere HDFC account se 18,000 kat gaye, PhonePe se' });
+    return m.processTurn({ sessionId: first.sessionId, transcript: '10 minute pehle, number 9876543210 tha' });
+  };
+  const waText = (url) => decodeURIComponent(url.split('?text=')[1]);
+
+  test('WhatsApp SOS to the family is written in the senior’s language, with English heading and labels', async () => {
+    const hi = await localizeTurn(packetTurn(), 'hi', null);
+    const text = hi.actionPacket.familyWhatsAppText;
+    assert.match(text, /^🚨 KAVACH SOS — Cyber fraud, money lost\n🚨 साइबर धोखा/);
+    assert.match(text, /• रकम \/ Amount: ₹18,000/);
+    assert.match(text, /• ठग का नंबर या UPI \/ Scammer’s number or UPI: 9876543210/);
+    assert.match(text, /1\) 1930 पर कॉल करें/);
+    assert.equal(waText(hi.actionPacket.familyWhatsAppUrl), text, 'the wa.me link carries the localized text');
+    assert.ok(hi.actionPacket.familyAlerts.every((a) => waText(a.url) === text));
+
+    const ta = (await localizeTurn(packetTurn(), 'ta', null)).actionPacket.familyWhatsAppText;
+    assert.match(ta, /[஀-௿]/, 'Tamil script');
+    assert.match(ta, / \/ Amount: ₹18,000/);
+
+    const en = (await localizeTurn(packetTurn(), 'en', null)).actionPacket.familyWhatsAppText;
+    assert.match(en, /^🚨 KAVACH SOS[^\n]*\nMoney has been taken/);
+    assert.doesNotMatch(en, /[ऀ-ॿ]|Rakam|kat gaya/);
+  });
+
+  test('noted facts in a regional reply carry the time in that language, not English', async () => {
+    const m = manager();
+    const first = m.processTurn({ transcript: 'Mere HDFC account se 18,000 kat gaye 10 minute pehle, PhonePe se' });
+    const ta = await localizeTurn(first, 'ta', null);
+    assert.match(ta.spokenReply, /₹18,000, HDFC Bank, PhonePe, [^,]*10[^,]*[஀-௿]/);
+    assert.doesNotMatch(ta.spokenReply, /minutes ago|PhonePe \/ UPI/);
+  });
+
+  test('WhatsApp alert for a scam in progress follows the senior’s language too', async () => {
+    const t = manager().processTurn({ transcript: 'Mumbai Police ka video call aaya, arrest rokne ke liye 50,000 transfer karo bol rahe hain' });
+    const hi = await localizeTurn(t, 'hi', null);
+    assert.match(hi.familyAlert.text, /^⚠️ KAVACH ALERT[^\n]*\n⚠️ अभी धोखे वाला कॉल/);
+    assert.match(hi.familyAlert.text, /ठग ₹50,000 माँग रहा था/);
+    assert.equal(waText(hi.familyAlert.url), hi.familyAlert.text);
+    const en = await localizeTurn(t, 'en', null);
+    assert.match(en.familyAlert.text, /The scammer was asking for ₹50,000/);
+  });
+
   test('a regional language with no translation available falls back to English — and is voiced in English', async () => {
     const out = await localizeTurn(turn(), 'xx-test-unknown', null);
     assert.match(out.spokenReply, /^Stop!/);

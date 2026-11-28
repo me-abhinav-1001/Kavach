@@ -22,6 +22,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
+import { speakable } from '../lib/pronunciation.js';
 
 const SpeechRecognitionImpl = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
@@ -34,6 +35,8 @@ const FINISH_WAIT_MS = 2500; // after a tap, how long to wait for Sarvam's last 
 const MAX_RESTARTS = 8;
 const SPEECH_RATE = 0.92;
 const LANGUAGE_LOCK_CONFIDENCE = 0.7;
+const STREAM_CHUNK_CHARS = 600; // per streamed request (text travels in the URL; ~6 KB encoded)
+const CLIP_CHUNK_CHARS = 1200; // per whole-clip request (POST body)
 
 /** Speech-recognition error codes → translation keys (see client/src/i18n). */
 const ERROR_KEYS = {
@@ -70,17 +73,13 @@ export function soundsUnfinished(text) {
 /** Long digit strings are read digit-by-digit ("9 8 7 6…"), not as one huge number. */
 export const prepareForSpeech = (text) => String(text).replace(/\d{6,}/g, (d) => d.split('').join(' '));
 
-/**
- * Sentence-sized chunks: short enough to start speaking quickly, long enough to sound natural.
- * With firstShort, the first chunk is just the first sentence, so the voice starts sooner.
- */
-function chunkForSpeech(text, max = 200, { firstShort = false } = {}) {
+/** Splits long text at sentence ends into chunks of at most `max` characters (a longer sentence stays whole). */
+function chunkForSpeech(text, max = 200) {
   const sentences = text.replace(/\s+/g, ' ').match(/[^.!?।॥]+[.!?।॥]*/g) ?? [text];
   const chunks = [];
   let current = '';
   for (const s of sentences) {
-    const limit = firstShort && chunks.length === 0 ? 1 : max; // first sentence on its own
-    if ((current + s).length > limit && current) {
+    if ((current + s).length > max && current) {
       chunks.push(current.trim());
       current = s;
     } else current += s;
@@ -232,7 +231,8 @@ export function useVoiceIO({ cloudMode = false, t = (k) => k } = {}) {
           } else if (lang.startsWith('en')) voice = findEnglishVoice(voices);
           else voice = voices.find((v) => isLang(v, lang.slice(0, 2))) ?? null;
 
-          const chunks = chunkForSpeech(prepareForSpeech(spoken), 180);
+          // Same pronunciation rules as the cloud voice ("PhonePe" → "Phone Pay"); the screen keeps the real spelling.
+          const chunks = chunkForSpeech(prepareForSpeech(speakable(spoken)), 180);
           chunks.forEach((chunk, i) => {
             const u = new SpeechSynthesisUtterance(chunk);
             u.lang = voice?.lang || spokenLang;
@@ -266,8 +266,10 @@ export function useVoiceIO({ cloudMode = false, t = (k) => k } = {}) {
       });
       const run = async () => {
         if (cloud) {
-          // 1) Streaming voice: MP3 starts playing while Sarvam is still generating it.
-          const chunks = chunkForSpeech(prepareForSpeech(text), 220, { firstShort: true });
+          // 1) Streaming voice: MP3 starts playing while Sarvam is still generating it (~0.3 s to
+          //    first sound), so the whole reply goes in ONE request: one natural intonation and no
+          //    gaps between sentences. Only very long text is split, to keep the URL short.
+          const chunks = chunkForSpeech(prepareForSpeech(text), STREAM_CHUNK_CHARS);
           const makeAudio = (chunk) => {
             const audio = new Audio(streamUrl(chunk, lang));
             audio.preload = 'auto';
@@ -288,7 +290,7 @@ export function useVoiceIO({ cloudMode = false, t = (k) => k } = {}) {
           if (played > 0) return; // partially spoken; don't start over in another voice
           // 2) Whole-clip cloud voice (no streaming support / proxy issue).
           try {
-            const chunks = chunkForSpeech(prepareForSpeech(text));
+            const chunks = chunkForSpeech(prepareForSpeech(text), CLIP_CHUNK_CHARS);
             let next = api.tts(chunks[0], lang);
             for (let i = 0; i < chunks.length; i += 1) {
               const res = await next;

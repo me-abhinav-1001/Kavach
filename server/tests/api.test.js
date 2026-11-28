@@ -9,7 +9,7 @@ import path from 'node:path';
 
 import { createApp } from '../index.js';
 import { createStore } from '../store/db.js';
-import { createSarvamAdapter, parseJsonReply } from '../adapters/sarvamAdapter.js';
+import { createSarvamAdapter, parseJsonReply, speakable } from '../adapters/sarvamAdapter.js';
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kavach-api-'));
 after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
@@ -278,6 +278,38 @@ describe('Sarvam adapter + circuit breaker', () => {
     });
     assert.deepEqual(await a.synthesize('namaste', 'hi-IN'), { ok: true, data: { audioBase64: 'UklGRg==', mimeType: 'audio/wav' } });
     assert.deepEqual(await a.transcribe(Buffer.from('abc'), 'audio/webm', 'hi-IN'), { ok: true, data: { transcript: 'namaste', languageCode: 'hi-IN' } });
+  });
+
+  test('TTS sends natural pace and voice-friendly brand spellings', async () => {
+    let sent;
+    const a = createSarvamAdapter(CFG, { logger: quiet, fetchImpl: async (url, init) => ((sent = JSON.parse(init.body)), json({ audios: ['UklGRg=='] })) });
+    await a.synthesize('मैंने नोट कर लिया है: ₹18,000, HDFC Bank, PhonePe। GPay नहीं।', 'hi-IN');
+    assert.equal(sent.pace, 1.0, 'slower than 1.0 stretches pauses and sounds choppy');
+    assert.equal(sent.text, 'मैंने नोट कर लिया है: ₹18,000, HDFC Bank, Phone Pay। G Pay नहीं।');
+    assert.equal(speakable('PhonePe se gaya'), 'Phone Pay se gaya');
+  });
+
+  test('every English-letter word the voice can say has a known pronunciation', async () => {
+    const { unknownWords } = await import('../adapters/pronunciation.js');
+    const { BANKS, CHANNELS } = await import('../engine/hinglishParser.js');
+    const { CATALOG, DISPLAY_LANGUAGES, renderEntry } = await import('../i18n/catalog.js');
+    // Values inserted into spoken sentences, in every language (English included).
+    for (const v of new Set([...BANKS, ...CHANNELS].map((x) => x.value))) assert.deepEqual(unknownWords(v), [], `add "${v}" to server/adapters/pronunciation.js`);
+    // Kavach's own spoken sentences in the other 11 languages.
+    const spokenIds = Object.keys(CATALOG).filter((id) => /^(warning|amount|followup|packet|reply|filler|doNot|title|rule|category)\./.test(id));
+    for (const lang of DISPLAY_LANGUAGES.filter((l) => l !== 'en' && l !== 'hi-Latn')) {
+      for (const id of spokenIds) {
+        const text = (renderEntry(id, lang, {}) ?? '').replace(/\{\w+\}/g, ' '); // placeholder values are checked above
+        assert.deepEqual(unknownWords(text), [], `${lang} ${id}: add a pronunciation rule`);
+      }
+    }
+    assert.equal(speakable('PhonePe / UPI'), 'Phone Pay, UPI');
+  });
+
+  test('the browser voice uses the same pronunciation rules (client copy is identical)', () => {
+    const server = fs.readFileSync(new URL('../adapters/pronunciation.js', import.meta.url), 'utf8');
+    const client = fs.readFileSync(new URL('../../client/src/lib/pronunciation.js', import.meta.url), 'utf8');
+    assert.equal(client, server, 'copy server/adapters/pronunciation.js to client/src/lib/pronunciation.js');
   });
 
   test('401 opens the breaker for 10 minutes', async () => {

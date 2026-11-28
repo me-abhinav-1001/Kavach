@@ -171,6 +171,84 @@ function buildCatalog() {
     hi: 'मैं अभी यह भाषा समझ नहीं पाई। कृपया हिंदी या अंग्रेज़ी में दोबारा बोलिए, या परिवार में किसी से मदद लीजिए। तब तक कोई ओटीपी या पिन मत बताइए, और पैसे मत भेजिए। अगर पैसे कट चुके हैं, तो तुरंत 1930 पर कॉल कीजिए।',
   };
   c['filler.checking'] = { en: 'One moment, I am checking this carefully.', 'hi-Latn': 'Ek second, main dhyaan se jaanch rahi hoon.', hi: 'एक सेकंड, मैं ध्यान से जाँच रही हूँ।' };
+
+  // WhatsApp messages to the family, in the senior's language (facts also labelled in English).
+  c['sos.title'] = { en: 'Cyber fraud: money has been taken', 'hi-Latn': 'Cyber fraud: paisa kat gaya hai', hi: 'साइबर धोखा: पैसा कट गया है' };
+  c['sos.lost'] = {
+    en: 'Money has been taken from the account of {name}. Please help right away — the Golden Hour is running.',
+    'hi-Latn': '{name} ke account se paisa kat gaya hai. Kripya turant madad karein — Golden Hour chal raha hai.',
+    hi: '{name} के खाते से पैसा कट गया है। कृपया तुरंत मदद करें — गोल्डन आवर चल रहा है।',
+  };
+  c['sos.lostNoName'] = {
+    en: 'Money has been taken from your family member’s account. Please help right away — the Golden Hour is running.',
+    'hi-Latn': 'Aapke parivaar ke sadasya ke account se paisa kat gaya hai. Kripya turant madad karein — Golden Hour chal raha hai.',
+    hi: 'आपके परिवार के सदस्य के खाते से पैसा कट गया है। कृपया तुरंत मदद करें — गोल्डन आवर चल रहा है।',
+  };
+  c['sos.label.amount'] = { en: 'Amount', 'hi-Latn': 'Rakam', hi: 'रकम' };
+  c['sos.label.bank'] = { en: 'Bank', 'hi-Latn': 'Bank', hi: 'बैंक' };
+  c['sos.label.mode'] = { en: 'Payment mode', 'hi-Latn': 'Payment ka tareeka', hi: 'भुगतान का तरीका' };
+  c['sos.label.time'] = { en: 'Time', 'hi-Latn': 'Samay', hi: 'समय' };
+  c['sos.label.suspect'] = { en: 'Scammer’s number or UPI', 'hi-Latn': 'Scammer ka number ya UPI', hi: 'ठग का नंबर या UPI' };
+  c['sos.label.utr'] = { en: 'UTR', 'hi-Latn': 'UTR', hi: 'UTR नंबर' };
+  c['sos.label.type'] = { en: 'Fraud type', 'hi-Latn': 'Fraud ka prakaar', hi: 'धोखे का प्रकार' };
+  c['sos.label.ends'] = { en: 'Golden Hour ends', 'hi-Latn': 'Golden Hour khatam', hi: 'गोल्डन आवर खत्म' };
+  c['sos.unknown'] = { en: 'not known', 'hi-Latn': 'pata nahi', hi: 'पता नहीं' };
+  c['sos.notYet'] = { en: 'not yet', 'hi-Latn': 'abhi nahi', hi: 'अभी नहीं' };
+  c['sos.recently'] = { en: 'a short while ago', 'hi-Latn': 'abhi kuch der pehle', hi: 'अभी कुछ देर पहले' };
+  c['sos.justNow'] = { en: 'just now', 'hi-Latn': 'abhi-abhi', hi: 'अभी-अभी' };
+  c['sos.minutesAgo'] = { en: 'about {minutes} minutes ago', 'hi-Latn': 'lagbhag {minutes} minute pehle', hi: 'लगभग {minutes} मिनट पहले' };
+  c['sos.todo'] = { en: 'Do this now:', 'hi-Latn': 'Abhi yeh karein:', hi: 'अभी यह करें:' };
+  c['sos.step1'] = {
+    en: 'Call 1930, or file a complaint at cybercrime.gov.in.',
+    'hi-Latn': '1930 par call karein, ya cybercrime.gov.in par complaint karein.',
+    hi: '1930 पर कॉल करें, या cybercrime.gov.in पर शिकायत करें।',
+  };
+  c['sos.step2'] = {
+    en: 'Call the bank’s customer care and get the UPI and cards blocked.',
+    'hi-Latn': 'Bank ke customer care ko call karke UPI aur card block karwayein.',
+    hi: 'बैंक के कस्टमर केयर को कॉल करके UPI और कार्ड ब्लॉक करवाएँ।',
+  };
+  c['sos.step3'] = {
+    en: 'Send the bank the RBI zero-liability dispute email that Kavach has prepared.',
+    'hi-Latn': 'Bank ko RBI zero-liability dispute email bhejein, jo Kavach ne taiyaar kiya hai.',
+    hi: 'बैंक को RBI ज़ीरो-लायबिलिटी शिकायत वाला ईमेल भेजें, जो Kavach ने तैयार किया है।',
+  };
+  c['sos.step4'] = {
+    en: 'Do not delete the SMS or call log — it is evidence.',
+    'hi-Latn': 'SMS ya call log delete na karein — yeh saboot hai.',
+    hi: 'SMS या कॉल लॉग डिलीट न करें — यह सबूत है।',
+  };
+  c['alert.title'] = { en: 'A scam call or message is happening now', 'hi-Latn': 'Abhi scam call ya message aaya hai', hi: 'अभी धोखे वाला कॉल या मैसेज आया है' };
+  c['alert.body'] = {
+    en: '{name} just got a "{title}" call or message ({time}).',
+    'hi-Latn': '{name} ko abhi ({time}) ek "{title}" wala call ya message aaya hai.',
+    hi: '{name} को अभी ({time}) एक "{title}" वाला कॉल या मैसेज आया है।',
+  };
+  c['alert.bodyNoName'] = {
+    en: 'Your family member just got a "{title}" call or message ({time}).',
+    'hi-Latn': 'Aapke parivaar ke sadasya ko abhi ({time}) ek "{title}" wala call ya message aaya hai.',
+    hi: 'आपके परिवार के सदस्य को अभी ({time}) एक "{title}" वाला कॉल या मैसेज आया है।',
+  };
+  c['alert.asked'] = {
+    en: 'The scammer was asking for {amount}. Kavach has told them not to send it.',
+    'hi-Latn': 'Scammer {amount} maang raha tha. Kavach ne paise bhejne se roka hai.',
+    hi: 'ठग {amount} माँग रहा था। Kavach ने पैसे भेजने से रोका है।',
+  };
+  c['alert.stopped'] = {
+    en: 'Kavach has told them not to give any money or OTP.',
+    'hi-Latn': 'Kavach ne unhe koi paisa ya OTP dene se roka hai.',
+    hi: 'Kavach ने उन्हें कोई पैसा या OTP देने से रोका है।',
+  };
+  c['alert.callThem'] = {
+    en: 'Please call them right away, calm them down and stay with them.',
+    'hi-Latn': 'Kripya unhe turant call karke shaant karein aur saath rahein.',
+    hi: 'कृपया उन्हें तुरंत कॉल करके शांत करें और साथ रहें।',
+  };
+  c['alert.if1930'] = {
+    en: 'If money has already gone, call 1930 at once.',
+    'hi-Latn': 'Agar paisa chala gaya ho toh turant 1930 par call karein.',
+    hi: 'अगर पैसा चला गया हो तो तुरंत 1930 पर कॉल करें।',
+  };
   return c;
 }
 
@@ -197,9 +275,17 @@ const fill = (text, vars, lang, render) =>
     const v = vars[key];
     if (v === undefined || v === null) return m;
     if (typeof v === 'object' && v.ref) return render(v.ref, v.vars ?? {}) ?? m;
-    if (typeof v === 'object' && v.byLang) return String(v.byLang[lang] ?? v.byLang.en ?? m); // e.g. "10 मिनट पहले"
+    if (typeof v === 'object' && v.byLang && v.byLang[lang] != null) return String(v.byLang[lang]); // e.g. "10 मिनट पहले"
+    if (typeof v === 'object' && v.facts) return renderFacts(v.facts, lang, render);
+    if (typeof v === 'object' && v.byLang) return String(v.byLang.en ?? m);
     return String(v);
   });
+
+/** "₹18,000, HDFC Bank, PhonePe, <about 10 minutes ago in this language>, 9876543210" — nothing English to read out. */
+function renderFacts(f, lang, render) {
+  const time = f.minutesAgo == null ? null : f.minutesAgo <= 2 ? render('sos.justNow', {}) : render('sos.minutesAgo', { minutes: f.minutesAgo });
+  return [f.amount, f.bank, f.channel, time, f.suspectContact].filter(Boolean).join(', ');
+}
 
 /**
  * Renders a catalog entry in a display language. Returns null when the language has no text

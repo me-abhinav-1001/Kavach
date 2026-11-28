@@ -10,6 +10,7 @@
  */
 import { HARD_RULES, CATEGORIES } from '../engine/riskEngine.js';
 import { REGIONAL_CODES, renderEntry, toSpeechLanguage } from './catalog.js';
+import { renderFamilyMessage, withWhatsAppText } from './familyMessage.js';
 
 const RULE_IDS = new Set(HARD_RULES.map((r) => r.id));
 const isRegional = (lang) => REGIONAL_CODES.includes(lang);
@@ -72,6 +73,26 @@ export async function localizeTurn(turn, display, translator) {
       return { ...r, text: base, why: undefined, evidence: isRegional(display) && turn.transcriptEnglish ? undefined : r.evidence };
     }),
   );
+
+  // WhatsApp messages to the family, in the senior's language (+ English labels)
+  if (turn.actionPacket?.familyMessage) {
+    const text = await renderFamilyMessage(turn.actionPacket.familyMessage, display, render);
+    out.actionPacket = {
+      ...turn.actionPacket,
+      familyWhatsAppText: text,
+      familyWhatsAppUrl: withWhatsAppText(turn.actionPacket.familyWhatsAppUrl, text),
+      familyAlerts: turn.actionPacket.familyAlerts?.map((a) => ({ ...a, url: withWhatsAppText(a.url, text) })),
+    };
+  }
+  if (turn.familyAlert?.message) {
+    const text = await renderFamilyMessage(turn.familyAlert.message, display, render);
+    out.familyAlert = {
+      ...turn.familyAlert,
+      text,
+      url: withWhatsAppText(turn.familyAlert.url, text),
+      alerts: turn.familyAlert.alerts?.map((a) => ({ ...a, url: withWhatsAppText(a.url, text) })),
+    };
+  }
 
   // What the voice says
   if (display === 'hi' || display === 'hi-Latn') {

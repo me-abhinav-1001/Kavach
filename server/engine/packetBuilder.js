@@ -230,6 +230,21 @@ export function buildActionPacket({ slots, scam, familyContact, contacts = [], p
     bankDisputeMailto,
     familyWhatsAppText,
     familyWhatsAppUrl,
+    // Facts for the family message, so it can be re-rendered in the senior's language (i18n/familyMessage.js).
+    familyMessage: {
+      kind: 'sos',
+      seniorName: profile?.name || null,
+      amount: slots.amount ?? null,
+      bank: slots.bank ?? null,
+      channel: slots.channel ?? null,
+      incidentAt: incidentAt ?? null,
+      minutesAgo,
+      suspect: slots.suspectContact ?? null,
+      utr: slots.utr ?? null,
+      scamId: scam?.id ?? null,
+      scamTitle,
+      goldenHourEndsAt,
+    },
     familyContactName: familyContact ? `${familyContact.name}${familyContact.relation ? ` (${familyContact.relation})` : ''}` : null,
     familyAlerts,
   };
@@ -252,5 +267,6 @@ export function buildPreventionFamilyAlert({ scam, amount, profile, familyContac
     `Kripya unhe turant call karke shaant karein aur saath rahein.`,
     `Agar paisa chala gaya ho toh turant 1930 par call karein.`,
   ].join('\n');
-  return { text, url: buildWhatsAppUrl(familyContact?.phone, text), alerts: contactAlerts(contacts.length ? contacts : familyContact ? [familyContact] : [], text) };
+  const message = { kind: 'alert', seniorName: profile?.name || null, at: now.toISOString(), scamId: scam.id ?? null, scamTitle: scam.title, amount: amount ?? null };
+  return { text, url: buildWhatsAppUrl(familyContact?.phone, text), alerts: contactAlerts(contacts.length ? contacts : familyContact ? [familyContact] : [], text), message };
 }

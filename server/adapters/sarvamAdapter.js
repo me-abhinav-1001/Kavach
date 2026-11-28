@@ -10,23 +10,28 @@
  *  - 429 (rate limited)    → open for 60 seconds
  *  - timeout (> 8 s) / 5xx / network error → fall back now; open for 60 s after 2 in a row
  */
+import { speakable } from './pronunciation.js';
 import { PLAYBOOK_IDS } from '../engine/scamPlaybooks.js';
 
 const AUTH_COOLDOWN_MS = 10 * 60 * 1000;
 const SHORT_COOLDOWN_MS = 60 * 1000;
 const FAILURES_BEFORE_OPEN = 2;
 const TTS_MAX_CHARS = 2500; // Bulbul v3 REST limit
-const TTS_PACE = 0.9;
+// Bulbul v3's natural pace is already calm. Slower than 1.0 stretches every pause between
+// phrases to 0.5–0.8 s, which sounds choppy rather than gentle.
+const TTS_PACE = 1.0;
 const TTS_CACHE_LIMIT = 300;
-const TTS_STREAM_MAX_CHARS = 3500; // Bulbul HTTP-stream limit // a little slower than default for older listeners
+const TTS_STREAM_MAX_CHARS = 3500; // Bulbul HTTP-stream limit
+
 /** Bulbul v3 supports 11 languages; Odia is "od-IN" on the TTS API. */
 const TTS_LANGUAGE = {
   'hi-IN': 'hi-IN', 'en-IN': 'en-IN', 'bn-IN': 'bn-IN', 'ta-IN': 'ta-IN', 'te-IN': 'te-IN', 'kn-IN': 'kn-IN',
   'ml-IN': 'ml-IN', 'mr-IN': 'mr-IN', 'gu-IN': 'gu-IN', 'pa-IN': 'pa-IN', 'od-IN': 'od-IN', 'or-IN': 'od-IN',
 };
 /** Sarvam's recommended female v3 voice per language (Bulbul v3 best-practices table). */
+// Hindi: "neha" — picked by ear; it says short words like "डर" more naturally than "priya".
 const TTS_VOICES = {
-  'hi-IN': 'priya', 'en-IN': 'ishita', 'bn-IN': 'roopa', 'ta-IN': 'ishita', 'te-IN': 'neha', 'kn-IN': 'neha',
+  'hi-IN': 'neha', 'en-IN': 'ishita', 'bn-IN': 'roopa', 'ta-IN': 'ishita', 'te-IN': 'neha', 'kn-IN': 'neha',
   'ml-IN': 'pooja', 'mr-IN': 'priya', 'gu-IN': 'priya', 'pa-IN': 'roopa', 'od-IN': 'ritu',
 };
 
@@ -67,6 +72,8 @@ export function parseJsonReply(content) {
  * @param {{ apiKey: string, baseUrl: string, timeoutMs: number, sttModel: string, chatModel: string, ttsModel: string, ttsSpeaker: string }} cfg
  * @param {{ fetchImpl?: typeof fetch, now?: () => number, logger?: Pick<Console, 'warn'> }} [deps]
  */
+export { speakable };
+
 export function createSarvamAdapter(cfg, { fetchImpl = globalThis.fetch, now = () => Date.now(), logger = console } = {}) {
   const configured = Boolean(cfg?.apiKey);
   const breaker = { failures: 0, openUntil: 0, reason: null };
@@ -161,7 +168,8 @@ export function createSarvamAdapter(cfg, { fetchImpl = globalThis.fetch, now = (
      * begin while the rest of the sentence is still being generated. Finished clips are cached.
      * @returns {Promise<{ok:true, cached:Buffer}|{ok:true, body:ReadableStream, remember:(buf:Buffer)=>void}|{ok:false, reason}>}
      */
-    async synthesizeStream(text, language = 'hi-IN') {
+    async synthesizeStream(rawText, language = 'hi-IN') {
+      const text = speakable(rawText);
       const languageCode = TTS_LANGUAGE[language] ?? 'hi-IN';
       const speaker = cfg.ttsSpeaker || TTS_VOICES[languageCode] || 'priya';
       const cacheKey = `mp3|${languageCode}|${speaker}|${text}`;
@@ -204,7 +212,8 @@ export function createSarvamAdapter(cfg, { fetchImpl = globalThis.fetch, now = (
     },
 
     /** Sarvam Bulbul v3 Text-to-Speech → base64 WAV. Text should be in native script (Devanagari for Hindi). */
-    async synthesize(text, language = 'hi-IN') {
+    async synthesize(rawText, language = 'hi-IN') {
+      const text = speakable(rawText);
       const languageCode = TTS_LANGUAGE[language] ?? 'hi-IN';
       const speaker = cfg.ttsSpeaker || TTS_VOICES[languageCode] || 'priya';
       const cacheKey = `${languageCode}|${speaker}|${text}`;

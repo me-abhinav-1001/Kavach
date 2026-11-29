@@ -124,7 +124,7 @@ export async function runDetectionEvalWithAi(items, reviewer, { concurrency = 4,
   return { metrics, rows };
 }
 
-const SETS = { eval: 'detection-eval.json', heldout: 'detection-heldout.json', fresh: 'detection-fresh.json' };
+const SETS = { eval: 'detection-eval.json', heldout: 'detection-heldout.json', fresh: 'detection-fresh.json', genuine: 'detection-genuine.json' };
 export const loadSet = (name) => JSON.parse(fs.readFileSync(path.join(here, '..', 'tests', 'fixtures', SETS[name]), 'utf8')).items;
 const langOf = (item) => (item.lang === 'en' ? 'en-IN' : 'hi-IN');
 

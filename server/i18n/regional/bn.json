@@ -114,7 +114,7 @@
     "category.AUTHORITY": "নিজেকে পুলিশ, ব্যাংক, অফিসার বা আত্মীয় বলছে",
     "category.URGENCY": "ভয় দেখানো বা তাড়াহুড়োর চাপ",
     "category.ISOLATION": "কথা লুকোতে বা কলে থাকতে বলেছে",
-    "category.EXTRACTION": "টাকা, ফি, ওটিপি/পিন, লিংক বা অ্যাপ চাইছে",
+    "category.EXTRACTION": "টাকা, ফি, ওটিপি/পিন, প্যান/আধার, লিংক বা অ্যাপ চেয়েছে",
     "category.CHANNEL": "অচেনা নম্বর, হোয়াটসঅ্যাপ/ভিডিও কল বা লিংক",
     "category.LURE": "পুরস্কার, লটারি, টাকা দ্বিগুণ বা চাকরির লোভ",
     "reason.signature": "এটা চেনা \"{title}\"-এর মতোই",
@@ -167,7 +167,13 @@
     "alert.asked": "প্রতারক {amount} চাইছিল। কবচ ওঁকে টাকা পাঠাতে বারণ করেছে।",
     "alert.stopped": "কবচ ওঁকে কোনো টাকা বা ওটিপি দিতে বারণ করেছে।",
     "alert.callThem": "দয়া করে এখনই ওঁকে ফোন করুন, শান্ত করুন, আর পাশে থাকুন।",
-    "alert.if1930": "টাকা যদি চলে গিয়ে থাকে, তাহলে সঙ্গে সঙ্গে 1930-এ ফোন করুন।"
+    "alert.if1930": "টাকা যদি চলে গিয়ে থাকে, তাহলে সঙ্গে সঙ্গে 1930-এ ফোন করুন।",
+    "warning.GENUINE_CONTEXT": "এটা আসল বলেই মনে হচ্ছে, কারণ আপনি সামনাসামনি বা কোনো সরকারি স্বীকৃত উপায়ে কথা বলছেন। তবুও সাবধান থাকবেন। ওটিপি শুধু সামনে থাকা মানুষটিকেই দেবেন, শুধু নিজে চাওয়া কাজের জন্য, আর ফোনে কখনোই নয়। পিন বা সিভিভি কখনো কাউকে বলবেন না।",
+    "doNot.GENUINE_CONTEXT.0": "আসল মনে হলেও ফোনে ওটিপি বলবেন না",
+    "doNot.GENUINE_CONTEXT.1": "পিন, সিভিভি বা পাসওয়ার্ড কখনো কাউকে বলবেন না",
+    "doNot.GENUINE_CONTEXT.2": "সন্দেহ হলে আইডি কার্ড দেখতে চান, বা আসল নম্বরে নিজে ফোন করুন",
+    "title.GENUINE_CONTEXT": "আসল মনে হচ্ছে — তবুও যাচাই করুন",
+    "reason.genuine": "আসল মনে হচ্ছে: সামনাসামনি, বা স্বীকৃত উপায়ে"
   },
   "sources": {
     "warning.DIGITAL_ARREST": "Stop! This is a 100% fake call. Police, CBI or any government officer never arrests anyone on a video call or asks for money. There is no such thing as a \"digital arrest\". Hang up now and tell your family.",
@@ -277,7 +283,7 @@
     "category.AUTHORITY": "Claims to be police, a bank, an official or a relative",
     "category.URGENCY": "Threats or pressure to act fast",
     "category.ISOLATION": "Told to keep it secret or stay on the call",
-    "category.EXTRACTION": "Asks for money, a fee, OTP/PIN, a link or an app",
+    "category.EXTRACTION": "Asks for money, a fee, OTP/PIN, PAN/Aadhaar details, a link or an app",
     "category.CHANNEL": "Unknown number, WhatsApp/video call or a link",
     "category.LURE": "Prize, lottery, \"double money\" or job lure",
     "reason.signature": "Matches the known \"{title}\" pattern",
@@ -330,6 +336,12 @@
     "alert.asked": "The scammer was asking for {amount}. Kavach has told them not to send it.",
     "alert.stopped": "Kavach has told them not to give any money or OTP.",
     "alert.callThem": "Please call them right away, calm them down and stay with them.",
-    "alert.if1930": "If money has already gone, call 1930 at once."
+    "alert.if1930": "If money has already gone, call 1930 at once.",
+    "warning.GENUINE_CONTEXT": "This sounds genuine, because you are dealing with them in person or through an official channel. Still, take care: give an OTP only to the person in front of you, only for something you asked for yourself, and never over the phone. Never share your PIN or CVV with anyone.",
+    "doNot.GENUINE_CONTEXT.0": "Do NOT share an OTP over the phone, even if this seems genuine",
+    "doNot.GENUINE_CONTEXT.1": "Do NOT share your PIN, CVV or password with anyone",
+    "doNot.GENUINE_CONTEXT.2": "If unsure, ask to see an ID card, or call the official number yourself",
+    "title.GENUINE_CONTEXT": "Sounds Genuine — Still Double-Check",
+    "reason.genuine": "Sounds genuine: in person, or through an official channel"
   }
 }

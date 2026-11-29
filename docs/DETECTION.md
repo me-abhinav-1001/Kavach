@@ -128,7 +128,7 @@ Three hand-labelled sets of Hinglish, Devanagari Hindi and English. Scams must r
 | `detection-heldout.json` (30) | first blind run **17/30**, then tuned once | **30/30** | 18/18 | 0 | 0/9 | 3/3 |
 | `detection-fresh.json` (20) | **written after the rules were frozen; never tuned on** | **9/20** | 5/12 | **4** | 1/6 | 1/2 |
 
-(A later bug sweep added general English loss phrasings such as "I lost ₹25,000" and "taken from my account". The second one also covers fresh case `fl-1`, which now passes (10/20). Because that wording is now in the rules, the blind figure above stays at 9/20.)
+(A later bug sweep added general English loss phrasings such as "I lost ₹25,000" and "taken from my account". The second one also covers fresh case `fl-1`, which now passes. Later still, the genuine-context check below fixed the fresh set's one false alarm, `fb-2` (the real Amazon delivery OTP at the door). Because both fixes came after the blind run, the blind figure above stays at 9/20; the rules now pass 11/20 of it.)
 
 **How to read this.** The first two rows show the rules handle the patterns they were built from, in all three scripts. **The fresh blind row is the honest number:** on phrasings they haven't seen, the rules alone flag about 4 in 10 scams. Known misses include a "cyber cell inspector" who tells the senior not to disconnect, "card ke peeche wala number" (the CVV), an "insurance policy matured, pay GST first" story, and a parcel re-delivery fee link. The one false alarm is a **real** Amazon delivery agent asking for the delivery OTP at the door. That's legitimate, but the same words are used in phone scams, so telling them apart needs context the rules can't see.
 
@@ -140,6 +140,27 @@ Three hand-labelled sets of Hinglish, Devanagari Hindi and English. Scams must r
 The measured results are in the next section.
 
 **Limitations.** About 140 sentences is a small sample. I (the developer) wrote them rather than collecting them from real victims. Regional languages other than Hindi are not evaluated yet. They will go through Sarvam translation, then this engine and the AI model.
+
+### Genuine situations that sound like scams
+
+The harmless sentences above are everyday life (paying a shop, a family call). A harder question is whether Kavach wrongly alarms a senior in a **real** situation that uses scam words: a delivery OTP at the door, police at the door for passport verification, KYC at a bank branch. `detection-genuine.json` has 25 such situations, plus 10 **look-alike scams** that use the same words (a "delivery boy" asking for the OTP **on the phone**, a home visitor asking for the **PIN**, an order the senior never placed) and must still be caught.
+
+| `detection-genuine.json` | Genuine flagged HIGH or CRITICAL (of 25) | of which CRITICAL | Look-alike scams caught (of 10) |
+|---|---|---|---|
+| Before (rules only) | 5 | 4 | — |
+| Before (rules + Claude) | 7 | 4 | — |
+| **Now (rules only)** | **0** | **0** | **10** |
+| **Now (rules + Claude)** | **1** | **0** | **10** |
+
+**Genuine context.** The rules now recognise when the senior is dealing with someone **face to face** ("darwaze pe", "dukaan pe", "branch mein", "ghar aaye, ID card dikhaya", "parcel dene ke liye") or through an **official channel** ("official website", "by post", "the number printed on my card"). When they do:
+
+- an **OTP** handed over in person does not fire the OTP/PIN rule, and police **at the door** asking for documents does not fire the digital-arrest rule;
+- without a hard rule, the level is capped at **CAUTION**, with the reply *"Sounds genuine — still double-check"*: give an OTP only to the person in front of you, for something you asked for, never on the phone; never a PIN or CVV;
+- the AI is still consulted (no instant answer), but it cannot override the context by naming the rule the context exempted, and its scam-arguing reason is not shown under the double-check verdict.
+
+The context is **cancelled**, and the normal rules apply, by: any money or fee demand, threat, secrecy, prize, link, remote-access app, "safe account" or digital-arrest wording; a PIN / CVV / password request; any phone call or message (for the in-person reading); an order the senior never placed; a number found on Google or in an SMS.
+
+**Known limit.** A genuine incoming call from the bank's fraud team ("did you just make this ₹20,000 transaction?") uses the same words as the scam that imitates it. Kavach cannot tell them apart from words alone; it needs to know who is calling (official numbers, the caller's number series), which is future work.
 
 ### Rules + AI second opinion
 

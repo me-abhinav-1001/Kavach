@@ -106,7 +106,7 @@ export const CATEGORIES = {
     ],
   },
   EXTRACTION: {
-    label: { hi: 'Paise, fees, OTP/PIN, link ya app maanga', en: 'Asks for money, a fee, OTP/PIN, a link or an app' },
+    label: { hi: 'Paise, fees, OTP/PIN, PAN/Aadhaar, link ya app maanga', en: 'Asks for money, a fee, OTP/PIN, PAN/Aadhaar details, a link or an app' },
     phrases: [], // assembled from the sub-lists below
   },
   CHANNEL: {
@@ -147,6 +147,9 @@ const MONEY_DEMAND = [
   'pay a fee', 'pay the fee', 'pay fine', 'pay a fine', 'fine bharo', 'transfer for verification',
   new RegExp(`${AMOUNT}(?:\\s+${W}){0,3}?\\s+(?:chahiye|chahie|bhejo|bhej\\s+do|bhej\\s+dijiye|transfer\\s+karo|transfer\\s+kar\\s+do|de\\s+do|jama\\s+kar\\w*|pay\\s+karo|bharo|bharne|bharna|deposit)(?![a-z])`),
   /(?<![a-z])(?:need|needs|must|have to|asked me to)\s+(?:to\s+)?(?:pay|transfer|send|deposit)(?![a-z])/,
+  // Hindi "do" (give) right after an amount or a fee: "50,000 do", "2000 fees abhi do" — but not "do baar" (twice).
+  new RegExp(`${AMOUNT}(?:\\s+(?:rupaye|rupay|rupees|rs|fees?|fine))?(?:\\s+(?:abhi|jaldi|turant))?\\s+do(?![a-z])(?!\\s+(?:baar|bar|din|ghante|ghanta|mahine|saal|hafte|log|logon))`),
+  /(?<![a-z])(?:fee|fees|fine|jurmana|charges?)\s+(?:abhi\s+|jaldi\s+|turant\s+)?do(?![a-z])(?!\s+(?:baar|bar|din))/,
 ];
 const FEE_WORDS = ['fee', 'fees', 'tax', 'taxes', 'charge', 'charges', 'deposit', 'advance', 'processing', 'registration', 'clearance', 'jama', 'shulk'];
 const SAFE_ACCOUNT = ['safe account', 'rbi account', 'secure account', 'government account', 'sarkari account', 'verification account', 'escrow account'];
@@ -208,6 +211,41 @@ const C = {
   merchant: compile(['dukaan', 'dukan', 'shop', 'shopkeeper', 'kirana', 'sabzi', 'sabji', 'petrol pump', 'medical store', 'chemist', 'restaurant', 'canteen', 'counter', 'cashier', 'bill counter', 'mall']),
 };
 
+// ---------------------------------------------------------------------------
+// Genuine context: the senior is dealing with someone face to face, or through an official
+// channel. The same words ("OTP maanga", "police ne Aadhaar maanga") mean opposite things at
+// the door / at a counter and on a phone call, so these phrases can lower a verdict — but
+// never for a PIN / CVV / password, never with money, threats, secrecy, links or apps, and an
+// in-person reading is cancelled by any sign of a phone call or message.
+// ---------------------------------------------------------------------------
+const GENUINE = {
+  inPerson: compile([
+    'darwaze pe', 'darwaze par', 'darwaaze pe', 'darwaaze par', 'at the door', 'at my door', 'at the doorstep',
+    'dukaan pe', 'dukaan par', 'dukan pe', 'dukan par', 'store pe', 'store par', 'shop pe', 'shop par',
+    'counter pe', 'counter par', 'at the counter', 'at the store', 'at the shop', 'in the shop',
+    'branch mein', 'branch me', 'branch pe', 'branch par', 'at the branch', 'in the branch',
+    'ghar aaye', 'ghar aaya', 'ghar aayi', 'ghar pe aaye', 'ghar par aaye', 'came home', 'came to my house', 'came to my home',
+    'id card dikhaya', 'id dikhaya', 'showed his id', 'showed her id', 'showed an id', 'showed id',
+    'police station gaya', 'police station gayi', 'thane gaya', 'thane gayi', 'went to the police station',
+    /(?<![a-z])(?:parcel|order|saman|samaan|cylinder|delivery)\s+(?:dene|deliver karne)\s+ke\s+liye(?![a-z])/,
+    /(?<![a-z])to\s+(?:deliver|hand over)\s+(?:the|my)\s+(?:parcel|order|package)(?![a-z])/,
+  ]),
+  official: compile([
+    'official website', 'official site', 'official app', 'post se aaya', 'post se aayi', 'by post', 'registered post', 'speed post',
+    'number printed on my card', 'number on the back of my card', 'card ke peeche likhe number', 'card ke piche likhe number',
+  ]),
+  // Contact or action the senior started themselves (with an official cue, see above).
+  self: compile(['maine call kiya', 'maine phone kiya', 'maine khud call', 'i called', 'i phoned', 'maine hi kiya', 'maine khud kiya', 'i did it myself', 'my own transaction']),
+  // A phone call or message makes "in person" untrue.
+  remote: compile([/(?<![a-z])(?:call|calls|called|calling|phone|fone|sms|message|msg|whatsapp|text|email|e mail)(?![a-z])/]),
+  // Never genuine, whatever else was said.
+  cancel: compile([
+    'did not order', "didn't order", 'never ordered', 'kuch order nahi', 'order nahi kiya', 'kuch nahi mangaya', 'nahi mangaya',
+    'video call', 'google pe', 'google se', 'from google', 'searched online', 'sms wala number', 'message wala number', 'number in the sms', 'number in the message',
+  ]),
+};
+const OTP_ONLY = /^(?:otp|o t p|aadhaar otp)$/;
+
 /** All non-overlapping matches (longest first), so "mumbai police" is not also counted as "police". */
 function matchSpans(text, compiled) {
   const hits = [];
@@ -229,6 +267,15 @@ const CREDENTIALS = compile([
   'otp', 'o t p', 'upi pin', 'atm pin', 'mpin', 'pin', 'cvv', 'password', 'passcode', 'card number', 'card ka number',
   'card details', 'login id', '16 digit number', '16 digit', 'expiry date', 'expiry', 'net banking id', 'aadhaar otp',
 ]);
+// Identity documents. Not secrets like an OTP (banks do ask for PAN for KYC), but a stranger
+// asking for them on a call or message is a warning sign: they are used for loan fraud, SIM swaps
+// and fake KYC. "PAN card details" must not be read as bank-card details.
+const ID_DOCS = compile([
+  'pan card', 'pan number', 'pan no', 'pan details', 'pan card details', 'pan card number',
+  'aadhaar card', 'aadhaar number', 'aadhaar no', 'aadhaar details', 'aadhaar card details', 'aadhaar card number',
+  'voter id', 'voter card',
+]);
+const ID_WORDS = new Set(['pan', 'aadhaar', 'aadhar', 'adhar', 'adhaar', 'voter', 'ration']);
 const REQUEST_VERBS = new Set(
   [
     'batao', 'bataiye', 'bataao', 'bolo', 'bhejo', 'daalo', 'dalo', 'daaliye', 'dijiye', 'maang', 'mang', 'maange', 'mange',
@@ -251,10 +298,12 @@ const rawWordsOf = (s) => s.match(/[a-z']+/g) ?? [];
  *  - "question": the user asks whether to share it ("OTP daal doon kya?", "should I share…")
  *  - "advice":   a warning not to share it ("OTP kisi ko mat batana", "never share your OTP")
  */
-export function classifyCredentialMentions(text) {
+export function classifyCredentialMentions(text, list = CREDENTIALS) {
   const results = [];
-  for (const span of matchSpans(text, CREDENTIALS)) {
+  for (const span of matchSpans(text, list)) {
     const rawBefore = rawWordsOf(text.slice(Math.max(0, span.start - 45), span.start)).slice(-5);
+    // "PAN card details", "Aadhaar card number": an identity document, not a bank card.
+    if (list === CREDENTIALS && /^card/.test(span.match) && ID_WORDS.has(rawBefore.at(-1))) continue;
     const rawAfter = rawWordsOf(text.slice(span.end, span.end + 50)).slice(0, 6);
     const raw = [...rawBefore, null, ...rawAfter]; // null marks the credential position
     const window = raw.map((w) => (w ? foldWord(w) : null));
@@ -270,6 +319,8 @@ export function classifyCredentialMentions(text) {
       const pair = REQUEST_PAIRS.some(([a, b]) => w === a && window[i + 1] === b);
       if ((REQUEST_VERBS.has(w) || pair) && !isNegatedAt(i) && !isFirstPersonAt(i)) kind = 'request';
     }
+    // Hindi imperative right after the item: "PAN details do", "OTP do" (but not English "do you…", "do not…").
+    if (!kind && after[0] === 'do' && !['you', 'not', 'i', 'we', 'they', 'n'].includes(rawAfter[1] ?? '')) kind = 'request';
     if (!kind) {
       const q = after.findIndex((w) => FIRST_PERSON_Q.has(w));
       if ((q >= 0 && after[q + 1] === 'kya') || /should i\s*(?:share|give|tell|enter|send)/.test(text.slice(Math.max(0, span.start - 30), span.start))) kind = 'question';
@@ -279,6 +330,9 @@ export function classifyCredentialMentions(text) {
   }
   return results;
 }
+
+/** Same request / question / advice reading, for identity documents (PAN, Aadhaar, voter ID). */
+export const classifyIdMentions = (text) => classifyCredentialMentions(text, ID_DOCS);
 
 // ---------------------------------------------------------------------------
 // Hard rules
@@ -297,7 +351,9 @@ export const HARD_RULES = [
     title: { hi: 'OTP / PIN / CVV / password maanga', en: 'Someone asked for an OTP, PIN, CVV or password' },
     why: { hi: 'Bank, police ya koi bhi asli sanstha kabhi OTP, PIN ya CVV nahi maangti.', en: 'No bank, police or genuine organisation ever asks for your OTP, PIN or CVV.' },
     source: SOURCES.RBI_CREDENTIALS,
-    test: (t, ctx) => ctx.credentials.some((c) => c.kind === 'request'),
+    // An OTP handed to the delivery person at the door / the shop the senior is standing in is
+    // not this rule; a PIN, CVV or password always is.
+    test: (t, ctx) => ctx.credentials.some((c) => c.kind === 'request' && !(ctx.genuine?.inPerson && OTP_ONLY.test(c.phrase))),
   },
   {
     id: 'DIGITAL_ARREST',
@@ -306,7 +362,9 @@ export const HARD_RULES = [
     source: SOURCES.I4C_DIGITAL_ARREST,
     test: (t, ctx) =>
       any(t, C.digitalArrest) ||
-      (ctx.official && (ctx.cats.EXTRACTION || ctx.cats.ISOLATION || /video call/.test(t) || ctx.credentials.some((c) => c.kind !== 'advice' && c.kind !== 'mention'))),
+      // Police at the door asking for documents (passport verification) is not a "digital arrest".
+      (ctx.official && !ctx.genuine?.inPerson && (ctx.cats.EXTRACTION || ctx.cats.ISOLATION || /video call/.test(t) || ctx.credentials.some((c) => c.kind !== 'advice' && c.kind !== 'mention'))) ||
+      (ctx.official && ctx.genuine?.inPerson && ctx.credentials.some((c) => c.kind === 'request')),
   },
   {
     id: 'REMOTE_ACCESS',
@@ -351,6 +409,34 @@ export const HARD_RULES = [
  *   reasons: Array<{id, hi, en, source?}>, basis: string
  * }}
  */
+/**
+ * Is the senior dealing with someone face to face, or through an official channel?
+ * Returns { kinds, evidence, inPerson } or null. Cancelled by money demands, threats, secrecy,
+ * prizes, links, remote-access apps, "safe accounts", digital-arrest words, an order the senior
+ * never placed, or a number found on Google / in an SMS.
+ */
+function detectGenuineContext(t, cats, credentials) {
+  if (cats.URGENCY || cats.ISOLATION || cats.LURE) return null;
+  // "maang raha / maang rahe" alone just means "is asking" (for an OTP, a document…); real money words still cancel.
+  if (matchSpans(t, C.money).some((h) => !/^maa?ng rah[ae]$/.test(h.phrase))) return null;
+  if ([C.fee, C.link, C.remote, C.safeAccount, C.digitalArrest, C.qr, GENUINE.cancel].some((c) => any(t, c))) return null;
+  if (credentials.some((c) => (c.kind === 'request' || c.kind === 'question') && !OTP_ONLY.test(c.phrase))) return null;
+  const inPersonHits = any(t, GENUINE.remote) ? [] : matchSpans(t, GENUINE.inPerson);
+  const officialHits = matchSpans(t, GENUINE.official);
+  const selfHits = officialHits.length ? matchSpans(t, GENUINE.self) : []; // "I called" counts only with an official number
+  const kinds = [inPersonHits.length && 'in person', officialHits.length && 'official channel', selfHits.length && 'started by the senior'].filter(Boolean);
+  if (!kinds.length) return null;
+  const inPerson = inPersonHits.length > 0;
+  return {
+    kinds,
+    inPerson,
+    // Hard rules this context deliberately exempts (an OTP handed over at the door / counter; police
+    // at the door asking for documents). An AI reviewer naming one of these does not override it.
+    exempt: inPerson ? ['CREDENTIAL_REQUEST', 'DIGITAL_ARREST'] : [],
+    evidence: [...inPersonHits, ...officialHits, ...selfHits].map((h) => h.match).slice(0, 3),
+  };
+}
+
 export function assessRisk(normalized) {
   const signals = [];
   const cats = {};
@@ -366,9 +452,16 @@ export function assessRisk(normalized) {
     cats.EXTRACTION = true;
     signals.push({ category: 'EXTRACTION', phrase: `${activeCredential.phrase} (${activeCredential.kind})`, match: activeCredential.match });
   }
+  const idRequest = classifyIdMentions(normalized).find((c) => c.kind === 'request' || c.kind === 'question');
+  if (idRequest) {
+    cats.EXTRACTION = true;
+    signals.push({ category: 'EXTRACTION', phrase: `${idRequest.phrase} (${idRequest.kind})`, match: idRequest.match });
+  }
+  const genuine = detectGenuineContext(normalized, cats, credentials);
   const ctx = {
     cats,
     credentials,
+    genuine,
     official: any(normalized, C.official),
     onlyAdvice: credentials.length > 0 && credentials.every((c) => c.kind === 'advice'),
   };
@@ -414,6 +507,12 @@ export function assessRisk(normalized) {
     basis = 'no known warning signs';
   }
 
+  // Genuine context (in person / official channel) and no hard rule: worth a double-check, not an alarm.
+  if (genuine && !rulesFired.length && levelRank(level) > levelRank('CAUTION')) {
+    level = 'CAUTION';
+    basis = `genuine context (${genuine.kinds.join(', ')}) — capped from ${basis}`;
+  }
+
   const reasons = [
     ...rulesFired.map((r) => ({ id: r.id, hi: r.title.hi, en: r.title.en, whyHi: r.why.hi, whyEn: r.why.en, source: r.source })),
     ...present
@@ -427,5 +526,8 @@ export function assessRisk(normalized) {
       })),
   ];
 
-  return { level, basis, categories: present, signals, rulesFired, credentials, reasons };
+  if (genuine && level === 'CAUTION' && !rulesFired.length) {
+    reasons.push({ id: 'GENUINE_CONTEXT', hi: 'Asli lagta hai: saamne se, ya official tareeke se', en: 'Sounds genuine: in person, or through an official channel', evidence: genuine.evidence });
+  }
+  return { level, basis, categories: present, signals, rulesFired, credentials, reasons, genuine };
 }

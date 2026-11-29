@@ -189,7 +189,7 @@ export function createApp(deps = {}) {
         const preview = analyzeTranscript(analysisText, { language: regional ? 'en-IN' : language });
         const inEmergency = sessionId && sessions.getSession(sessionId)?.flow === 'emergency_loss';
         const factsFound = Object.values(preview.entities).some((v) => v !== null);
-        if (!forceFlow && preview.intent === 'prevention' && preview.scam.riskLevel === 'CRITICAL') {
+        if (!forceFlow && preview.intent === 'prevention' && preview.scam.riskLevel === 'CRITICAL' && !preview.scam.genuine) {
           aiAssessment = { data: null, skipped: 'rules already CRITICAL' }; // fast path: answer instantly
         } else if (inEmergency && (factsFound || isUnknownAnswer(analysisText))) {
           aiAssessment = { data: null, skipped: 'follow-up answer already understood' };

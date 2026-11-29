@@ -14,6 +14,7 @@ import {
 } from './hinglishParser.js';
 import {
   CAUTION_PATTERN,
+  GENUINE_PATTERN,
   GENERIC_LOSS_PATTERN,
   PLAYBOOK_IDS,
   SAFE_PATTERN,
@@ -136,12 +137,13 @@ export function detectScam(normalized) {
   const { ranked } = scorePlaybooks(normalized);
   const top = ranked[0];
   const playbook = top && top.score >= PLAYBOOK_MATCH_THRESHOLD ? getPlaybook(top.id) : null;
-  const signatureFloor = playbook && top.maxWeight >= SIGNATURE_WEIGHT ? 'HIGH' : 'SAFE';
+  // A signature phrase ("KYC update") at a bank branch the senior visited is a reason to double-check, not an alarm.
+  const signatureFloor = playbook && top.maxWeight >= SIGNATURE_WEIGHT ? (risk.genuine ? 'CAUTION' : 'HIGH') : 'SAFE';
   const riskLevel = maxLevel(risk.level, signatureFloor);
 
   let pattern;
   if (riskLevel === 'SAFE') pattern = SAFE_PATTERN;
-  else if (riskLevel === 'CAUTION') pattern = CAUTION_PATTERN;
+  else if (riskLevel === 'CAUTION') pattern = risk.genuine && !risk.rulesFired.length ? GENUINE_PATTERN : CAUTION_PATTERN;
   else pattern = playbook ?? patternForRules(risk.rulesFired.map((r) => r.id)) ?? SUSPICIOUS_PATTERN;
 
   const reasons = [...risk.reasons];
@@ -163,6 +165,7 @@ export function detectScam(normalized) {
     reasons,
     matchedSignals: [...new Set([...(top?.matched ?? []), ...risk.signals.map((sg) => sg.phrase)])],
     runnersUp: ranked.slice(playbook ? 1 : 0, 3).map((r) => ({ id: r.id, score: r.score })),
+    genuine: risk.genuine ?? null,
   };
 }
 
@@ -270,7 +273,7 @@ export function mergeCloudHints(analysis, hints) {
   return { analysis: merged, usedCloud: true };
 }
 
-export { CAUTION_PATTERN, GENERIC_LOSS_PATTERN, SAFE_PATTERN, SUSPICIOUS_PATTERN };
+export { CAUTION_PATTERN, GENERIC_LOSS_PATTERN, GENUINE_PATTERN, SAFE_PATTERN, SUSPICIOUS_PATTERN };
 
 // ---------------------------------------------------------------------------
 // AI second opinion ("verified evidence only, never lower")
@@ -313,6 +316,11 @@ export function mergeAiAssessment(analysis, ai, meta = {}, { extraTexts = [] } =
   const ruleLevel = merged.scam.riskLevel;
   let aiLevel = verified.length ? ai.riskLevel : 'SAFE';
   if (aiLevel === 'CRITICAL' && (!ai.hardRule || ai.hardRule === 'NONE')) aiLevel = 'HIGH';
+  // Rules found a genuine context (in person / official channel): the AI may ask for a double-check
+  // (CAUTION) but needs one of the official hard rules to call it a scam.
+  const genuine = merged.scam.genuine && (!ai.hardRule || ai.hardRule === 'NONE' || merged.scam.genuine.exempt?.includes(ai.hardRule));
+  const cappedByGenuine = genuine && levelRank(aiLevel) > levelRank('CAUTION');
+  if (cappedByGenuine) aiLevel = 'CAUTION';
   const finalLevel = maxLevel(ruleLevel, aiLevel);
   let aiEffect = 'agreed';
 
@@ -326,7 +334,7 @@ export function mergeAiAssessment(analysis, ai, meta = {}, { extraTexts = [] } =
     aiEffect = 'raised';
     const pattern =
       finalLevel === 'CAUTION'
-        ? CAUTION_PATTERN
+        ? (merged.scam.genuine ? GENUINE_PATTERN : CAUTION_PATTERN)
         : merged.scam.playbookId
           ? getPlaybook(merged.scam.playbookId)
           : patternForRules([ai.hardRule, ...(merged.scam.rulesFired ?? [])]) ?? SUSPICIOUS_PATTERN;
@@ -338,14 +346,15 @@ export function mergeAiAssessment(analysis, ai, meta = {}, { extraTexts = [] } =
       riskBasis: `AI review (${meta.provider ?? 'ai'}) raised ${ruleLevel} → ${finalLevel} with quoted evidence`,
       raisedBy: 'ai',
     });
-    if (ai.hardRule && ai.hardRule !== 'NONE' && !merged.scam.rulesFired?.includes(ai.hardRule)) {
+    if (ai.hardRule && ai.hardRule !== 'NONE' && !genuine && !merged.scam.rulesFired?.includes(ai.hardRule)) {
       merged.scam.rulesFired = [...(merged.scam.rulesFired ?? []), ai.hardRule];
     }
   } else if (levelRank(ai.riskLevel) < levelRank(ruleLevel)) {
     aiEffect = 'ignored-lower'; // the AI thought it was less serious; rules win
   }
 
-  if (verified.length && levelRank(aiLevel) >= levelRank('CAUTION')) {
+  // A reason arguing "scam" would contradict the double-check verdict the AI was capped to.
+  if (verified.length && levelRank(aiLevel) >= levelRank('CAUTION') && !cappedByGenuine) {
     const rule = HARD_RULES.find((r) => r.id === ai.hardRule);
     merged.scam.reasons.push({
       id: 'AI_REVIEW',

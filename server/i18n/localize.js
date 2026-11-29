@@ -19,6 +19,7 @@ const isRegional = (lang) => REGIONAL_CODES.includes(lang);
 function reasonIds(reason) {
   if (RULE_IDS.has(reason.id)) return { title: [`rule.${reason.id}.title`], why: [`rule.${reason.id}.why`] };
   if (CATEGORIES[reason.id]) return { title: [`category.${reason.id}`] };
+  if (reason.id === 'GENUINE_CONTEXT') return { title: ['reason.genuine'] };
   if (reason.id?.startsWith('SIGNATURE_')) return { title: ['reason.signature', { title: { ref: `title.${reason.id.slice(10)}` } }] };
   return null; // AI reasons: free text
 }

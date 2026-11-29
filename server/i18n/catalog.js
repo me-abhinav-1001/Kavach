@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLAYBOOKS, RULE_PATTERNS, SUSPICIOUS_PATTERN, CAUTION_PATTERN, SAFE_PATTERN, GENERIC_LOSS_PATTERN } from '../engine/scamPlaybooks.js';
+import { PLAYBOOKS, RULE_PATTERNS, SUSPICIOUS_PATTERN, CAUTION_PATTERN, GENUINE_PATTERN, SAFE_PATTERN, GENERIC_LOSS_PATTERN } from '../engine/scamPlaybooks.js';
 import { HARD_RULES, CATEGORIES } from '../engine/riskEngine.js';
 import { WARNINGS_DEV, TITLES_DEV } from '../engine/hindiSpeech.js';
 
@@ -50,6 +50,7 @@ const DO_NOT_DEV = {
   SECRECY_WITH_DEMAND: ['बात छिपाइए मत — परिवार को तुरंत बताइए', 'पैसे या ओटीपी मत दीजिए', 'कॉल पर बने मत रहिए'],
   PAY_TO_RECEIVE: ['"फ़ीस", "टैक्स" या "चार्ज" के नाम पर पैसे मत भेजिए', 'अपनी बैंक की जानकारी किसी फ़ॉर्म में मत भरिए', 'कंपनी के असली नंबर पर ख़ुद कॉल करके पक्का कीजिए'],
   SUSPICIOUS_REQUEST: ['ओटीपी, पिन या पासवर्ड किसी को मत बताइए', 'जल्दबाज़ी में कोई पैसा ट्रांसफ़र मत कीजिए', 'पहले परिवार के किसी सदस्य से बात कीजिए'],
+  GENUINE_CONTEXT: ['फ़ोन पर ओटीपी मत दीजिए, चाहे बात असली लगे', 'पिन, सीवीवी या पासवर्ड कभी किसी को मत बताइए', 'शक हो तो आईडी कार्ड देखिए, या आधिकारिक नंबर पर ख़ुद कॉल कीजिए'],
   CAUTION: ['जल्दबाज़ी में कोई पैसा मत भेजिए', 'ओटीपी, पिन या पासवर्ड किसी को मत बताइए', 'शक हो तो ख़ुद असली नंबर पर कॉल करके पक्का कीजिए'],
   NONE: ['ओटीपी, पिन या पासवर्ड कभी शेयर मत कीजिए', 'अनजान लिंक पर क्लिक मत कीजिए', 'शक हो तो 1930 पर कॉल कीजिए'],
 };
@@ -67,7 +68,7 @@ const CATEGORY_DEV = {
   AUTHORITY: 'ख़ुद को पुलिस / बैंक / अफ़सर / रिश्तेदार बता रहे हैं',
   URGENCY: 'डर या जल्दबाज़ी का दबाव',
   ISOLATION: 'बात छिपाने या कॉल पर बने रहने को कहा',
-  EXTRACTION: 'पैसे, फ़ीस, ओटीपी/पिन, लिंक या ऐप माँगा',
+  EXTRACTION: 'पैसे, फ़ीस, ओटीपी/पिन, पैन/आधार, लिंक या ऐप माँगा',
   CHANNEL: 'अनजान नंबर, व्हाट्सऐप/वीडियो कॉल या लिंक',
   LURE: 'इनाम, लॉटरी, दोगुना पैसा या नौकरी का लालच',
 };
@@ -115,7 +116,7 @@ const askEntry = (a, b) => {
 // ---------------------------------------------------------------------------
 function buildCatalog() {
   const c = {};
-  const patterns = [...PLAYBOOKS, ...Object.values(RULE_PATTERNS), SUSPICIOUS_PATTERN, CAUTION_PATTERN, SAFE_PATTERN];
+  const patterns = [...PLAYBOOKS, ...Object.values(RULE_PATTERNS), SUSPICIOUS_PATTERN, CAUTION_PATTERN, GENUINE_PATTERN, SAFE_PATTERN];
   for (const p of patterns) {
     c[`warning.${p.id}`] = { en: p.warning.en, 'hi-Latn': p.warning.hi, hi: WARNINGS_DEV[p.id] };
     p.doNotRules.en.forEach((en, i) => {
@@ -136,6 +137,11 @@ function buildCatalog() {
   for (const [id, cat] of Object.entries(CATEGORIES)) {
     c[`category.${id}`] = { en: cat.label.en, 'hi-Latn': cat.label.hi, hi: CATEGORY_DEV[id] };
   }
+  c['reason.genuine'] = {
+    en: 'Sounds genuine: in person, or through an official channel',
+    'hi-Latn': 'Asli lagta hai: saamne se, ya official tareeke se',
+    hi: 'असली लगता है: सामने से, या आधिकारिक तरीके से',
+  };
   c['reason.signature'] = { en: 'Matches the known "{title}" pattern', 'hi-Latn': 'Yeh "{title}" ka jaana-pehchaana tareeka hai', hi: 'यह "{title}" का जाना-पहचाना तरीका है' };
 
   c['followup.lead.first'] = {

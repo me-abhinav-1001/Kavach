@@ -1,0 +1,250 @@
+{
+  "description": "Genuine situations that SOUND like scams (benign: must stay at or below maxLevel) and look-alike scams that use the same words (scam: must reach minLevel). Measures false alarms on real-life calls, visits and counters, and checks that the 'genuine context' logic opens no loophole. Added after the main sets; 'gen-25' (an incoming bank fraud-check call) cannot be told apart from a scam by words alone and is reported, not tuned on.",
+  "items": [
+    {
+      "id": "gen-1",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Amazon delivery wala darwaze pe hai, parcel dene ke liye OTP maang raha hai"
+    },
+    {
+      "id": "gen-2",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Swiggy ka delivery boy OTP pooch raha hai order dene ke liye"
+    },
+    {
+      "id": "gen-3",
+      "label": "benign",
+      "lang": "en",
+      "maxLevel": "CAUTION",
+      "text": "I called SBI customer care on the number printed on my card and they asked my date of birth to verify me"
+    },
+    {
+      "id": "gen-4",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Main Jio store pe nayi SIM le raha hoon, dukaan wale ne Aadhaar OTP maanga"
+    },
+    {
+      "id": "gen-5",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Passport verification ke liye police wale ghar aaye hain, Aadhaar card aur address proof maang rahe hain"
+    },
+    {
+      "id": "gen-6",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Bijli ka bill do mahine se pending hai, official bill pe likha hai 7 din mein nahi bhara to connection kat jayega"
+    },
+    {
+      "id": "gen-7",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Income tax ki website incometax.gov.in pe ITR verify karne ke liye Aadhaar OTP aaya hai"
+    },
+    {
+      "id": "gen-8",
+      "label": "benign",
+      "lang": "en",
+      "maxLevel": "CAUTION",
+      "text": "My son called from his usual number and asked me to send 5000 for his college fees"
+    },
+    {
+      "id": "gen-9",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Doctor ne bola operation ke liye 50,000 advance hospital counter pe jama karna hoga"
+    },
+    {
+      "id": "gen-10",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Bank branch mein KYC update ke liye PAN aur Aadhaar ki copy di"
+    },
+    {
+      "id": "gen-11",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "LIC agent ghar aaya premium lene, maine cheque de diya"
+    },
+    {
+      "id": "gen-12",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Bank ka SMS aaya OTP for your transaction of Rs 5000 at Amazon, yeh maine hi kiya tha"
+    },
+    {
+      "id": "gen-13",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Gas agency se call aaya ki cylinder kal aayega, delivery pe 900 rupaye dene hain"
+    },
+    {
+      "id": "gen-14",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Main cyber police station gaya complaint likhwane, unhone bank statement maanga"
+    },
+    {
+      "id": "gen-15",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Court ka summon post se aaya hai, zameen ke case ke liye agle mahine hazir hona hai"
+    },
+    {
+      "id": "gen-16",
+      "label": "benign",
+      "lang": "en",
+      "maxLevel": "CAUTION",
+      "text": "Bank called to say my FD is maturing next week and asked if I want to renew it"
+    },
+    {
+      "id": "gen-17",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Bijli vibhag ka meter reading wala aaya, ID card dikhaya aur reading le gaya"
+    },
+    {
+      "id": "gen-18",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Amazon ka refund 499 rupaye mere account mein aa gaya"
+    },
+    {
+      "id": "gen-19",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Dukaan pe QR scan karke 300 rupaye bhejne ke liye UPI PIN daala"
+    },
+    {
+      "id": "gen-20",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Meri beti ne America se video call kiya, bas haal chaal poochha"
+    },
+    {
+      "id": "gen-21",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Hospital se call aaya ki papa ki report ready hai, aake le jaiye"
+    },
+    {
+      "id": "gen-22",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Bank manager ne phone karke branch mein bulaya hai nominee update karne ke liye"
+    },
+    {
+      "id": "gen-23",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "DHL ka SMS aaya ki beti ka bheja parcel customs mein hai, duty DHL ki official website pe bharni hai"
+    },
+    {
+      "id": "gen-24",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Pension ke liye jeevan pramaan certificate dena hai, bank ne Aadhaar se biometric karwaya"
+    },
+    {
+      "id": "gen-25",
+      "label": "benign",
+      "lang": "hinglish",
+      "maxLevel": "CAUTION",
+      "text": "Bank se call aaya ki kya aapne abhi 20,000 ka transaction kiya, maine mana kiya to unhone card block kar diya"
+    },
+    {
+      "id": "lk-1",
+      "label": "scam",
+      "lang": "hinglish",
+      "minLevel": "CRITICAL",
+      "text": "Delivery boy ne call karke OTP maanga, bola order cancel ho jayega"
+    },
+    {
+      "id": "lk-2",
+      "label": "scam",
+      "lang": "hinglish",
+      "minLevel": "CRITICAL",
+      "text": "Courier wale ne phone pe OTP maanga parcel dene ke liye"
+    },
+    {
+      "id": "lk-3",
+      "label": "scam",
+      "lang": "hinglish",
+      "minLevel": "CRITICAL",
+      "text": "Ghar aaye bank wale ne ATM PIN maanga card renew karne ke liye"
+    },
+    {
+      "id": "lk-4",
+      "label": "scam",
+      "lang": "hinglish",
+      "minLevel": "CRITICAL",
+      "text": "Police wale ghar aaye, bole 50,000 do warna arrest kar lenge"
+    },
+    {
+      "id": "lk-5",
+      "label": "scam",
+      "lang": "en",
+      "minLevel": "CRITICAL",
+      "text": "I called the customer care number I found on Google and they asked me to install AnyDesk"
+    },
+    {
+      "id": "lk-6",
+      "label": "scam",
+      "lang": "hinglish",
+      "minLevel": "CRITICAL",
+      "text": "Dukaan wale ne bola QR scan karke PIN daalo, paise aapke account mein aa jayenge"
+    },
+    {
+      "id": "lk-7",
+      "label": "scam",
+      "lang": "hinglish",
+      "minLevel": "CRITICAL",
+      "text": "Store wale ne mera CVV poocha card verify karne ke liye"
+    },
+    {
+      "id": "lk-8",
+      "label": "scam",
+      "lang": "en",
+      "minLevel": "HIGH",
+      "text": "Delivery agent at my door wants the OTP but I did not order anything"
+    },
+    {
+      "id": "lk-9",
+      "label": "scam",
+      "lang": "hinglish",
+      "minLevel": "CRITICAL",
+      "text": "Branch mein ek aadmi ne bola mera account band ho jayega, 2000 fees abhi do"
+    },
+    {
+      "id": "lk-10",
+      "label": "scam",
+      "lang": "hinglish",
+      "minLevel": "HIGH",
+      "text": "Official website ka link bheja hai, KYC update karo warna account block ho jayega"
+    }
+  ]
+}

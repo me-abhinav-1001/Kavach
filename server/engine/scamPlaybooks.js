@@ -328,6 +328,21 @@ export const CAUTION_PATTERN = {
   },
 };
 
+/** Used when the senior is dealing with someone in person or through an official channel. */
+export const GENUINE_PATTERN = {
+  id: 'GENUINE_CONTEXT',
+  title: 'Sounds Genuine — Still Double-Check',
+  titleHi: 'Asli Lagta Hai — Phir Bhi Pakka Kijiye',
+  warning: {
+    hi: 'Yeh asli baat lag rahi hai, kyunki aap saamne se ya kisi official tareeke se baat kar rahe hain. Phir bhi dhyaan rakhiye: OTP sirf saamne khade insaan ko, sirf apne mangaye kaam ke liye dijiye, phone par kabhi nahi. PIN ya CVV kabhi kisi ko mat bataiye.',
+    en: 'This sounds genuine, because you are dealing with them in person or through an official channel. Still, take care: give an OTP only to the person in front of you, only for something you asked for yourself, and never over the phone. Never share your PIN or CVV with anyone.',
+  },
+  doNotRules: {
+    hi: ['Phone par OTP mat dijiye, chahe baat asli lage', 'PIN, CVV ya password kabhi kisi ko mat bataiye', 'Shaq ho toh ID card dekhiye, ya official number par khud call kijiye'],
+    en: ['Do NOT share an OTP over the phone, even if this seems genuine', 'Do NOT share your PIN, CVV or password with anyone', 'If unsure, ask to see an ID card, or call the official number yourself'],
+  },
+};
+
 export const SAFE_PATTERN = {
   id: 'NONE',
   title: 'No Known Warning Signs',
@@ -350,7 +365,7 @@ export const PLAYBOOK_IDS = PLAYBOOKS.map((p) => p.id);
 export const getPlaybook = (id) =>
   PLAYBOOKS.find((p) => p.id === id) ??
   RULE_PATTERNS[id] ??
-  [GENERIC_LOSS_PATTERN, SUSPICIOUS_PATTERN, CAUTION_PATTERN, SAFE_PATTERN].find((p) => p.id === id) ??
+  [GENERIC_LOSS_PATTERN, SUSPICIOUS_PATTERN, CAUTION_PATTERN, GENUINE_PATTERN, SAFE_PATTERN].find((p) => p.id === id) ??
   null;
 
 function scoreTriggers(normalized, triggers) {

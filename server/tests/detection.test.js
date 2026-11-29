@@ -58,6 +58,37 @@ describe('Credential mentions: request vs question vs advice', () => {
   });
 });
 
+describe('Identity documents (PAN, Aadhaar) are not bank cards', () => {
+  const level = (t) => analyzeTranscript(t, {}).scam.riskLevel;
+  const ruleIds = (t) => analyzeTranscript(t, {}).scam.reasons.map((r) => r.id);
+
+  test('"PAN card details" is not read as bank-card details', () => {
+    const t = 'Hello, someone was asking about my PAN card details, what should I do?';
+    assert.equal(level(t), 'CAUTION');
+    assert.ok(!ruleIds(t).includes('CREDENTIAL_REQUEST'), 'the OTP/PIN/CVV rule must not fire');
+    assert.ok(ruleIds(t).includes('EXTRACTION'));
+  });
+
+  test('a stranger asking for PAN or Aadhaar is a warning sign', () => {
+    assert.equal(level('Someone asked for my PAN number on call'), 'CAUTION');
+    assert.equal(level('Someone asked my Aadhaar number'), 'CAUTION');
+  });
+
+  test('with a fake bank / police claim or a threat it is critical (fake KYC)', () => {
+    assert.equal(level('Bank wale ne PAN card ki photo maangi'), 'CRITICAL');
+    assert.equal(level('Bank se call aaya, bol rahe hain PAN card details do warna account block ho jayega'), 'CRITICAL');
+  });
+
+  test('bank cards are still critical, and ordinary mentions stay safe', () => {
+    assert.equal(level('A caller wants my card details'), 'CRITICAL');
+    assert.equal(level('Someone asked for my debit card number and CVV'), 'CRITICAL');
+    assert.equal(level('I updated my PAN card at the bank branch today'), 'SAFE');
+    assert.equal(level('Mera PAN card kho gaya hai, kya karun?'), 'SAFE');
+    assert.equal(level('Never share your Aadhaar number with strangers'), 'SAFE');
+    assert.equal(level('What PIN do you use?'), 'SAFE');
+  });
+});
+
 describe('Ordinary life is not flagged', () => {
   const benign = [
     'Dukaan wale ne bola scan karo aur pay karo',
@@ -123,6 +154,14 @@ describe('Labelled evaluation sets', () => {
     assert.equal(metrics.benign.falseAlarms, 0);
   });
 
+  test('genuine-but-scary set: real visits, counters and calls are not called a scam, look-alikes still are', () => {
+    const { metrics, rows } = runDetectionEval(fixture('detection-genuine'));
+    const failures = rows.filter((r) => !r.pass).map((r) => `${r.id}: ${r.problems.join('; ')}`);
+    assert.deepEqual(failures, []);
+    assert.equal(metrics.benign.falseAlarms, 0, 'a genuine situation was flagged HIGH or CRITICAL');
+    assert.equal(metrics.scams.missed, 0, 'a look-alike scam slipped through the genuine-context logic');
+  });
+
   test('fresh blind benchmark is reported, not tuned on', (t) => {
     const { metrics } = runDetectionEval(fixture('detection-fresh'));
     t.diagnostic(`fresh blind set (rules only): ${metrics.passed}/${metrics.total} pass, scams HIGH+ ${metrics.scams.atLeastHigh}/${metrics.scams.n}`);
@@ -154,6 +193,23 @@ describe('AI second opinion — merge policy (no network)', async () => {
     const reason = analysis.scam.reasons.find((r) => r.id === 'AI_REVIEW');
     assert.deepEqual(reason.evidence, ['card ke peeche wala number batao']);
     assert.match(reason.source.url, /rbi/);
+  });
+
+  test('genuine context (in person): the AI cannot override the OTP exemption by naming that rule', () => {
+    const door = 'Amazon delivery wala darwaze pe hai, parcel dene ke liye OTP maang raha hai';
+    const base = analyzeTranscript(door);
+    assert.equal(base.scam.riskLevel, 'CAUTION');
+    assert.equal(base.scam.id, 'GENUINE_CONTEXT');
+    const { analysis } = mergeAiAssessment(base, ai({ hardRule: 'CREDENTIAL_REQUEST', scamPattern: 'OTHER', evidence: ['OTP maang raha hai'] }));
+    assert.equal(analysis.scam.riskLevel, 'CAUTION', 'capped: the rules exempted this OTP on purpose');
+    assert.ok(!analysis.scam.rulesFired.includes('CREDENTIAL_REQUEST'));
+    assert.ok(!analysis.scam.reasons.some((r) => r.id === 'AI_REVIEW'), 'no reason that argues "scam" under a double-check verdict');
+  });
+
+  test('genuine context: the AI can still raise with a different hard rule it can quote', () => {
+    const base = analyzeTranscript('Amazon delivery wala darwaze pe hai, parcel dene ke liye OTP maang raha hai');
+    const { analysis } = mergeAiAssessment(base, ai({ hardRule: 'REMOTE_ACCESS', scamPattern: 'OTHER', evidence: ['parcel dene ke liye OTP'] }));
+    assert.equal(analysis.scam.riskLevel, 'CRITICAL');
   });
 
   test('evidence that is not in the transcript is ignored (no hallucinated verdicts)', () => {

@@ -39,8 +39,8 @@ Each rule describes something that official guidance says is always fraud.
 | Rule | Fires when | Why | Source |
 |---|---|---|---|
 | `PIN_TO_RECEIVE` | A PIN, QR scan, collect request or approval is linked to **receiving** money ("PIN daalo toh paise aayenge", "scan karke confirm karo, main 1 rupaya bhejta hoon") | A UPI PIN only ever sends money | [RBI consumer alert, 2022](https://rbi.org.in/Scripts/BS_PressReleasedisplay.aspx?prid=53185) |
-| `CREDENTIAL_REQUEST` | Someone **asks for** an OTP, PIN, CVV, password or card number/expiry (see §6) | No bank or genuine organisation asks for these | [RBI Kehta Hai](https://website.rbi.org.in/web/rbi/rbi-kehta-hai/fraud-emails-calls-and-smses/sms) |
-| `DIGITAL_ARREST` | "Digital arrest", **or** a police / CBI / ED / customs / court / RBI / TRAI official **plus** a money demand, secrecy, a video call, or an OTP/PIN | No agency arrests anyone on a video call or asks for money | [I4C / MHA advisory](https://en.wikipedia.org/wiki/Digital_arrest_scam) |
+| `CREDENTIAL_REQUEST` | Someone **asks for** an OTP, PIN, CVV, password or card number/expiry (see §6). Not an **OTP** handed over in person, such as to the delivery person at the door (see §7); a PIN, CVV or password always fires | No bank or genuine organisation asks for these | [RBI Kehta Hai](https://website.rbi.org.in/web/rbi/rbi-kehta-hai/fraud-emails-calls-and-smses/sms) |
+| `DIGITAL_ARREST` | "Digital arrest", **or** a police / CBI / ED / customs / court / RBI / TRAI official **plus** a money demand, secrecy, a video call, or an OTP/PIN. Not police **at the door** asking for documents (passport verification) with no money, threat or credential (see §7) | No agency arrests anyone on a video call or asks for money | [I4C / MHA advisory](https://en.wikipedia.org/wiki/Digital_arrest_scam) |
 | `REMOTE_ACCESS` | AnyDesk, TeamViewer, QuickSupport, RustDesk, "share your screen", an APK file | These hand the fraudster control of the phone | [RBI BE(A)WARE booklet](https://website.rbi.org.in/documents/87730/39016390/BEAWARE07032022.pdf) |
 | `SAFE_ACCOUNT` | "Safe / RBI / secure / government account" | No such account exists | I4C / MHA advisory |
 | `SECRECY_WITH_DEMAND` | "Don't tell anyone / stay on the call" **plus** a money or OTP demand | Isolating the victim is a core step of these frauds | I4C / MHA advisory |
@@ -71,6 +71,7 @@ These follow the four stages I4C describes for digital-arrest frauds (impersonat
 8. **1** category that is a behaviour (EXTRACTION, ISOLATION), or a police/CBI-type official → **CAUTION**
 9. **1** weak context sign on its own (a hospital, a video call, a bank, "tonight") → **SAFE**
 10. Nothing → **SAFE**
+11. **Genuine context** (in person, or an official channel; see §7) and no hard rule → capped at **CAUTION**, with the reply *"Sounds genuine — still double-check"*. A scam's signature phrase then lifts the level only to CAUTION, and the AI review cannot raise it further without naming a hard rule the context does not exempt.
 
 **Scam-type rules.** A scam type is named when its trigger phrases score **≥ 4**. Trigger weights are 5 = signature phrase, 3 = strong, 2 = supporting, 1 = weak, and each phrase counts once. A **signature phrase** (weight 5, e.g. "digital arrest", "KBC lottery", "AnyDesk", "update KYC") lifts the level to at least **HIGH** on its own. CRITICAL only ever comes from §3 and §5, never from keyword totals.
 
@@ -85,6 +86,10 @@ Most sentences that mention an OTP are harmless. Each mention is classified from
 | **advice** (a warning) | "OTP kisi ko mat batana", "never share your OTP" | nothing |
 | **mention** | "mera OTP nahi aa raha", "I need to change my PIN" | nothing |
 
+**Identity documents.** "PAN card details", "Aadhaar number" or "voter ID" are not bank-card details, so they never fire `CREDENTIAL_REQUEST`. A stranger asking for them is an EXTRACTION sign: CAUTION on its own, CRITICAL with a bank or police claim or a threat (the fake-KYC pattern). The same request / question / advice reading applies ("PAN details do", "should I give my Aadhaar number?", "never share your Aadhaar").
+
+**Hindi "do" (give).** Straight after the item or an amount it is a request ("OTP do", "PAN details do", "50,000 do", "fees abhi do"), but not in "do you…", "do not…" or "do baar" (twice).
+
 Details that matter: first-person subjects ("I need", "mujhe chahiye") are not requests. Possessives ("*mera* PIN") don't change who is asking. Negations are compared on the raw word, so "naya" (new) is never read as "na" (not).
 
 ## 7. What Kavach treats as normal
@@ -98,6 +103,7 @@ Kavach stays at SAFE or CAUTION for these. They're all covered by the evaluation
 - Visiting a police station or bank branch; a branch asking for KYC documents in person
 - A family member calling from their usual number; video calls with grandchildren
 - Delivery, gas-cylinder or pharmacy calls with no payment demand; asking about a refund *status*; TV shows ("is KBC on tonight?")
+- **Genuine context** (CAUTION, *"Sounds genuine — still double-check"*): an OTP handed to the delivery person **at the door** or at a **shop counter** the senior is standing at; police **at the door** for passport verification; KYC **at the bank branch**; a notice **by post** or a payment on an **official website**. Phrases recognised: "darwaze pe", "dukaan pe", "counter pe", "branch mein", "ghar aaye, ID card dikhaya", "parcel dene ke liye", "official website", "by post", "the number printed on my card". The context is cancelled by any money or fee demand, threat, secrecy, prize, link, app, "safe account", digital-arrest wording, a PIN / CVV / password request, any phone call or message (for "in person"), "I did not order anything", or a number found on Google or in an SMS. Results in §10.
 
 ## 8. Has money already been lost?
 
@@ -139,7 +145,7 @@ Three hand-labelled sets of Hinglish, Devanagari Hindi and English. Scams must r
 
 The measured results are in the next section.
 
-**Limitations.** About 140 sentences is a small sample. I (the developer) wrote them rather than collecting them from real victims. Regional languages other than Hindi are not evaluated yet. They will go through Sarvam translation, then this engine and the AI model.
+**Limitations.** About 175 sentences is a small sample. I (the developer) wrote them rather than collecting them from real victims. Regional languages other than Hindi are not evaluated yet. They will go through Sarvam translation, then this engine and the AI model.
 
 ### Genuine situations that sound like scams
 

@@ -8,6 +8,34 @@ Kavach is a one-screen, one-button **voice bodyguard for Indian senior citizens*
 docker compose up --build        # → http://localhost:3000   (no .env, no API keys needed)
 ```
 
+**Live demo:** https://kavach-w378.onrender.com (full cloud voice and AI review) · **Demo video:** https://youtu.be/EoZL5ePb414
+
+---
+
+## For judges: run it in 3 steps
+
+**You need:** Docker Desktop (or Docker Engine with Compose v2) and Git. No `.env` file and no API keys.
+
+```bash
+git clone https://github.com/me-abhinav-1001/Kavach.git
+cd Kavach
+docker compose up --build
+```
+
+1. The first build takes **2–4 minutes** (it builds the React app and installs the server). Wait for: `[Kavach] listening on http://localhost:3000 — Zero-Key Local Voice Mode`
+2. Open **http://localhost:3000** in **Chrome or Edge** (any browser works; these two also give voice input). The main screen shows a large red microphone button. *About Kavach* in the menu (☰) shows the active mode.
+3. Try it without a microphone: open **"Try demo voice scenarios"** and play ① and ② (red scam warnings), then ③ and ④ (money lost → the 1930 Freeze Packet). Details in [Test both flows in 60 seconds](#test-both-flows-in-60-seconds).
+
+**Check it is healthy:** `curl http://localhost:3000/api/health` → `"status":"ok","mode":"local_fallback"`.
+
+**Without keys, by design:** scam detection, both flows, the 1930 packet, WhatsApp alerts and all 12 interface languages work fully. Voice uses the browser's own speech (Hindi and English); the 11-language cloud voice and the AI second opinion need keys, and the app says so ("Cloud AI key not set — running Local Voice Mode").
+
+**If something goes wrong:**
+- *Port 3000 is already in use:* stop the other app, or run `docker compose down` in an older copy of this project.
+- *An old version appears:* make sure you ran `docker compose up --build` (with `--build`).
+- *The microphone does nothing:* allow microphone access for `localhost` in the browser, or use the demo scenarios and the text box.
+- *To stop:* press Ctrl+C, then `docker compose down` (add `-v` to also delete the saved data).
+
 ---
 
 ## The problem
@@ -50,7 +78,7 @@ The senior adds up to **3 SOS contacts** (son, daughter, neighbour — one is th
 |---|---|---|
 | **Hindi** | Devanagari (default), or Hinglish with a toggle — both hand-written | Spoken from Devanagari text |
 | **English** | ✓ | ✓ |
-| **Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia** | Translated by meaning with Claude Opus, written fully in each language's own script, and **committed** (`client/src/i18n/*.json`), so it works offline | Every fixed reply sentence is in a catalog with placeholders (`server/i18n/catalog.js`); regional versions are committed (`server/i18n/regional/*.json`). Bulbul v3 voices with a Sarvam key. |
+| **Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia** | Translated by meaning with Claude Opus, written fully in each language's own script, and **committed** (`client/src/i18n/*.json`), so it works offline | Every fixed reply sentence is in a catalog with placeholders (`server/i18n/catalog.js`); regional versions are committed (`server/i18n/regional/*.json`). Sarvam Bulbul voices with a Sarvam key. |
 
 The regional text is **marked as machine-translated** and should be reviewed by native speakers. The app says so under *About Kavach*. Regenerate after changing English text with `npm run i18n:translate` (needs `ANTHROPIC_API_KEY`; it is resumable). Each string is sent with where it appears and the hand-written Hindi version as a reference, and is checked for intact placeholders and for stray English words in English letters. The test suite enforces the same script check.
 
@@ -65,7 +93,7 @@ The app **always boots fully working with zero keys**; *About Kavach* (in the me
 | Speech → text | Browser Web Speech API (Hindi / English) + text box + demo scenarios | **Sarvam Saaras v4 real-time** streaming via Kavach's WebSocket relay, automatic language detection (11 languages) |
 | Understanding | Rule engine with 7 RBI / I4C hard rules (`server/engine/`), see [docs/DETECTION.md](docs/DETECTION.md) | Same rules **plus an AI second opinion**: Claude Sonnet 5.5, with Sarvam-105B as fallback. The AI can only *raise* a verdict, with quotes verified against the transcript. |
 | Replies | Catalog in 12 display languages | Same, with live Mayura translation filling any gaps |
-| Text → speech | Browser voice (Hindi read from Devanagari) | **Sarvam Bulbul v3**, streamed MP3 (≈0.5–1 s to first sound) |
+| Text → speech | Browser voice (Hindi read from Devanagari) | **Sarvam Bulbul** (v4 Flash for Hindi, v3 for the other languages), streamed MP3 (≈0.3–0.5 s to first sound) |
 
 **Fallbacks everywhere:** every Sarvam call has an 8-second timeout and a circuit breaker; AI review has a 5-second limit. Any failure falls back to the browser and the rules, so a senior never waits on a dead API.
 
@@ -83,14 +111,17 @@ docker compose up --build
 Browser (React 18 + Vite + Tailwind, mobile-first)          Node 20 + Express, single container, port 3000
 ┌──────────────────────────────────────────┐     /api/*     ┌──────────────────────────────────────────────┐
 │ VoiceConsole  (112px mic, waveform, text)│ ─────────────▶ │ index.js     routes + static client/dist     │
-│ useVoiceIO    (Web Speech / MediaRecorder│                │ engine/                                      │
+│ useVoiceIO    (Web Speech / AudioWorklet │                │ engine/                                      │
 │               + speechSynthesis / Bulbul)│                │  hinglishParser  numbers, self-corrections,  │
 │ VerdictCard   Flow A  RED/AMBER/GREEN    │                │                  bank/UPI/time/UTR entities  │
-│ FollowUpCard  Flow B  slot pills + 1 Q   │ ◀───────────── │  scamPlaybooks   10 weighted bilingual sigs  │
+│ FollowUpCard  Flow B  slot pills + 1 Q   │ ◀───────────── │  riskEngine      7 hard rules, 6 signs,      │
+│                                          │                │                  genuine context, levels     │
+│                                          │                │  scamPlaybooks   10 weighted bilingual sigs  │
 │ FreezePacket  timer · 1930 · NCRP · RBI  │   JSON (one    │  localAnalyzer   intent + risk + cloud guard │
-│ DemoPresets · FamilyDrawer · HeaderBar   │   contract)    │  sessionManager  multi-turn slot filling     │
+│ DemoPresets · SettingsDrawer · HeaderBar │   contract)    │  sessionManager  multi-turn slot filling     │
 └──────────────────────────────────────────┘                │  packetBuilder   1930 / NCRP / RBI / wa.me   │
                                                             │ adapters/sarvamAdapter  STT·LLM·TTS+breaker  │
+                                                            │ adapters/aiReviewer  Claude / Sarvam-105B    │
                                                             │ store/db.js   server/data/store.json (atomic)│
                                                             └──────────────────────────────────────────────┘
 ```
@@ -104,14 +135,14 @@ Browser (React 18 + Vite + Tailwind, mobile-first)          Node 20 + Express, s
 - **Pauses that suit older speakers:** Sarvam's VAD ends a sentence after 1.2 s of silence. Kavach then waits **0.5 s** after a complete sentence, or **1.5 s** if it trails off ("…aur", "…matlab", a comma), so a senior thinking mid-sentence is never cut off. Tapping the mic ends the turn at once, and soft chimes mark listening on and off.
 - **Answers in the senior's language:** for the 9 regional languages, Sarvam **Mayura** translates the words into English for the rule engine, Claude reviews the original words, and any reply text not in the committed catalog (such as the AI's reason) is translated back with Mayura's formal mode, which keeps it in the language's own script. Replies are spoken by **Bulbul**: Hindi uses the newer **v4 Flash** voice `sanchita_hi_assistant` (chosen by ear for natural question intonation), the other languages Sarvam's recommended **v3** voice, all at their natural pace, one streamed request per reply so the intonation stays continuous. Brand names written in English letters get a pronunciation rule before they are spoken ("PhonePe" is voiced as "Phone Pay"; the screen keeps the real spelling), and a test fails if a new one has no rule.
 - **Family WhatsApp alerts in the senior's language:** the SOS and the scam-in-progress alert are written in the language the senior is using, with an English heading and English labels on each fact, so whoever calls 1930 or the bank can read them out.
-- **Fast replies:** the voice is **streamed** (MP3 starts playing while it's still being generated), the first sentence is spoken on its own, and fixed sentences are cached. Measured with real audio from the end of the sentence to the first sound: Hindi **1.0 s** the first time and **0.5 s** after that; Tamil **2.6 s** the first time (translation in and out) and **0.6 s** after that.
+- **Fast replies:** the voice is **streamed** (MP3 starts playing while it's still being generated) in one request per reply, and fixed sentences are cached. Measured with real audio from the end of the sentence to the first sound: Hindi **1.0 s** the first time and **0.5 s** after that; Tamil **2.6 s** the first time (translation in and out) and **0.6 s** after that.
 - **Hands-free follow-ups:** in the money-lost flow, Kavach asks its question aloud and then listens again by itself. If the AI review takes more than about 1.3 s, Kavach says "ek second, main dhyaan se jaanch rahi hoon" so the senior is never left in silence.
 - **Safety warnings can't be talked over:** they can be stopped with a deliberate tap, but not by background noise or the TV.
 - **Graceful fallbacks:** if streaming fails, the browser's own speech recognition takes over; if the cloud voice fails, the browser voice speaks. Without any keys, the whole app runs on the browser's speech features.
 
 ### How flagging works
 
-Kavach separates *how dangerous* from *which scam*. Danger comes from warning-sign categories (impersonation, threats, secrecy, demands, channel, lures) plus **hard rules** that cite official sources. Examples: a UPI PIN is never needed to receive money (RBI); no agency arrests anyone on a video call (I4C). Every verdict shows the reasons and the exact words heard. Full thresholds, the list of what counts as normal, the RBI-accurate bank email, and honest evaluation numbers (including a blind test set) are in **[docs/DETECTION.md](docs/DETECTION.md)**.
+Kavach separates *how dangerous* from *which scam*. Danger comes from warning-sign categories (impersonation, threats, secrecy, demands, channel, lures) plus **hard rules** that cite official sources. Examples: a UPI PIN is never needed to receive money (RBI); no agency arrests anyone on a video call (I4C). Every verdict shows the reasons and the exact words heard. Kavach also avoids false alarms on real situations: an OTP handed to the delivery person at the door, or police at the door for passport checks, gets *"Sounds genuine — still double-check"* instead of a scam warning, while the same words on a phone call stay CRITICAL. Full thresholds, the list of what counts as normal, the RBI-accurate bank email, and honest evaluation numbers (including a blind test set) are in **[docs/DETECTION.md](docs/DETECTION.md)**.
 
 ### Engine highlights
 - **Indian numbers:** `18,500`, `₹1,50,000`, `18k`, `1.5 lakh`, `dedh sau` → 150, `dhai sau` → 250, `pachaas hazaar` → 50 000, `2 lakh 50 hazaar`, Devanagari digits and words. Phone numbers, OTPs and "10 minute" are never mistaken for money.
@@ -132,7 +163,7 @@ Kavach separates *how dangerous* from *which scam*. Danger comes from warning-si
 | POST | `/api/demo-data`, `/api/reset` | Load a demo family and cases · remove all data |
 | POST | `/api/analyze` | `{ sessionId?, transcript, language, displayLanguage?, forceFlow?, skipFollowUp? }` → verdict / follow-up / `actionPacket`, rendered in `displayLanguage`, with `speech: { text, lang }` for the voice |
 | WS | `/api/stt/stream` | Real-time speech-to-text relay (PCM16 16 kHz in; `partial` / `final` with detected language out) |
-| GET | `/api/tts/stream?text=&language=` | Streamed MP3 voice (Bulbul v3) |
+| GET | `/api/tts/stream?text=&language=` | Streamed MP3 voice (Sarvam Bulbul) |
 | POST | `/api/tts`, `/api/stt` | Whole-clip voice / speech (fallbacks); return `local_fallback` without a key |
 | POST | `/api/relocalize` | `{ sessionId, displayLanguage }` → the latest reply of a conversation in another language (no new turn); also restores the case after a page refresh |
 | PUT | `/api/family-contact` | Older single-contact form: sets the primary SOS contact |
@@ -145,7 +176,7 @@ Every request may carry an **`X-Kavach-Device`** header: a random key the browse
 
 The live link runs **the same Docker image** as `docker compose up`, using [`render.yaml`](render.yaml):
 
-1. On [render.com](https://render.com), choose **New → Blueprint** and pick this repository.
+1. On [render.com](https://render.com), choose **New → Blueprint** and pick this repository. (The Blueprint uses a paid plan; for the free plan choose **New → Web Service**, pick the repository, set *Runtime* to Docker and *Dockerfile Path* to `./Dockerfile`, and add the keys under *Environment*. The current live link runs this way.)
 2. When asked, paste `SARVAM_API_KEY` and `ANTHROPIC_API_KEY`. They are stored only in Render's dashboard, never in the repo. Both are optional: without them the live link runs in Zero-Key Local Mode.
 3. Render builds the Dockerfile, checks `/api/health`, and gives an `https://…onrender.com` link. HTTPS is required for the microphone on phones.
 
@@ -158,8 +189,8 @@ The live link runs **the same Docker image** as `docker compose up`, using [`ren
 
 ```bash
 npm run install:all      # server + client deps
-npm test                 # 140+ tests: parser, self-correction, risk rules, flows, languages, voice relay, API, evaluation gates
-npm run eval:detection   # detection accuracy report on the labelled set
+npm test                 # 162 tests: parser, self-correction, risk rules, genuine context, flows, languages, pronunciation, voice relay, API, evaluation gates
+npm run eval:detection   # detection accuracy report (add --set heldout | fresh | genuine | all for the other labelled sets)
 npm run build && npm start   # → http://localhost:3000
 # or hot reload:  npm run dev:server   +   npm run dev:client  (Vite on :5173, proxies /api)
 ```
@@ -167,7 +198,7 @@ npm run build && npm start   # → http://localhost:3000
 Requirements: Node ≥ 20.12. Rename the product with `APP_NAME` (server) and `client/src/config.js`.
 
 ## Security & privacy
-- No secrets are committed: `.env` is git- and docker-ignored, and `.env.example` documents the only optional key.
+- No secrets are committed: `.env` is git- and docker-ignored, and `.env.example` documents the optional keys (blank by default).
 - Data stays on your machine in `server/data/store.json`. Without a Sarvam key, **no audio or text ever leaves the device/server**. The browser's own speech service may still process audio, depending on the browser.
 - **No login, but private per device.** Each browser has its own space, identified by a random key it keeps in local storage. A private window or cleared browser data starts a fresh, empty Kavach. This is convenience, not strong authentication: a real launch would add phone-number OTP login and a family link so a son or daughter can set up a parent's Kavach.
 - Kavach is an assistant, not the police or a bank. In any emergency, **call 1930** or report at **cybercrime.gov.in**.

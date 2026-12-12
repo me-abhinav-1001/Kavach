@@ -54,6 +54,14 @@ When an Indian senior gets a *"Digital Arrest"* video call from "Mumbai Police",
 | Kavach does | Checks for warning signs with **7 hard rules backed by RBI / I4C guidance** and names 10 Indian scam types, then shows a **RED / AMBER / BLUE / GREEN** card that explains *why*, and speaks a calm warning ("Rukiye! Yeh 100% nakli call hai…") with 3 "Do NOT" rules | Understands panicked Hinglish **including self-corrections**, then asks **one calm question at a time** for the missing 1930 facts |
 | One tap | WhatsApp the family · **"I Already Sent Money"** (switches to Flow B and keeps the scam type + amount) | **Golden-Hour Freeze Packet**: live 60-min countdown · 3-line 1930 script (read-aloud + `tel:1930`) · NCRP case summary (copy) · RBI zero-liability bank email (`mailto:`) · WhatsApp SOS to son/daughter |
 
+**Three more ways Kavach protects:**
+
+| | What it does |
+|---|---|
+| **Live Guard** (speakerphone) | The senior puts a suspicious call on speaker and taps *"Call on speaker? Let Kavach listen"*. Kavach listens to the **caller's own words**, checks every sentence against the call so far, and the moment a hard rule fires it sounds an alarm, vibrates and says *"Rukiye! Abhi phone kaat dijiye"* in the senior's language, then shows the full verdict. The caller cannot talk it down ("this call is safe" changes nothing), Kavach mutes itself while speaking, and nothing is recorded or stored. *Try a demo call* plays a scripted "Mumbai Police" call with no microphone. |
+| **"I already did it — now what?"** | On every warning: *I shared an OTP · entered my PIN · gave card number / CVV · installed an app · opened a link · shared Aadhaar / PAN*. One tap (or just saying *"maine OTP bata diya"*) gives three calm, hand-written steps in the senior's language, read aloud, with 1930 one tap away. The steps name only contacts a scammer cannot fake: the number on the senior's own card, 1930, UIDAI 1947, Sanchar Saathi. |
+| **Installable app** | *Add to home screen* on Android or iPhone with Kavach's own icon; opens instantly, and offline it still says "call 1930". |
+
 The senior adds up to **3 SOS contacts** (son, daughter, neighbour — one is the main contact); every warning and Freeze Packet has a WhatsApp button for each of them. Every saved case appears under **Family and settings**. A fresh install starts empty; one tap loads a demo family for a quick look.
 
 ---
@@ -67,8 +75,10 @@ The senior adds up to **3 SOS contacts** (son, daughter, neighbour — one is th
    - **②** QR-code "receive money" trap → **CRITICAL**: *a UPI PIN is never needed to receive money (RBI)*.
    - **③** Electricity scam with money lost → the **"₹18,500 → ₹18,000"** correction badge, plus *one* calm question about when the money left and the scammer's number.
    - **④** The answer → the full **Freeze Packet**: a ticking Golden-Hour timer (≈50:00), the 1930 script (Devanagari / Hinglish / English), the cybercrime.gov.in summary, the bank email and the family WhatsApp alert.
-4. Tap the **language button** in the header and pick any of the **11 languages**, for example தமிழ். Run a scenario again: the interface *and* Kavach's reply switch to Tamil, **with no API key**.
-5. Or tap the mic and speak, or type in the text box (dictation apps like **Wispr Flow** work there too). With a Sarvam key, just speak in any of the 11 languages: Kavach detects it and replies in it.
+4. **Live Guard:** back on the home screen, tap **"No call right now? Try a demo call"**. A fake "Mumbai Police" call plays line by line: the panel turns amber at *"drugs in a parcel"* and red with an alarm at *"don't disconnect, don't tell anyone"*, then the full verdict appears. On a real call, tap the green card and put the call on speaker next to the laptop or a second phone.
+5. **Recovery steps:** on any red card, tap **"I shared an OTP"** (or another action) for three numbered steps, read aloud.
+6. Tap the **language button** in the header and pick any of the **11 languages**, for example தமிழ். Run a scenario again: the interface *and* Kavach's reply switch to Tamil, **with no API key**.
+7. Or tap the mic and speak, or type in the text box (dictation apps like **Wispr Flow** work there too). With a Sarvam key, just speak in any of the 11 languages: Kavach detects it and replies in it.
 
 ---
 
@@ -91,11 +101,11 @@ The app **always boots fully working with zero keys**; *About Kavach* (in the me
 | Stage | **Zero-key** (default) | **With `SARVAM_API_KEY` / `ANTHROPIC_API_KEY`** |
 |---|---|---|
 | Speech → text | Browser Web Speech API (Hindi / English) + text box + demo scenarios | **Sarvam Saaras v4 real-time** streaming via Kavach's WebSocket relay, automatic language detection (11 languages) |
-| Understanding | Rule engine with 7 RBI / I4C hard rules (`server/engine/`), see [docs/DETECTION.md](docs/DETECTION.md) | Same rules **plus an AI second opinion**: Claude Sonnet 5.5, with Sarvam-105B as fallback. The AI can only *raise* a verdict, with quotes verified against the transcript. |
+| Understanding | Rule engine with 7 RBI / I4C hard rules (`server/engine/`), see [docs/DETECTION.md](docs/DETECTION.md) | Same rules **plus an AI second opinion**: Claude Sonnet 5.5, with Sarvam-105B racing in if Claude is slow. The AI can only *raise* a verdict, with quotes verified against the transcript. |
 | Replies | Catalog in 12 display languages | Same, with live Mayura translation filling any gaps |
 | Text → speech | Browser voice (Hindi read from Devanagari) | **Sarvam Bulbul** (v4 Flash for Hindi, v3 for the other languages), streamed MP3 (≈0.3–0.5 s to first sound) |
 
-**Fallbacks everywhere:** every Sarvam call has an 8-second timeout and a circuit breaker; AI review has a 5-second limit. Any failure falls back to the browser and the rules, so a senior never waits on a dead API.
+**Fallbacks everywhere:** every Sarvam call has an 8-second timeout and a circuit breaker. The AI review is a **hedged race**: Claude answers alone when it is quick; if it has not answered by 2.5 s, Sarvam-105B starts in parallel, Claude is still preferred until 4 s, and then whichever valid answer exists wins (worst case ≈ 4 s instead of two timeouts back to back). Any failure falls back to the browser and the rules, so a senior never waits on a dead API.
 
 To enable the cloud features:
 ```bash
@@ -165,6 +175,8 @@ Kavach separates *how dangerous* from *which scam*. Danger comes from warning-si
 | WS | `/api/stt/stream` | Real-time speech-to-text relay (PCM16 16 kHz in; `partial` / `final` with detected language out) |
 | GET | `/api/tts/stream?text=&language=` | Streamed MP3 voice (Sarvam Bulbul) |
 | POST | `/api/tts`, `/api/stt` | Whole-clip voice / speech (fallbacks); return `local_fallback` without a key |
+| POST | `/api/guard` | Live Guard: `{ sentence, previous[], language, displayLanguage }` → `{ level, patternId, title, alert: { text, lang } \| null }`. Rules only, nothing stored |
+| POST | `/api/recovery` | `{ action, sessionId?, displayLanguage }` → recovery steps for something already done (`OTP_SHARED`, `PIN_SHARED`, `CARD_SHARED`, `APP_INSTALLED`, `LINK_CLICKED`, `ID_SHARED`) and the text to speak |
 | POST | `/api/relocalize` | `{ sessionId, displayLanguage }` → the latest reply of a conversation in another language (no new turn); also restores the case after a page refresh |
 | PUT | `/api/family-contact` | Older single-contact form: sets the primary SOS contact |
 
@@ -181,7 +193,7 @@ The live link runs **the same Docker image** as `docker compose up`, using [`ren
 3. Render builds the Dockerfile, checks `/api/health`, and gives an `https://…onrender.com` link. HTTPS is required for the microphone on phones.
 
 **Protection for a public link** ([`server/security/limits.js`](server/security/limits.js)):
-- **Per-visitor rate limits.** Analysis 30/min, voice 90/min, speech upload 20/min, data changes 30/min, and at most 2 live-speech connections per visitor. Above that, the server answers HTTP 429 with *"please wait a minute — in an emergency call 1930"*.
+- **Per-visitor rate limits.** Analysis 30/min, Live Guard checks 120/min, voice 90/min, speech upload 20/min, data changes 30/min, and at most 2 live-speech connections per visitor. Above that, the server answers HTTP 429 with *"please wait a minute — in an emergency call 1930"*.
 - **Daily cloud budget.** `CLOUD_DAILY_LIMIT` (default 3000) caps the paid Claude and Sarvam calls across all visitors each day. After that, Kavach **does not fail**: it switches to its own rules and the browser's voice (Zero-Key Local Mode) until the next day.
 - **Private spaces per device** (see above). Turn limits off for local load tests with `RATE_LIMITS=off`.
 
@@ -189,7 +201,7 @@ The live link runs **the same Docker image** as `docker compose up`, using [`ren
 
 ```bash
 npm run install:all      # server + client deps
-npm test                 # 162 tests: parser, self-correction, risk rules, genuine context, flows, languages, pronunciation, voice relay, API, evaluation gates
+npm test                 # 194 tests: parser, self-correction, risk rules, genuine context, recovery steps, Live Guard, flows, languages, pronunciation, voice relay, hedged AI review, API, evaluation gates
 npm run eval:detection   # detection accuracy report (add --set heldout | fresh | genuine | all for the other labelled sets)
 npm run build && npm start   # → http://localhost:3000
 # or hot reload:  npm run dev:server   +   npm run dev:client  (Vite on :5173, proxies /api)

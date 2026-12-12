@@ -209,5 +209,20 @@
   "links.DANGEROUS": "Nakli link",
   "links.SUSPICIOUS": "Shaq wala link",
   "links.OFFICIAL": "Asli address",
-  "links.UNKNOWN": "Anjaan site — saavdhaan"
+  "links.UNKNOWN": "Anjaan site — saavdhaan",
+  "msg.quickTitle": "Message ya screenshot jaanchiye",
+  "msg.quickBody": "SMS ya WhatsApp message chipkaiye, ya screenshot chuniye",
+  "msg.title": "Message jaanchiye",
+  "msg.paste": "Message yahan chipkaiye ya likhiye",
+  "msg.check": "Yeh message jaanchiye",
+  "msg.or": "ya",
+  "msg.upload": "Screenshot chuniye",
+  "msg.reading": "Screenshot padh rahe hain…",
+  "msg.needsKey": "Screenshot padhne ke liye cloud AI chahiye. Kripya message ka text chipkaiye.",
+  "msg.notMessage": "Yeh message jaisa nahi lag raha. Kripya SMS ya WhatsApp message ka screenshot chuniye.",
+  "msg.unreadable": "Yeh screenshot padha nahi ja saka. Kripya message ka text chipkaiye.",
+  "msg.tooLarge": "Yeh photo bahut badi hai (zyada se zyada 5 MB).",
+  "msg.back": "Peeche",
+  "msg.shareTip": "Salaah: Kavach home screen par ho toh WhatsApp ya Messages mein Share dabakar Kavach chuniye.",
+  "result.messageChecked": "Jaancha gaya message"
 }

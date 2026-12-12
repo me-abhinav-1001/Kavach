@@ -18,6 +18,7 @@ import { createTranslator, isRegional } from './adapters/translator.js';
 import { attachSttProxy } from './realtime/sttProxy.js';
 import { localizeRecovery, localizeTurn } from './i18n/localize.js';
 import { detectRecoveryActions, RECOVERY_IDS } from './engine/recovery.js';
+import { createMessageReader, IMAGE_TYPES, MAX_IMAGE_BYTES } from './adapters/messageReader.js';
 import { renderEntry, toDisplayCode, toSpeechLanguage } from './i18n/catalog.js';
 
 /** Scripts of the 9 regional languages (Bengali … Malayalam). Devanagari is read by the romanizer. */
@@ -67,6 +68,12 @@ export function createApp(deps = {}) {
     cloudBudget,
   );
   const voiceAvailable = () => sarvam.status().available && cloudBudget.take();
+  // Screenshot reader (Claude vision): transcribes a message; the verdict comes from the usual pipeline.
+  const messageReader = budgeted(
+    deps.messageReader !== undefined ? deps.messageReader : createMessageReader({ apiKey: config.ai.anthropicKey, model: config.ai.claudeModel }),
+    'read',
+    cloudBudget,
+  );
 
   const app = express();
   app.locals.sarvam = sarvam;
@@ -80,7 +87,8 @@ export function createApp(deps = {}) {
     app.use('/api/analyze', rateLimit({ max: 30 }));
     app.use('/api/relocalize', rateLimit({ max: 30 }));
     app.use('/api/stt', rateLimit({ max: 20 }));
-    app.use('/api/guard', rateLimit({ max: 120 })); // one check per sentence heard during a call
+    app.use('/api/guard', rateLimit({ max: 120 }));
+    app.use('/api/read-screenshot', rateLimit({ max: 10 })); // one check per sentence heard during a call
     app.use('/api/tts', rateLimit({ max: 90 })); // also covers /api/tts/stream
     for (const p of ['/api/contacts', '/api/profile', '/api/family-contact', '/api/demo-data', '/api/reset']) {
       app.use(p, (req, res, next) => (req.method === 'GET' ? next() : writes(req, res, next)));
@@ -333,6 +341,32 @@ export function createApp(deps = {}) {
       return next(err);
     }
   });
+
+  // Screenshot of an SMS / WhatsApp message → its exact text (the client then runs /api/analyze on it).
+  const imageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_IMAGE_BYTES, files: 1 } });
+  app.post('/api/read-screenshot', (req, res, next) =>
+    imageUpload.single('image')(req, res, async (uploadErr) => {
+      try {
+        if (uploadErr) return res.status(413).json({ error: 'Image too large (max 5 MB)' });
+        if (!req.file) return res.status(400).json({ error: 'image is required' });
+        if (!IMAGE_TYPES.has(req.file.mimetype)) return res.status(415).json({ error: 'Please send a PNG, JPEG or WebP screenshot' });
+        if (!messageReader) {
+          return res.json({ mode: 'local_fallback', ok: false, reason: 'no_reader', message: 'Reading screenshots needs the cloud AI key — please type or paste the message text instead.' });
+        }
+        const r = await messageReader.read(req.file.buffer, req.file.mimetype);
+        if (!r.ok) return res.json({ ok: false, reason: 'unreadable', message: `Could not read the screenshot (${r.reason}) — please type or paste the message text instead.` });
+        if (!r.data.isMessage || !r.data.text.trim()) {
+          return res.json({ ok: false, reason: 'not_a_message', message: 'This does not look like a message. Kavach checks calls and messages for scams.' });
+        }
+        return res.json({ ok: true, text: r.data.text.trim().slice(0, 4000), sender: r.data.sender, kind: r.data.kind });
+      } catch (err) {
+        return next(err);
+      }
+    }),
+  );
+
+  // Share → Kavach normally lands in the service worker; if it was not active yet, just open the app.
+  app.post('/share-target', (_req, res) => res.redirect(303, '/?shared=1'));
 
   // Recovery steps for something the senior already did ("I shared the OTP"), tapped on the
   // verdict. Fixed, reviewed text in their language; added to the conversation if there is one.

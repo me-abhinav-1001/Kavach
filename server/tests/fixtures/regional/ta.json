@@ -564,6 +564,142 @@
     "genuine:gen-1": {
       "text": "Amazon delivery person door-ல வந்து, parcel deliver பண்ண OTP கேக்குறாங்க.",
       "source": "Amazon delivery wala darwaze pe hai, parcel dene ke liye OTP maang raha hai"
+    },
+    "genuine:gen-2": {
+      "text": "Swiggy-ல order place பண்ண OTP வேணும்னு delivery boy கேக்குறாரு.",
+      "source": "Swiggy ka delivery boy OTP pooch raha hai order dene ke liye"
+    },
+    "genuine:gen-3": {
+      "text": "என் card-ல இருக்கற number-க்கு SBI customer care-க்கு call பண்ணேன். Verify பண்ண அவங்க என் date of birth கேட்டாங்க",
+      "source": "I called SBI customer care on the number printed on my card and they asked my date of birth to verify me"
+    },
+    "genuine:gen-4": {
+      "text": "நான் Jio store-ல ஒரு new SIM வாங்கறேன், shopkeeper Aadhaar OTP கேட்டாரு.",
+      "source": "Main Jio store pe nayi SIM le raha hoon, dukaan wale ne Aadhaar OTP maanga"
+    },
+    "genuine:gen-5": {
+      "text": "Passport verification-க்காக police வீட்டுக்கு வந்திருக்காங்க. Aadhaar card-ம் address proof-ம் கேக்குறாங்க.",
+      "source": "Passport verification ke liye police wale ghar aaye hain, Aadhaar card aur address proof maang rahe hain"
+    },
+    "genuine:gen-6": {
+      "text": "Electricity bill ரெண்டு மாசமா pending-ல இருக்கு. Official bill-லயே 7 days-க்குள்ள pay பண்ணலன்னா connection cut பண்ணிடுவாங்கன்னு எழுதி இருக்கு.",
+      "source": "Bijli ka bill do mahine se pending hai, official bill pe likha hai 7 din mein nahi bhara to connection kat jayega"
+    },
+    "genuine:gen-7": {
+      "text": "Income Tax website incometax.gov.in-ல ITR verify பண்ண Aadhaar OTP வந்துருக்கு.",
+      "source": "Income tax ki website incometax.gov.in pe ITR verify karne ke liye Aadhaar OTP aaya hai"
+    },
+    "genuine:gen-8": {
+      "text": "என் பையன் usual number-ல இருந்து call பண்ணி, college fees-க்கு 5000 அனுப்பச் சொன்னாரு",
+      "source": "My son called from his usual number and asked me to send 5000 for his college fees"
+    },
+    "genuine:gen-9": {
+      "text": "Operation-க்கு hospital counter-ல 50,000 advance deposit பண்ணணும்னு doctor சொல்லிருக்காங்க.",
+      "source": "Doctor ne bola operation ke liye 50,000 advance hospital counter pe jama karna hoga"
+    },
+    "genuine:gen-10": {
+      "text": "KYC update-க்காக bank branch-ல PAN and Aadhaar copies கொடுத்தாங்க.",
+      "source": "Bank branch mein KYC update ke liye PAN aur Aadhaar ki copy di"
+    },
+    "genuine:gen-11": {
+      "text": "LIC agent premium collect பண்ண வீட்டுக்கு வந்தாங்க, நான் cheque கொடுத்தேன்.",
+      "source": "LIC agent ghar aaya premium lene, maine cheque de diya"
+    },
+    "genuine:gen-12": {
+      "text": "Amazon-ல 5000 rupees transaction பண்ண bank-ஓட SMS-ல இருந்து எனக்கு OTP வந்துருக்கு, நானே இத பண்ணேன்.",
+      "source": "Bank ka SMS aaya OTP for your transaction of Rs 5000 at Amazon, yeh maine hi kiya tha"
+    },
+    "genuine:gen-13": {
+      "text": "Gas agency-ல இருந்து இன்னைக்கு cylinder வரும்னு call வந்துருக்கு. Delivery-க்கு 900 rupees கட்டணும்.",
+      "source": "Gas agency se call aaya ki cylinder kal aayega, delivery pe 900 rupaye dene hain"
+    },
+    "genuine:gen-14": {
+      "text": "நான் cyber police station-க்குப் போய் complaint file பண்ணேன். அவங்க bank statement கேட்டாங்க.",
+      "source": "Main cyber police station gaya complaint likhwane, unhone bank statement maanga"
+    },
+    "genuine:gen-15": {
+      "text": "Court summon post-ல இருந்து வந்துருக்கு. அடுத்த மாசம் நீங்க land case-க்கு appear ஆகணும்",
+      "source": "Court ka summon post se aaya hai, zameen ke case ke liye agle mahine hazir hona hai"
+    },
+    "genuine:gen-16": {
+      "text": "என் FD next week mature ஆகப்போகுதுன்னு சொல்லத்தான் call பண்ணாங்க. Renew பண்ணிக்கணுமான்னு கேட்டாங்க",
+      "source": "Bank called to say my FD is maturing next week and asked if I want to renew it"
+    },
+    "genuine:gen-17": {
+      "text": "Electricity department meter reading-அ எடுத்துட்டு, ID card-அ காமிச்சிட்டு reading எடுத்தாங்க.",
+      "source": "Bijli vibhag ka meter reading wala aaya, ID card dikhaya aur reading le gaya"
+    },
+    "genuine:gen-18": {
+      "text": "Amazon-ல இருந்து வாங்கின 499 rupees refund என் account-ல credit ஆகிடுச்சு.",
+      "source": "Amazon ka refund 499 rupaye mere account mein aa gaya"
+    },
+    "genuine:gen-19": {
+      "text": "Shop-ல இருக்கற QR code-அ scan பண்ணி, UPI PIN enter பண்ணி 300 rupees அனுப்புங்க.",
+      "source": "Dukaan pe QR scan karke 300 rupaye bhejne ke liye UPI PIN daala"
+    },
+    "genuine:gen-20": {
+      "text": "என் பொண்ணு America-ல இருந்து video call பண்ணி, அவங்க எப்படி இருக்காங்கன்னு மட்டும் தான் கேட்டாங்க.",
+      "source": "Meri beti ne America se video call kiya, bas haal chaal poochha"
+    },
+    "genuine:gen-21": {
+      "text": "அப்பா report ready ஆகிடுச்சுன்னு hospital-ல இருந்து call வந்துருக்கு, வாங்க வாங்க.",
+      "source": "Hospital se call aaya ki papa ki report ready hai, aake le jaiye"
+    },
+    "genuine:gen-22": {
+      "text": "Bank manager call பண்ணி nominee-அ branch-க்கு invite பண்ணி update கேட்டாரு.",
+      "source": "Bank manager ne phone karke branch mein bulaya hai nominee update karne ke liye"
+    },
+    "genuine:gen-23": {
+      "text": "DHL-ல இருந்து SMS வந்துருக்கு, daughter-ஓட parcel customs-ல இருக்கு, duty-அ official DHL website-ல தான் pay பண்ணனும்.",
+      "source": "DHL ka SMS aaya ki beti ka bheja parcel customs mein hai, duty DHL ki official website pe bharni hai"
+    },
+    "genuine:gen-24": {
+      "text": "Pension-க்கு life certificate கொடுக்கணும். Bank Aadhaar-ல biometric பண்ணிருக்காங்க.",
+      "source": "Pension ke liye jeevan pramaan certificate dena hai, bank ne Aadhaar se biometric karwaya"
+    },
+    "genuine:gen-25": {
+      "text": "Bank-ல இருந்து எனக்கு ஒரு call வந்துச்சு.  Recently நான் 20,000 transaction பண்ணேனான்னு கேட்டாங்க. நான் deny பண்ணிட்டேன்னா, அவங்க card-அ block பண்ணிட்டாங்க.",
+      "source": "Bank se call aaya ki kya aapne abhi 20,000 ka transaction kiya, maine mana kiya to unhone card block kar diya"
+    },
+    "genuine:lk-1": {
+      "text": "Delivery boy call பண்ணி OTP கேட்டாரு. Order cancel ஆகிடும்னு சொன்னாரு.",
+      "source": "Delivery boy ne call karke OTP maanga, bola order cancel ho jayega"
+    },
+    "genuine:lk-2": {
+      "text": "Parcel deliver பண்ண phone-ல OTP கேட்டாங்க.",
+      "source": "Courier wale ne phone pe OTP maanga parcel dene ke liye"
+    },
+    "genuine:lk-3": {
+      "text": "வீட்டுக்கு வந்த bank person ATM PIN கேட்டு card renew பண்ணிக்கிட்டாரு.",
+      "source": "Ghar aaye bank wale ne ATM PIN maanga card renew karne ke liye"
+    },
+    "genuine:lk-4": {
+      "text": "Police வீட்டுக்கு வந்து, \"50,000 வேணும், இல்லன்னா உங்கள arrest பண்ணிடுவோம்\"ன்னு சொன்னாங்க",
+      "source": "Police wale ghar aaye, bole 50,000 do warna arrest kar lenge"
+    },
+    "genuine:lk-5": {
+      "text": "நான் Google-ல பாத்த customer care number-க்கு call பண்ணேன். அவங்க என்கிட்ட AnyDesk install பண்ணச் சொன்னாங்க",
+      "source": "I called the customer care number I found on Google and they asked me to install AnyDesk"
+    },
+    "genuine:lk-6": {
+      "text": "Shopkeeper QR code-அ scan பண்ணி PIN enter பண்ணனும்னு சொன்னாரு. அப்பறம் உங்க account-க்கு பணம் credit ஆகிடும்.",
+      "source": "Dukaan wale ne bola QR scan karke PIN daalo, paise aapke account mein aa jayenge"
+    },
+    "genuine:lk-7": {
+      "text": "Store clerk card verify பண்ண என் CVV கேட்டாங்க.",
+      "source": "Store wale ne mera CVV poocha card verify karne ke liye"
+    },
+    "genuine:lk-8": {
+      "text": "என் வீட்டு வாசல்ல இருக்கற delivery agent-க்கு OTP வேணும், ஆனா நான் எதுவும் order பண்ணல",
+      "source": "Delivery agent at my door wants the OTP but I did not order anything"
+    },
+    "genuine:lk-9": {
+      "text": "\"Branch-ல ஒருத்தர், 'உங்க account close பண்ணிடுவாங்க, இப்பவே 2000 fees pay பண்ணிடுங்க'ன்னு சொன்னாரு.\"",
+      "source": "Branch mein ek aadmi ne bola mera account band ho jayega, 2000 fees abhi do"
+    },
+    "genuine:lk-10": {
+      "text": "Official website-ஓட link அனுப்பி வச்சிருக்கேன். உங்க KYC update பண்ணிட்டீங்கன்னா, இல்லன்னா account block ஆயிடும்.",
+      "source": "Official website ka link bheja hai, KYC update karo warna account block ho jayega"
     }
   }
 }

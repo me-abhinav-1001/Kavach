@@ -10,6 +10,8 @@ import FollowUpCard from './components/FollowUpCard.jsx';
 import FreezePacket from './components/FreezePacket.jsx';
 import ActionBar from './components/ActionBar.jsx';
 import { RecoveryCard } from './components/Recovery.jsx';
+import { MessageCheckPanel, MessageEntry } from './components/MessageCheck.jsx';
+import { readSharedItem } from './lib/share.js';
 import SettingsDrawer from './components/SettingsDrawer.jsx';
 import { useVoiceIO } from './hooks/useVoiceIO.js';
 import { useLiveGuard } from './hooks/useLiveGuard.js';
@@ -62,7 +64,8 @@ export default function App() {
   const voice = useVoiceIO({ cloudMode: health?.mode === 'sarvam_cloud', t });
   const guard = useLiveGuard({ cloudMode: health?.mode === 'sarvam_cloud' });
   const [guardView, setGuardView] = useState(null);
-  const [takeover, setTakeover] = useState(null); // { title } — full-screen "HANG UP NOW" // { level, heard: [{id, text, english, level}] } while Live Guard is open
+  const [takeover, setTakeover] = useState(null);
+  const [messageView, setMessageView] = useState(null); // { initial } while "Check a message" is open // { title } — full-screen "HANG UP NOW" // { level, heard: [{id, text, english, level}] } while Live Guard is open
   const voiceRef = useRef(voice);
   voiceRef.current = voice;
   const latestResult = useRef(null);
@@ -107,7 +110,7 @@ export default function App() {
 
   /** Single entry point for speech, typed text, quick actions, presets, escalation and skip. */
   const analyze = useCallback(
-    async ({ transcript = '', shownText, forceFlow = null, skipFollowUp = false, continueSession = false, newSession = false, language, sessionId: explicitSession, fromVoice = false, heardOnCall = false }) => {
+    async ({ transcript = '', shownText, forceFlow = null, skipFollowUp = false, continueSession = false, newSession = false, language, sessionId: explicitSession, fromVoice = false, heardOnCall = false, fromMessage = false }) => {
       setBusy(true);
       setError(null);
       voice.stopSpeaking();
@@ -135,7 +138,7 @@ export default function App() {
         clearTimeout(fillerTimer);
         setRecoverySpeech(null);
         setResult(res);
-        if (transcript) setLastUtterance({ text: shownText ?? transcript, language: res.detectedLanguage, heardOnCall });
+        if (transcript) setLastUtterance({ text: shownText ?? transcript, language: res.detectedLanguage, heardOnCall, fromMessage });
         const spoken = speakReply(res);
         // Hands-free follow-up: after Kavach asks its question aloud, listen for the answer.
         if (fromVoice && res.needsFollowUp && voiceRef.current.sttEngine !== 'none') {
@@ -175,6 +178,11 @@ export default function App() {
         if (res.transcript) setLastUtterance({ text: res.transcript, language: res.detectedLanguage });
       })
       .catch(() => rememberCase(null)); // gone (e.g. data removed) → start fresh
+  }, []);
+
+  // Share → Kavach from WhatsApp / Messages (installed app): open the message check with it.
+  useEffect(() => {
+    readSharedItem().then((shared) => shared && setMessageView({ initial: shared }));
   }, []);
 
   // Switching language with a result on screen re-renders that reply in the new language.
@@ -375,11 +383,24 @@ export default function App() {
 
         {guardView && <LiveGuardPanel guard={guard} level={guardView.level} heard={guardView.heard} onStop={stopGuard} />}
 
-        {!result && !guardView && (
+        {messageView && !result && (
+          <MessageCheckPanel
+            initial={messageView.initial}
+            busy={busy}
+            onClose={() => setMessageView(null)}
+            onCheck={(text) => {
+              setMessageView(null);
+              analyze({ transcript: text, newSession: true, fromMessage: true });
+            }}
+          />
+        )}
+
+        {!result && !guardView && !messageView && (
           <div className="stagger grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
             <VoiceConsole {...consoleProps} />
             <div className="stagger space-y-5">
               <GuardEntry onStart={startGuard} onDemo={startGuardDemo} busy={busy || voice.listening} />
+              <MessageEntry onOpen={() => setMessageView({ initial: null })} busy={busy || voice.listening} />
               {!appState.setupComplete && <SetupCard onAddContact={() => setDrawer({ open: true, startWithAdd: true })} onLoadDemo={actions.loadDemo} />}
               <QuickActions onSuspicious={onMicPress} onMoneyLost={moneyLost} busy={busy || voice.listening} />
               <HowItWorks />
@@ -401,7 +422,7 @@ export default function App() {
             </span>
             <div>
               <figcaption className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
-                {lastUtterance.heardOnCall ? t('result.heardOnCall') : t('result.youSaid')}
+                {lastUtterance.heardOnCall ? t('result.heardOnCall') : lastUtterance.fromMessage ? t('result.messageChecked') : t('result.youSaid')}
                 {codeFromSpeech(lastUtterance.language) && ` · ${languageByCode(codeFromSpeech(lastUtterance.language)).native}`}
               </figcaption>
               <blockquote className="text-lg italic">“{lastUtterance.text}”</blockquote>
@@ -422,7 +443,7 @@ export default function App() {
           {result?.displayFallback && <p className="text-center text-sm text-ink-muted">{result.displayFallback}</p>}
         </div>
 
-        {!result && !guardView && <TrustStrip />}
+        {!result && !guardView && !messageView && <TrustStrip />}
 
         <DemoPresets onRun={runPreset} busy={busy || voice.listening} canContinue={Boolean(followUp)} />
 

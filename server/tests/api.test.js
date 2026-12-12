@@ -20,7 +20,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 
 async function startServer(deps) {
   // reviewer/translator: null by default — tests must never call paid APIs, even when .env has keys.
-  const app = createApp({ store: createStore({ filePath: path.join(tmpDir, `${Math.random()}.json`) }), reviewer: null, translator: null, limits: { enabled: false }, ...deps });
+  const app = createApp({ store: createStore({ filePath: path.join(tmpDir, `${Math.random()}.json`) }), reviewer: null, translator: null, messageReader: null, limits: { enabled: false }, ...deps });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });
@@ -449,6 +449,43 @@ describe('Sarvam adapter + circuit breaker', () => {
       assert.equal(degraded.status, 200);
       assert.equal(degraded.body.engineMode, 'local_fallback');
       assert.match(degraded.body.fallbackNotice, /AI review unavailable \(timed out after 5s\)/);
+    } finally {
+      await api.close();
+    }
+  });
+});
+
+describe('Screenshot reading (fake reader — no paid calls)', () => {
+  const png = () => {
+    const form = new FormData();
+    form.append('image', new Blob([Buffer.from('89504e470d0a1a0a', 'hex')], { type: 'image/png' }), 'shot.png');
+    return form;
+  };
+  test('no key → asks for the text; a message → its exact text; not a message → declined', async () => {
+    const none = await startServer({});
+    try {
+      const r = await none.call('POST', '/api/read-screenshot', png());
+      assert.equal(r.status, 200);
+      assert.equal(r.body.reason, 'no_reader');
+    } finally {
+      await none.close();
+    }
+    let reply = { isMessage: true, kind: 'sms', sender: 'VM-SBIUPD', text: 'Your account is blocked, update KYC: http://sbi-kyc-update.in' };
+    const reader = { provider: 'claude', model: 'fake', read: async () => ({ ok: true, data: reply, meta: {} }) };
+    const api = await startServer({ messageReader: reader });
+    try {
+      const ok = await api.call('POST', '/api/read-screenshot', png());
+      assert.equal(ok.body.ok, true);
+      assert.equal(ok.body.sender, 'VM-SBIUPD');
+      const verdict = await api.call('POST', '/api/analyze', { transcript: ok.body.text, displayLanguage: 'en' });
+      assert.equal(verdict.body.riskLevel, 'CRITICAL');
+      assert.equal(verdict.body.links.links[0].verdict, 'DANGEROUS');
+      reply = { isMessage: false, kind: 'other', sender: null, text: '' };
+      const code = await api.call('POST', '/api/read-screenshot', png());
+      assert.equal(code.body.reason, 'not_a_message');
+      const form = new FormData();
+      form.append('image', new Blob(['hello'], { type: 'text/plain' }), 'a.txt');
+      assert.equal((await api.call('POST', '/api/read-screenshot', form)).status, 415);
     } finally {
       await api.close();
     }

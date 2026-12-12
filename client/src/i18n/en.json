@@ -209,5 +209,20 @@
   "links.DANGEROUS": "Fake link",
   "links.SUSPICIOUS": "Suspicious link",
   "links.OFFICIAL": "Official address",
-  "links.UNKNOWN": "Unknown site — be careful"
+  "links.UNKNOWN": "Unknown site — be careful",
+  "msg.quickTitle": "Check a message or screenshot",
+  "msg.quickBody": "Paste an SMS or WhatsApp message, or choose a screenshot",
+  "msg.title": "Check a message",
+  "msg.paste": "Paste or type the message here",
+  "msg.check": "Check this message",
+  "msg.or": "or",
+  "msg.upload": "Choose a screenshot",
+  "msg.reading": "Reading the screenshot…",
+  "msg.needsKey": "Reading screenshots needs the cloud AI. Please paste the message text instead.",
+  "msg.notMessage": "This does not look like a message. Please choose a screenshot of an SMS or WhatsApp message.",
+  "msg.unreadable": "Could not read this screenshot. Please paste the message text instead.",
+  "msg.tooLarge": "This picture is too large (max 5 MB).",
+  "msg.back": "Back",
+  "msg.shareTip": "Tip: once Kavach is on your home screen, use Share in WhatsApp or Messages and choose Kavach.",
+  "result.messageChecked": "Message checked"
 }

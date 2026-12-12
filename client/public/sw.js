@@ -4,7 +4,7 @@
  *  - /api/*: never cached — every check is live.
  *  - Offline with no cached page: a tiny page that still says what matters most: call 1930.
  */
-const VERSION = 'kavach-v1';
+const VERSION = 'kavach-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/shield.svg', '/pcm-worklet.js'];
 const OFFLINE_HTML = `<!doctype html><html lang="hi"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kavach</title>
 <body style="font-family:system-ui;margin:0;padding:24px;background:#FFFDF9;color:#0f172a">
@@ -26,6 +26,27 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
+
+  // Share → Kavach: keep the shared text / screenshot for the page, then open it.
+  if (req.method === 'POST' && url.origin === self.location.origin && url.pathname === '/share-target') {
+    event.respondWith(
+      (async () => {
+        try {
+          const form = await req.formData();
+          const image = form.get('image');
+          const cache = await caches.open('kavach-share');
+          const hasImage = Boolean(image && typeof image === 'object' && image.size);
+          if (hasImage) await cache.put('/shared/image', new Response(image, { headers: { 'Content-Type': image.type || 'image/png' } }));
+          const meta = { title: form.get('title') || '', text: form.get('text') || '', url: form.get('url') || '', hasImage };
+          await cache.put('/shared/meta', new Response(JSON.stringify(meta), { headers: { 'Content-Type': 'application/json' } }));
+        } catch {
+          /* open Kavach anyway */
+        }
+        return Response.redirect('/?shared=1', 303);
+      })(),
+    );
+    return;
+  }
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   // Pages: network first (always the latest app), cached copy or the offline page as fallback.

@@ -617,3 +617,46 @@ describe('Optional sign-in + family dashboard (demo codes, no SMS)', () => {
     }
   });
 });
+
+describe('WhatsApp bot (simulated Twilio requests)', async () => {
+  const { twilioSignature, WHATSAPP_PATH } = await import('../channels/whatsapp.js');
+  const TOKEN = 'test-auth-token';
+  test('signed requests only; scam text → verdict; screenshot → read + verdict; follow-up continues the case', async () => {
+    const reader = { provider: 'claude', model: 'fake', read: async () => ({ ok: true, data: { isMessage: true, kind: 'sms', sender: 'VM-HDFC', text: 'KYC expired, update now: https://hdfcbank-netbanking-kyc.online' }, meta: {} }) };
+    const fetchImpl = async () => new Response(Buffer.from('89504e47', 'hex'));
+    const api = await startServer({ messageReader: reader, fetchImpl, config: { publicUrl: 'https://kavach.test', twilio: { accountSid: 'AC1', authToken: TOKEN } } });
+    const post = async (params, { sign = true } = {}) => {
+      const sig = twilioSignature(TOKEN, `https://kavach.test${WHATSAPP_PATH}`, params);
+      const res = await fetch(`${api.base}${WHATSAPP_PATH}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...(sign ? { 'X-Twilio-Signature': sig } : { 'X-Twilio-Signature': 'forged' }) },
+        body: new URLSearchParams(params),
+      });
+      return { status: res.status, text: await res.text() };
+    };
+    try {
+      const forged = await post({ From: 'whatsapp:+919811122233', Body: 'hi' }, { sign: false });
+      assert.equal(forged.status, 403);
+
+      const hello = await post({ From: 'whatsapp:+919811122233', Body: 'Hi' });
+      assert.match(hello.text, /<Response><Message><Body>🛡️ Kavach/);
+
+      const scam = await post({ From: 'whatsapp:+919811122233', Body: 'Bank wala OTP maang raha hai, bol raha account band ho jayega', NumMedia: '0' });
+      assert.match(scam.text, /RUKIYE — yeh DHOKHA hai/);
+      assert.match(scam.text, /1930/);
+
+      const shot = await post({ From: 'whatsapp:+919811122233', Body: '', NumMedia: '1', MediaContentType0: 'image/jpeg', MediaUrl0: 'https://api.twilio.test/media/1' });
+      assert.match(shot.text, /STOP — this is a SCAM|RUKIYE/);
+      assert.match(shot.text, /hdfcbank-netbanking-kyc\.online/);
+
+      const lost = await post({ From: 'whatsapp:+919000011111', Body: 'Mere HDFC account se 18,000 kat gaye PhonePe se' });
+      assert.match(lost.text, /🆘/);
+      const followUp = await post({ From: 'whatsapp:+919000011111', Body: '10 minute pehle, number 9876543210 tha' });
+      assert.match(followUp.text, /1930/);
+      assert.match(followUp.text, /9876543210/); // the same case: the packet has the facts from both messages
+      assert.match(followUp.text, /18,000/);
+    } finally {
+      await api.close();
+    }
+  });
+});

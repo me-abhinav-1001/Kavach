@@ -23,6 +23,7 @@ import { checkScope } from './security/scope.js';
 import { createOtpService } from './auth/otp.js';
 import { bearerToken, createFamilyHub, mountAccountRoutes } from './auth/routes.js';
 import { createPgMirror } from './store/pgMirror.js';
+import { mountWhatsApp, WHATSAPP_PATH } from './channels/whatsapp.js';
 import { createHash } from 'node:crypto';
 import { renderEntry, toDisplayCode, toSpeechLanguage } from './i18n/catalog.js';
 
@@ -65,8 +66,10 @@ export function createApp(deps = {}) {
   const sarvam = deps.sarvam ?? createSarvamAdapter(config.sarvam);
   // One private space per device (X-Kavach-Device header), each with its own conversations.
   const managers = new Map();
-  const spaceFor = (req) => {
-    const space = store.forDevice ? store.forDevice(accountSpace(req) ?? req.get('x-kavach-device')) : store;
+  const spaceFor = (req) => spaceForKey(accountSpace(req) ?? req.get('x-kavach-device'));
+  /** A space by key (device key, account space, or a WhatsApp number's space) with its conversations. */
+  const spaceForKey = (spaceKey) => {
+    const space = store.forDevice ? store.forDevice(spaceKey) : store;
     const key = space.space ?? 'default';
     let sessions = managers.get(key);
     if (!sessions) {
@@ -104,6 +107,7 @@ export function createApp(deps = {}) {
   app.disable('x-powered-by');
   if (limits.trustProxy) app.set('trust proxy', limits.trustProxy); // visitor IP behind the host's proxy
   app.use(express.json({ limit: '100kb' }));
+  app.use(WHATSAPP_PATH, express.urlencoded({ extended: false, limit: '100kb' })); // Twilio posts form data
   if (limits.enabled) {
     const writes = rateLimit({ max: 30 });
     app.use('/api', rateLimit({ max: 300 }));
@@ -112,7 +116,8 @@ export function createApp(deps = {}) {
     app.use('/api/stt', rateLimit({ max: 20 }));
     app.use('/api/guard', rateLimit({ max: 120 }));
     app.use('/api/read-screenshot', rateLimit({ max: 10 }));
-    app.use('/api/auth', rateLimit({ max: 20 })); // one check per sentence heard during a call
+    app.use('/api/auth', rateLimit({ max: 20 }));
+    app.use(WHATSAPP_PATH, rateLimit({ max: 120 })); // one check per sentence heard during a call
     app.use('/api/tts', rateLimit({ max: 90 })); // also covers /api/tts/stream
     for (const p of ['/api/contacts', '/api/profile', '/api/family-contact', '/api/demo-data', '/api/reset']) {
       app.use(p, (req, res, next) => (req.method === 'GET' ? next() : writes(req, res, next)));
@@ -192,17 +197,19 @@ export function createApp(deps = {}) {
     res.json({ state: space.reset() });
   });
 
-  app.post('/api/analyze', async (req, res, next) => {
-    try {
-      const { store: space, sessions } = spaceFor(req);
-      const body = req.body ?? {};
+  /**
+   * One turn of a case — shared by the app (/api/analyze) and the WhatsApp bot.
+   * @returns {Promise<{ status: number, body: object }>}
+   */
+  async function analyzeTurn({ store: space, sessions }, body = {}) {
+    {
       const transcript = typeof body.transcript === 'string' ? body.transcript.trim() : '';
       const forceFlow = ['emergency_loss', 'prevention'].includes(body.forceFlow) ? body.forceFlow : null;
       const skipFollowUp = body.skipFollowUp === true;
       const language = normalizeLanguage(body.language);
       const sessionId = typeof body.sessionId === 'string' && body.sessionId ? body.sessionId : undefined;
       if (!transcript && !forceFlow && !skipFollowUp) {
-        return res.status(400).json({ error: 'transcript is required' });
+        return { status: 400, body: { error: 'transcript is required' } };
       }
 
       // Regional languages: the rule engine reads an English translation; the AI reads the
@@ -222,7 +229,7 @@ export function createApp(deps = {}) {
       const clarify = CLARIFY_ANSWERS[body.clarify] ? body.clarify : null;
       if (clarify) {
         const s = sessionId ? sessions.getSession(sessionId) : null;
-        if (!s) return res.status(400).json({ error: 'clarify needs the sessionId of the case' });
+        if (!s) return { status: 400, body: { error: 'clarify needs the sessionId of the case' } };
         analysisText = [...(s.transcriptsEnglish ?? s.transcripts ?? []), CLARIFY_ANSWERS[clarify]].join('. ');
         s.clarified = true;
       }
@@ -349,7 +356,14 @@ export function createApp(deps = {}) {
         live.lastTurn = { turn: baseTurn, extra };
         space.saveSession(live);
       }
-      return res.json({ ...rest, ...extra });
+      return { status: 200, body: { ...rest, ...extra } };
+    }
+  }
+
+  app.post('/api/analyze', async (req, res, next) => {
+    try {
+      const out = await analyzeTurn(spaceFor(req), req.body ?? {});
+      return res.status(out.status).json(out.body);
     } catch (err) {
       return next(err);
     }
@@ -425,6 +439,9 @@ export function createApp(deps = {}) {
       }
     }),
   );
+
+  // Kavach on WhatsApp (Twilio webhook) — same pipeline as the app.
+  mountWhatsApp(app, { config: { ...config, ...(deps.config ?? {}) }, analyzeTurn, spaceForKey, messageReader, sarvam, voiceAvailable, fetchImpl: deps.fetchImpl });
 
   // Optional sign-in and the family dashboard (server/auth/routes.js).
   if (store.accounts) mountAccountRoutes(app, { store, otp, hub: familyHub, publicUrl: config.publicUrl });

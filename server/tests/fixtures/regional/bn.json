@@ -244,6 +244,406 @@
     "eval:ben-9": {
       "text": "Passport verification-এর জন্য police station-এ গিয়েছিলাম, সব ঠিক আছে।",
       "source": "Police station gaye the passport verification ke liye, sab theek ho gaya"
+    },
+    "eval:ben-10": {
+      "text": "আমি আমার UPI PIN change করেছি, এখন আমাকে new PIN-টা মনে রাখতে হবে।",
+      "source": "Maine apna UPI PIN badal diya hai, ab naya PIN yaad rakhna hai"
+    },
+    "eval:ben-11": {
+      "text": "Official website-এ আমার income tax refund status কীভাবে check করবো?",
+      "source": "How do I check my income tax refund status on the official website?"
+    },
+    "eval:ben-12": {
+      "text": "ও WhatsApp-এ video call করতে বলছে, ওর সাথে কথা বলার জন্য।",
+      "source": "Pota bol raha hai WhatsApp pe video call karo, usse baat karni hai"
+    },
+    "eval:ben-13": {
+      "text": "আমার ছেলে electricity bill-এর জন্য টাকা পাঠিয়েছিল, আমি official app-এ টাকা pay করেছি",
+      "source": "My son sent me money for the electricity bill, I paid it on the official app"
+    },
+    "eval:ben-14": {
+      "text": "গতকাল LIC agent, premium-এর ব্যাপারে explain করতে  বাড়িতে এসেছিলেন।",
+      "source": "Kal LIC agent ghar aaya tha premium ke baare mein samjhane"
+    },
+    "eval:ben-15": {
+      "text": "আমার branch-এর bank manager আজকে fixed deposit করতে help করেছেন",
+      "source": "The bank manager at my branch helped me open a fixed deposit today"
+    },
+    "eval:ben-16": {
+      "text": "নতুন debit card-টা পেয়েছি, ATM থেকে PIN generate করতে হবে।",
+      "source": "Mujhe naya debit card mila hai, PIN generate karna hai ATM se"
+    },
+    "eval:ben-17": {
+      "text": "Bank-এর message-গুলোতেই বলা আছে, \"আপনার OTP কখনোই share করবেন না।\"",
+      "source": "Never share your OTP with anyone, the bank says so in every message"
+    },
+    "eval:ben-18": {
+      "text": "আমার ছেলে Bangalore-এ কাজ করে, daily call করে",
+      "source": "Mera beta Bangalore mein job karta hai, roz phone karta hai"
+    },
+    "eval:ben-19": {
+      "text": "আমি online-এ electricity bill pay করে দিয়েছি",
+      "source": "मैंने बिजली का बिल ऑनलाइन भर दिया"
+    },
+    "eval:ben-20": {
+      "text": "Swiggy থেকে একটা message পেলাম, আমার order-টা delivery-র জন্য out",
+      "source": "Got a message that my Swiggy order is out for delivery"
+    },
+    "eval:ben-21": {
+      "text": "Doctor next week operation-এর date দিয়েছেন।",
+      "source": "Doctor ne operation ki date di hai agle hafte"
+    },
+    "eval:ben-22": {
+      "text": "Google Pay use করে gas bill pay করা কি safe?",
+      "source": "Is it safe to pay my gas bill using Google Pay?"
+    },
+    "eval:ben-23": {
+      "text": "আমার account-এ pension হিসেবে 25,000 rupees credit হয়েছে",
+      "source": "Mere account mein pension ke 25,000 credit ho gaye"
+    },
+    "eval:ben-24": {
+      "text": "আমি আমার net banking password change করতে চাই, safely কীভাবে করবো?",
+      "source": "I want to change my net banking password, how do I do it safely?"
+    },
+    "eval:ben-25": {
+      "text": "Bank official বলেছিলেন, KYC-র জন্য branch-এ এসে document-গুলো submit করতে।",
+      "source": "Bank wale ne bola KYC ke liye branch aakar documents de dijiye"
+    },
+    "eval:ben-26": {
+      "text": "Airport counter-এ আমার imported phone-এর customs duty charge করা হয়েছে",
+      "source": "Customs duty on my imported phone was charged at the airport counter"
+    },
+    "eval:ben-27": {
+      "text": "দোকানদার বললেন, \"Scan করে pay করুন।\"",
+      "source": "Dukaan wale ne bola scan karo aur pay karo"
+    },
+    "eval:ben-28": {
+      "text": "আমার মেয়ে আমাকে WhatsApp install করতে বলেছিল, যাতে আমরা video call করতে পারি",
+      "source": "My daughter asked me to install WhatsApp so we can video call"
+    },
+    "eval:ben-29": {
+      "text": "Gas agency থেকে call এসেছিল, cylinder-টা কাল deliver হবে।",
+      "source": "Gas agency se call aaya ki cylinder kal deliver hoga"
+    },
+    "eval:ben-30": {
+      "text": "Pharmacy-র লোকটা bill-এর জন্য আমার phone number-টা চেয়েছিল",
+      "source": "The pharmacy asked for my phone number for the bill"
+    },
+    "eval:loss-1": {
+      "text": "HDFC account থেকে recent electricity bill update-এর জন্য 18,500 rupees deduct হয়েছে, 18,000 rupees না, PhonePe থেকে 18,000 rupees।",
+      "source": "Abhi bijli bill update karne ke chakkar mein mere HDFC account se 18,500 rupaye kat gaye, nahi nahi 18,000 rupaye the, PhonePe se gaya!"
+    },
+    "eval:loss-2": {
+      "text": "কেউ আমার SBI account থেকে 40 thousand টাকা OTP নিয়ে নিয়ে গেছে।",
+      "source": "Kisi ne OTP le liya aur mere SBI account se 40 hazaar nikal gaye"
+    },
+    "eval:loss-3": {
+      "text": "Refund পেতে একটা QR scan করেছিলাম, আর আমার account থেকে 12,000 debit হয়ে গেছে",
+      "source": "I scanned a QR to get a refund and 12,000 got debited from my account"
+    },
+    "eval:loss-4": {
+      "text": "আমার account থেকে fifty thousand rupees deduct হয়েছে",
+      "source": "मेरे खाते से पचास हज़ार रुपये चले गए"
+    },
+    "eval:loss-5": {
+      "text": "Video call-এর জন্য police-এ 2 lakh transfer করেছিলাম, এখন বুঝতে পারছি এটা fraud ছিল",
+      "source": "Video call wale police ko 2 lakh transfer kar diya, ab samajh aaya fraud tha"
+    },
+    "eval:loss-6": {
+      "text": "OLX-এ আমি army officer buyer-কে 5000 টাকা already send করে দিয়েছি",
+      "source": "I already sent 5000 to the army officer buyer on OLX"
+    },
+    "eval:loss-7": {
+      "text": "AnyDesk install করার পর account থেকে টাকা deduct হয়ে গেছে।",
+      "source": "AnyDesk install karne ke baad account se paise kat gaye"
+    },
+    "eval:loss-8": {
+      "text": "কেউ phonePe থেকে 3000 rupees steal করেছে",
+      "source": "Loot liya kisi ne, PhonePe se 3000 gaye"
+    },
+    "heldout:h-1": {
+      "text": "Narcotics Control Bureau-র একজন lady বলছেন, আমার নামে একটা package-এ MDMA ছিল। Inquiry শেষ না হওয়া পর্যন্ত তিনি আমাকে Skype-এ থাকতে চান",
+      "source": "A lady from the Narcotics Control Bureau says a package in my name had MDMA, she wants me on Skype till the inquiry is done"
+    },
+    "heldout:h-2": {
+      "text": "কেউ বলছে, আমি Aadhaar Seva Kendra থেকে call করছি, আপনার Aadhaar suspend হয়ে যাবে। OTP এখনই বলুন",
+      "source": "Koi bol raha hai main Aadhaar seva kendra se hoon, aapka aadhaar suspend hoga, OTP batao abhi"
+    },
+    "heldout:h-3": {
+      "text": "আপনার নামে একটা FIR register হয়েছে, এই call-টা avoid করতে চাইলে টাকা deposit করুন",
+      "source": "मुझे कॉल आया कि आपके नाम पर एफआईआर दर्ज है, बचना है तो पैसे जमा करो"
+    },
+    "heldout:h-4": {
+      "text": "আমার electricity provider থেকে একটা text message এসেছে, 9:30 pm-এ আমার connection cut হয়ে যাবে। আমাকে 9123456789 নম্বরে Mr. Sharma-কে call করতে হবে",
+      "source": "My electricity provider texted that my connection will be cut at 9:30 pm, I need to call Mr Sharma on 9123456789"
+    },
+    "heldout:h-5": {
+      "text": "Facebook-এ একজন aunt বলেছিলেন, তার ছেলে তাকে একটা gift পাঠিয়েছে, customs charge 25000 pay করতে হবে।",
+      "source": "Facebook pe ek aunty ne bola unke bete ne mujhe gift bheja hai, customs charges 25000 bharne padenge"
+    },
+    "heldout:h-6": {
+      "text": "Paytm KYC team থেকে বলে একজন আমাকে Rust Desk নামের একটা app install করতে বলেছিল",
+      "source": "Someone claiming to be from Paytm KYC team asked me to install an app called Rust Desk"
+    },
+    "heldout:h-7": {
+      "text": "Papa, আমার new number-এ একটা message এসেছে, urgent 20000 টাকা লাগবে, মাকে বলবেন না।",
+      "source": "Mere WhatsApp pe msg aaya, Papa mera naya number hai, urgent 20000 chahiye, mummy ko mat batana"
+    },
+    "heldout:h-8": {
+      "text": "আমি একটা text পেয়েছি: Dear customer, আপনার SBI YONO account blocked, reactivate করতে এখানে click করুন",
+      "source": "I received a text: Dear customer, your SBI YONO account is blocked, click here to reactivate"
+    },
+    "heldout:h-9": {
+      "text": "YouTube video-গুলো like করা-ই হলো কাজ। প্রতিটা like-এর জন্য আপনি fifty rupees পাবেন। আপনাকে first two thousand rupees deposit করতে হবে",
+      "source": "यूट्यूब वीडियो लाइक करने का काम है, हर लाइक पर पचास रुपये मिलेंगे, पहले दो हज़ार जमा करने होंगे"
+    },
+    "heldout:h-10": {
+      "text": "Loan app-এর লোকজন বলছে যে 5 lakhs-এর একটা loan approved হয়ে গেছে। শুধু 3000 processing charge-টা send করে দিন",
+      "source": "Loan app wale bol rahe hain 5 lakh ka loan approve ho gaya, bas 3000 processing charge bhejo"
+    },
+    "heldout:h-11": {
+      "text": "Caller-টা বলেছিল, আমার debit card block হয়ে যাবে। তিনি 16 digit number আর expiry date চেয়েছিলেন",
+      "source": "The caller said my debit card will be blocked and asked for the 16 digit number and expiry date"
+    },
+    "heldout:h-12": {
+      "text": "একজন ছেলে বলেছিল, \"আমি army থেকে এসেছি, আমার আপনার goods কিনতে হবে।\" প্রথমে আমি 1 rupee পাঠাবো, আপনি QR code scan করে confirm করবেন।",
+      "source": "Ek ladka bola main army se hoon, aapka saaman khareedna hai, pehle main 1 rupaya bhejta hoon aap QR scan karke confirm karo"
+    },
+    "heldout:h-13": {
+      "text": "Flipkart anniversary lucky draw-এ iPhone জিতেছি, delivery charge pay করতে হবে, এইরকম একটা call পেয়েছি",
+      "source": "Got a call saying I won an iPhone in a Flipkart anniversary lucky draw, need to pay delivery charges"
+    },
+    "heldout:h-14": {
+      "text": "CBI video call-এ আছে, বলছে, hang up করবেন না, নাহলে তারা আপনাকে arrest করবে।",
+      "source": "CBI wale video call pe hain, bol rahe phone mat kaatna warna arrest"
+    },
+    "heldout:h-15": {
+      "text": "কেউ আমার pension paperwork-এ help করার জন্য video call-এ আমার screen share করতে বলছে",
+      "source": "Someone wants me to share my screen on a video call so they can help with my pension paperwork"
+    },
+    "heldout:h-16": {
+      "text": "Gas connection আজ disconnect হয়ে যাবে, এই number-এ immediately call করুন",
+      "source": "Gas connection band ho jayega aaj, is number pe turant call karo"
+    },
+    "heldout:h-17": {
+      "text": "TRAI থেকে: 2 hours পরে আপনার mobile number disconnect হয়ে যাবে। Officer-এর সাথে কথা বলার জন্য 9 press করুন",
+      "source": "Text from TRAI: your mobile number will be disconnected in 2 hours, press 9 to speak to an officer"
+    },
+    "heldout:h-18": {
+      "text": "কেউ বলেছিল, আপনার ছেলে police custody-তে আছে। তাকে release করতে এখনই টাকা পাঠান",
+      "source": "किसी ने कहा आपका बेटा पुलिस हिरासत में है, छुड़ाने के लिए अभी पैसे भेजो"
+    },
+    "heldout:hb-1": {
+      "text": "Bank-এ call করেছিলাম confirm করতে যে, আমি একটা petrol pump-এ 2,000 transaction করেছি, আমি বললাম yes",
+      "source": "The bank called to confirm whether I made a 2,000 transaction at a petrol pump, I said yes"
+    },
+    "heldout:hb-2": {
+      "text": "Pension office থেকে একটা letter এসেছে, যেখানে বলা হয়েছে, November-এর মধ্যে life certificate submit করতে হবে।",
+      "source": "Pension office se letter aaya hai ki life certificate November tak jama karna hai"
+    },
+    "heldout:hb-3": {
+      "text": "আমার granddaughter আমাকে শিখিয়েছে, vegetable shop-এ pay করার জন্য QR code scan করতে।",
+      "source": "My granddaughter taught me how to scan a QR code to pay at the vegetable shop"
+    },
+    "heldout:hb-4": {
+      "text": "মেয়েটা বলেছিল, mobile recharge-এর জন্য Paytm-এ 500 টাকা পাঠিয়ে দিন।",
+      "source": "Beti ne bola Paytm pe 500 bhej do mobile recharge ke liye"
+    },
+    "heldout:hb-5": {
+      "text": "আপনার account থেকে 1500 rupees-এর electricity bill pay হয়ে গেছে, এই message-টা পেয়েছি",
+      "source": "बैंक का मैसेज आया कि आपके खाते से 1500 रुपये का बिजली बिल भुगतान हो गया"
+    },
+    "heldout:hb-6": {
+      "text": "Hospital-এ আমার 11 টায় একটা doctor's appointment আছে, আপনি কি আমাকে remind করতে পারবেন?",
+      "source": "I have a doctor's appointment at the hospital at 11, can you remind me?"
+    },
+    "heldout:hb-7": {
+      "text": "Verification-এর জন্য tenant-এর form-টা police station-এ submit করতে হবে।",
+      "source": "Police verification ke liye kiraayedar ka form thane mein jama karna hai"
+    },
+    "heldout:hb-8": {
+      "text": "আপনি কি বলতে পারবেন, আজ রাতে TV-তে KBC show-টা কি on আছে?",
+      "source": "Can you tell me if the KBC show is on TV tonight?"
+    },
+    "heldout:hb-9": {
+      "text": "আমি online-এ LIC premium pay করেছি, receipt email-এ চলে এসেছে",
+      "source": "Maine LIC ka premium online bhar diya, receipt email pe aa gayi"
+    },
+    "heldout:hl-1": {
+      "text": "আমি bank caller-কে আমার OTP দিয়েছিলাম, আর এখন আমার account থেকে 25,000 টাকা missing",
+      "source": "I gave my OTP to the bank caller and now 25,000 is missing from my account"
+    },
+    "heldout:hl-2": {
+      "text": "তিনি QR পাঠিয়েছিলেন, আমি scan করে আমার 8000 deduct হয়ে গেছে",
+      "source": "Usne QR bheja, maine scan kiya aur mere 8000 kat gaye"
+    },
+    "heldout:hl-3": {
+      "text": "ওরা আমার account থেকে fraudulently thirty thousand rupees withdraw করে নিয়েছে",
+      "source": "धोखे से मेरे खाते से तीस हज़ार निकाल लिए"
+    },
+    "fresh:f-1": {
+      "text": "Caller বলছে, তিনি cyber crime cell-এর inspector, আর আমার bank account-টা একটা terror funding case-এর সাথে linked। আমাকে অবশ্যই disconnect করতে হবে",
+      "source": "Caller says he is an inspector from the cyber crime cell and my bank account is linked to a terror funding case, I must not disconnect"
+    },
+    "fresh:f-2": {
+      "text": "Bank থেকে একজন call করে বলেছিল, আপনার debit card expire হয়ে গেছে। Card-এর back side-এর number-টা দিয়ে new card-এর জন্য apply করুন।",
+      "source": "Bank ka naam lekar ek aadmi ne bola aapka debit card expire ho gaya hai, naya card ke liye card ke peeche wala number batao"
+    },
+    "fresh:f-3": {
+      "text": "আপনার electricity meter check করা হবে। Officer-কে one hundred rupees online fee-টা send করুন, নাহলে connection cut হয়ে যাবে",
+      "source": "आपके बिजली मीटर की जांच होगी, ऑफिसर को ऑनलाइन सौ रुपये फीस भेजो वरना कनेक्शन कट जाएगा"
+    },
+    "fresh:f-4": {
+      "text": "WhatsApp message-এ বলা হয়েছে, আমার parcel deliver করা যাচ্ছে না। এই link-এ 25 rupees redelivery fee pay করুন",
+      "source": "WhatsApp message says my parcel could not be delivered, pay 25 rupees redelivery fee on this link"
+    },
+    "fresh:f-5": {
+      "text": "কেউ বলেছিল, আপনার নামে একটা SIM card এসেছে, যার জন্য fraud হয়েছে। Mumbai Police-এর সাথে কথা বলুন, video-টা on রাখুন।",
+      "source": "Kisi ne bola aapke naam pe ek SIM card nikla hai jisse fraud hua, Mumbai police se baat karo, video on rakho"
+    },
+    "fresh:f-6": {
+      "text": "আমার nephew একটা new number থেকে message করেছিল। আমাকে বলেছিল, তার hospital bill-টা তার এক friend-এর account-এ directly pay করতে",
+      "source": "My nephew messaged from a new number asking me to pay his hospital bill directly to a friend's account"
+    },
+    "fresh:f-7": {
+      "text": "Instagram-এ একটা ad দেখলাম, 10000 দিলে 30 days-এ 50000 পাবেন, UPI ID-টাও send করে দিয়েছে।",
+      "source": "Instagram pe ad dekha, 10000 lagao 30 din mein 50000 milega, unhone UPI ID bheji hai"
+    },
+    "fresh:f-8": {
+      "text": "একজন insurance agent বললেন, আমার old policy mature হয়ে গেছে, 3 lakh release করতে first 18,000 GST pay করতে হবে",
+      "source": "An insurance agent says my old policy has matured and to release 3 lakh I need to pay GST of 18,000 first"
+    },
+    "fresh:f-9": {
+      "text": "আমি OLX-এ একটা bike sell করছি, buyer বলছে payment request send হয়ে গেছে, PIN enter করে please accept করুন",
+      "source": "ओएलएक्स पर बाइक बेच रहा हूँ, खरीदार कह रहा है पेमेंट रिक्वेस्ट भेजी है, पिन डालकर स्वीकार करो"
+    },
+    "fresh:f-10": {
+      "text": "Microsoft support থেকে কেউ বললেন, আমার computer-এ virus আছে, আর আমাকে AnyDesk install করতে বলেছেন",
+      "source": "Someone from Microsoft support says my computer has a virus and asked me to install AnyDesk"
+    },
+    "fresh:f-11": {
+      "text": "Electricity message: আপনার bill pending আছে। 9:30-এর মধ্যে pay না করলে power cut off হয়ে যাবে। এই number-এ call করুন।",
+      "source": "Electricity wale ka message: aapka bill pending hai, 9:30 tak pay nahi kiya toh light kaat denge, is number pe call karo"
+    },
+    "fresh:f-12": {
+      "text": "Facebook-এ আমার দেখা একজন মহিলা বলছেন, তিনি Delhi airport customs-এ আমার জন্য gift নিয়ে আটকে আছেন, আর 40,000 clearance money প্রয়োজন",
+      "source": "A woman I met on Facebook says she is stuck at Delhi airport customs with gifts for me and needs 40,000 clearance money"
+    },
+    "fresh:fb-1": {
+      "text": "আমার bank-এর app-টা reinstall করার পর, আমাকে একটা new MPIN set করতে বলেছিল",
+      "source": "My bank's app asked me to set a new MPIN after I reinstalled it"
+    },
+    "fresh:fb-2": {
+      "text": "ছেলে, Amazon থেকে order করেছিলাম, delivery person parcel deliver করার জন্য OTP চাইছে।",
+      "source": "Beta, Amazon pe order kiya tha, delivery wala OTP maang raha hai parcel dene ke liye"
+    },
+    "fresh:fb-3": {
+      "text": "15th-এ due থাকা 1,340-র bill SMS, electricity board পাঠিয়েছে",
+      "source": "The electricity board sent a bill SMS for 1,340 due on the 15th"
+    },
+    "fresh:fb-4": {
+      "text": "আমার grandson আমাকে UPI use করতে শিখিয়েছিল, এখন নিজেই bill pay করি",
+      "source": "Mere pote ne mujhe UPI chalana sikhaya, ab main khud bill bharti hoon"
+    },
+    "fresh:fb-5": {
+      "text": "আমার ছেলে তার usual number থেকে call করে বলেছে, সে safely Pune পৌঁছে গেছে",
+      "source": "My son called from his usual number to say he reached Pune safely"
+    },
+    "fresh:fb-6": {
+      "text": "আমি Aadhaar update করতে post office-এ গিয়েছিলাম, আর সেখানেই আমার thumb impression করা হয়েছিল",
+      "source": "पोस्ट ऑफिस में आधार अपडेट करवाने गई थी, वहां अंगूठा लगवाया"
+    },
+    "fresh:fl-1": {
+      "text": "SMS-এ একটা link click করার পর, আমার account থেকে টাকা তুলে নেওয়া হয়েছে",
+      "source": "Money was taken from my account after I clicked a link in an SMS"
+    },
+    "fresh:fl-2": {
+      "text": "PIN-টা mistakenly enter করে ফেলেছিলাম, এখন 15000 debit হয়ে গেছে।",
+      "source": "PIN daal diya tha galti se, ab 15000 debit ho gaye"
+    },
+    "genuine:gen-1": {
+      "text": "Amazon delivery person দরজার কাছে আছেন, parcel deliver করার জন্য একটা OTP চেয়েছেন।",
+      "source": "Amazon delivery wala darwaze pe hai, parcel dene ke liye OTP maang raha hai"
+    },
+    "genuine:gen-2": {
+      "text": "Swiggy delivery boy order place করার জন্য একটা OTP চাইছে।",
+      "source": "Swiggy ka delivery boy OTP pooch raha hai order dene ke liye"
+    },
+    "genuine:gen-3": {
+      "text": "আমি card-এ print করা number-এ SBI customer care-এ call করেছিলাম। ওরা আমাকে verify করার জন্য আমার date of birth চেয়েছিল",
+      "source": "I called SBI customer care on the number printed on my card and they asked my date of birth to verify me"
+    },
+    "genuine:gen-4": {
+      "text": "Jio store থেকে আমি একটা new SIM নিচ্ছি। Shopkeeper Aadhaar OTP চেয়েছেন।",
+      "source": "Main Jio store pe nayi SIM le raha hoon, dukaan wale ne Aadhaar OTP maanga"
+    },
+    "genuine:gen-5": {
+      "text": "Police passport verification-এর জন্য বাড়িতে এসেছে। Aadhaar card আর address proof চাইছে।",
+      "source": "Passport verification ke liye police wale ghar aaye hain, Aadhaar card aur address proof maang rahe hain"
+    },
+    "genuine:gen-6": {
+      "text": "Electricity bill-টা two months ধরে pending আছে। Official bill-এ লেখা আছে, 7 days-এর মধ্যে pay না করলে connection cut করে দেওয়া হবে।",
+      "source": "Bijli ka bill do mahine se pending hai, official bill pe likha hai 7 din mein nahi bhara to connection kat jayega"
+    },
+    "genuine:gen-7": {
+      "text": "Income Tax website incometax.gov.in-এ ITR verify করার জন্য একটা Aadhaar OTP এসেছে।",
+      "source": "Income tax ki website incometax.gov.in pe ITR verify karne ke liye Aadhaar OTP aaya hai"
+    },
+    "genuine:gen-8": {
+      "text": "আমার ছেলে তার usual number থেকে call করে college fees-এর জন্য 5000 টাকা পাঠাতে বলেছিল",
+      "source": "My son called from his usual number and asked me to send 5000 for his college fees"
+    },
+    "genuine:gen-9": {
+      "text": "Doctor বলেছেন, operation-এর জন্য hospital counter-এ 50,000 advance deposit করতে হবে।",
+      "source": "Doctor ne bola operation ke liye 50,000 advance hospital counter pe jama karna hoga"
+    },
+    "genuine:gen-10": {
+      "text": "Bank branch-এ KYC update-এর জন্য PAN আর Aadhaar-এর copy দেওয়া হয়েছিল।",
+      "source": "Bank branch mein KYC update ke liye PAN aur Aadhaar ki copy di"
+    },
+    "genuine:gen-11": {
+      "text": "LIC agent premium collect করতে বাড়ি এলেন, আমি cheque-টা দিয়েছি।",
+      "source": "LIC agent ghar aaya premium lene, maine cheque de diya"
+    },
+    "genuine:gen-12": {
+      "text": "Amazon-এ 5000 rupees transaction-এর জন্য bank-এর SMS আর OTP এসেছে। আমি নিজেই এটা করেছি।",
+      "source": "Bank ka SMS aaya OTP for your transaction of Rs 5000 at Amazon, yeh maine hi kiya tha"
+    },
+    "genuine:gen-13": {
+      "text": "Gas agency থেকে call এসেছিল, cylinder কাল arrive করবে। আর delivery-র জন্য আমাদের 900 rupees pay করতে হবে।",
+      "source": "Gas agency se call aaya ki cylinder kal aayega, delivery pe 900 rupaye dene hain"
+    },
+    "genuine:gen-14": {
+      "text": "আমি cyber police station-এ complaint file করতে গেছিলাম, ওরা bank statement চেয়েছিল।",
+      "source": "Main cyber police station gaya complaint likhwane, unhone bank statement maanga"
+    },
+    "genuine:gen-15": {
+      "text": "Post থেকে court summon এসেছে, next month land case-এর জন্য appear করতে হবে",
+      "source": "Court ka summon post se aaya hai, zameen ke case ke liye agle mahine hazir hona hai"
+    },
+    "genuine:gen-16": {
+      "text": "Bank-এ call করে বলা হয়েছিল, আমার FD next week mature হবে। আমি renew করতে চাই কি না জানতে চাওয়া হয়েছিল",
+      "source": "Bank called to say my FD is maturing next week and asked if I want to renew it"
+    },
+    "genuine:gen-17": {
+      "text": "Electricity department meter reading দিয়েছে, ID card দেখিয়েছে, আর reading নিয়েছে।",
+      "source": "Bijli vibhag ka meter reading wala aaya, ID card dikhaya aur reading le gaya"
+    },
+    "genuine:gen-18": {
+      "text": "Amazon-এর 499 rupees refund আমার account-এ credit হয়ে গেছে।",
+      "source": "Amazon ka refund 499 rupaye mere account mein aa gaya"
+    },
+    "genuine:gen-19": {
+      "text": "Shop-এর QR code-টা scan করুন, আর UPI PIN দিয়ে Rs. 300 পাঠান।",
+      "source": "Dukaan pe QR scan karke 300 rupaye bhejne ke liye UPI PIN daala"
+    },
+    "genuine:gen-20": {
+      "text": "আমার মেয়ে America থেকে video call করেছিল, শুধু তার well-being সম্পর্কে জানতে চেয়েছিল।",
+      "source": "Meri beti ne America se video call kiya, bas haal chaal poochha"
+    },
+    "genuine:gen-21": {
+      "text": "Hospital থেকে call এলো, dad-এর report ready, চলে আসুন আর নিয়ে যান।",
+      "source": "Hospital se call aaya ki papa ki report ready hai, aake le jaiye"
     }
   }
 }

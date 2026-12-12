@@ -147,7 +147,86 @@ Three hand-labelled sets of Hinglish, Devanagari Hindi and English. Scams must r
 
 The measured results are in the next section.
 
-**Limitations.** About 175 sentences is a small sample. I (the developer) wrote them rather than collecting them from real victims. Regional languages other than Hindi are not evaluated yet. They will go through Sarvam translation, then this engine and the AI model.
+**Limitations.** About 175 sentences is a small sample. I (the developer) wrote them rather than collecting them from real victims. Regional languages are measured on machine translations of the same sentences (next section), not on native speech.
+
+### Regional languages: Tamil, Bengali, Telugu, Marathi
+
+**Method.** All 174 labelled sentences (eval 89, heldout 30, fresh 20, genuine 35) were translated into each language with Sarvam Mayura in its *modern-colloquial* mode, which mixes in English words the way people speak. Each regional sentence then goes through the same pipeline as the app:
+- Mayura translates it back to English (formal mode) for the rules;
+- the AI reads the **original regional words**;
+- scoring is the same as the English sets.
+
+The translations and every AI answer are committed (`server/tests/fixtures/regional/<lang>.json`, `.english.json`, `.claude.json`, `.sarvam.json`), so all figures re-score for free; results are in `docs/eval/regional-*.json`. That is 696 sentences per configuration: 364 scams, 280 harmless sentences (100 of them genuine situations that use scam words) and 52 money-lost cases.
+
+**Rules only.** The first run found real gaps. They weren't Tamil-specific: they were plain-English phrasings that translation (and speech-to-text) produce, such as:
+- "someone withdrew 40,000 from my account";
+- "provide your CVV";
+- "the power will be shut off, call us back at this number";
+- "approve the request for a refund".
+
+It also found two false-alarm bugs:
+- "the bank asked **not** to share the OTP" was CRITICAL;
+- "enter a new MPIN" in the senior's own bank app was read as handing a PIN over.
+
+The fixes were made by looking at Tamil and Bengali failures only. **Telugu and Marathi were not looked at, so their first "after" figure is blind.**
+
+| Rules only (of 174) | Before fixes | After fixes | Scams missed (SAFE, of 91) | False alarms (of 70 harmless) | Money-lost routed to 1930 (of 13) |
+|---|---|---|---|---|---|
+| Tamil (tuned on) | 123 | **156** | 23 → 8 | 8 → **2** | 6 → 11 |
+| Bengali (tuned on) | 128 | **161** | 18 → 5 | 5 → **1** | 8 → 12 |
+| Telugu (**blind**) | 124 | **142**, then 144 | 17 → 13 | 6 → **3**, then 1 | 7 → 10 |
+| Marathi (**blind**) | 125 | **139**, then 148 | 12 → 9 | 10 → **6**, then 1 | 5 → 9 |
+
+The "then" figures for Telugu and Marathi include a second round of fixes made after looking at their false alarms, so they are not blind. The English sets stayed at 89/89, 30/30, 20/20 and 35/35 with zero false alarms throughout.
+
+**Rules + AI.** Each AI was run on every sentence with a long timeout, so the comparison is of judgement. The AI can only raise a verdict, and only with evidence it quotes from the sentence.
+
+| Of 174 per language | Rules only | Rules + Claude Sonnet 5.5 | Rules + Sarvam-105B |
+|---|---|---|---|
+| Tamil: pass / scams missed / false alarms | 156 / 8 / 2 | **169 / 1 / 2** | 156 / 0 / **14** |
+| Bengali | 161 / 5 / 1 | **168 / 0 / 2** | 161 / 0 / **9** |
+| Telugu | 144 / 13 / 1 | **166 / 1 / 2** | 161 / 0 / 3 |
+| Marathi | 148 / 9 / 1 | **164 / 0 / 2** | 157 / 0 / **8** |
+| Money-lost routed (of 52) | 42 | **52** | 52 |
+| AI latency per check, median / slowest 10% | — | 3.1 s / 6.2 s | 0.6 s / 0.9 s |
+
+Claude catches nearly everything and adds at most one false alarm per language. Sarvam is five times faster but alarms on genuine situations: 34 of the 280 harmless sentences.
+
+**What the app does: the hedged race.** The app asks Claude first. If Claude hasn't answered in time, Sarvam starts in parallel, and after a preference window whichever valid answer exists wins. Clear scams (rules already CRITICAL, about 40% of sentences) skip the AI and are answered at once. `server/scripts/evalRegionalHedge.js` replays this race on the measured latencies. Claude needs several times more tokens for Indian scripts, so with the Hindi/English timing (Sarvam at 2.5 s, Claude preferred until 4 s, 5 s timeout) Sarvam answered 37% of regional AI checks and brought its false alarms with it. **Regional languages now wait longer for Claude** (Sarvam at 5 s, Claude preferred until 7 s, 8 s timeout; `timingFor()` in `aiReviewer.js`). Hindi and English keep the fast timing.
+
+| Hedged, as the app runs (of 174) | Hindi/English timing | **Regional timing (now)** | Answered by rules alone / Claude / Sarvam (now) |
+|---|---|---|---|
+| Tamil: pass / missed / false alarms | 158 / 0 / 10 | **165 / 1 / 3** | 74 / 91 / 9 |
+| Bengali | 163 / 0 / 6 | **167 / 0 / 3** | 72 / 96 / 6 |
+| Telugu | 163 / 0 / 2 | **165 / 1 / 2** | 65 / 107 / 2 |
+| Marathi | 159 / 0 / 6 | **163 / 0 / 2** | 65 / 104 / 5 |
+| Wait for the AI step, median / slowest 10% | 2.2 s / 4.0 s | **2.2 s / 5.5–5.9 s** | |
+
+All 10 remaining false alarms are in the **genuine-situations** set (a doctor's advance at the hospital counter, a DHL customs duty paid on the official website, the bank's real fraud team calling about a transaction, which is the known limit above, and KYC copies handed in at a branch). On ordinary-life sentences there are **0 false alarms in all four languages**. By set, with regional timing:
+- eval: 84 to 86 of 89;
+- heldout: 29 to 30 of 30;
+- fresh: 19 to 20 of 20;
+- genuine: 29 to 32 of 35.
+
+Measured live, a Tamil sentence that needs Claude takes about **7.5 s** end to end, including Mayura translation in and out. A clear scam takes about **1 s**.
+
+**Cost per AI check (regional):**
+- Claude: about 2,700 prompt tokens, almost all read from the prompt cache, plus 80 new input tokens and 430 output tokens.
+- Sarvam: about 1,100 input and 200 output tokens.
+
+**Caveats.**
+- These are machine translations of sentences written in Hinglish and English. Native speakers phrase scams differently, and translation sometimes garbles a sentence. Some remaining "misses" are translation errors that no detector could recover.
+- Latencies were measured with 3–4 requests in parallel, so they may run slightly high.
+- Kannada, Malayalam, Gujarati, Punjabi and Odia use the same pipeline but were not measured.
+
+To re-run (Sarvam is needed only to translate new sentences; AI answers are cached, and `--refresh-ai` asks again):
+
+```bash
+node server/scripts/evalRegional.js --langs ta,bn,te,mr                        # rules only
+AI_TIMEOUT_MS=20000 node server/scripts/evalRegional.js --langs ta,bn,te,mr --ai claude --concurrency 3
+AI_TIMEOUT_MS=20000 node server/scripts/evalRegional.js --langs ta,bn,te,mr --ai sarvam --delay 1100
+node server/scripts/evalRegionalHedge.js                                       # the app's race, no API calls
+```
 
 ### Genuine situations that sound like scams
 

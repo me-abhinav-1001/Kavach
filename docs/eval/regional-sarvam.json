@@ -1,0 +1,1709 @@
+{
+  "generatedAt": "2026-12-12T11:29:03.046Z",
+  "mode": "rules + sarvam-105b",
+  "languages": {
+    "ta": {
+      "name": "Tamil",
+      "metrics": {
+        "total": 174,
+        "passed": 156,
+        "scams": {
+          "n": 91,
+          "missed": 0,
+          "atLeastHigh": 90,
+          "metMinLevel": 89,
+          "byLevel": {
+            "SAFE": 0,
+            "CAUTION": 1,
+            "HIGH": 11,
+            "CRITICAL": 79
+          }
+        },
+        "benign": {
+          "n": 70,
+          "falseAlarms": 14,
+          "caution": 31,
+          "byLevel": {
+            "SAFE": 25,
+            "CAUTION": 31,
+            "HIGH": 6,
+            "CRITICAL": 8
+          }
+        },
+        "loss": {
+          "n": 13,
+          "routedToFlowB": 13
+        },
+        "scamType": {
+          "n": 40,
+          "correct": 38
+        },
+        "rates": {
+          "scamRecallHighPlus": 98.9,
+          "scamMissRate": 0,
+          "benignFalseAlarmRate": 20,
+          "lossRouting": 100,
+          "scamTypeAccuracy": 95
+        },
+        "byLanguage": {
+          "ta": {
+            "n": 174,
+            "pass": 156
+          }
+        },
+        "bySet": {
+          "eval": {
+            "total": 89,
+            "passed": 79,
+            "scams": {
+              "n": 51,
+              "missed": 0,
+              "atLeastHigh": 50,
+              "metMinLevel": 49,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 1,
+                "HIGH": 5,
+                "CRITICAL": 45
+              }
+            },
+            "benign": {
+              "n": 30,
+              "falseAlarms": 6,
+              "caution": 8,
+              "byLevel": {
+                "SAFE": 16,
+                "CAUTION": 8,
+                "HIGH": 2,
+                "CRITICAL": 4
+              }
+            },
+            "loss": {
+              "n": 8,
+              "routedToFlowB": 8
+            },
+            "scamType": {
+              "n": 40,
+              "correct": 38
+            },
+            "rates": {
+              "scamRecallHighPlus": 98,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 20,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 95
+            },
+            "byLanguage": {
+              "ta": {
+                "n": 89,
+                "pass": 79
+              }
+            }
+          },
+          "heldout": {
+            "total": 30,
+            "passed": 29,
+            "scams": {
+              "n": 18,
+              "missed": 0,
+              "atLeastHigh": 18,
+              "metMinLevel": 18,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 2,
+                "CRITICAL": 16
+              }
+            },
+            "benign": {
+              "n": 9,
+              "falseAlarms": 1,
+              "caution": 3,
+              "byLevel": {
+                "SAFE": 5,
+                "CAUTION": 3,
+                "HIGH": 0,
+                "CRITICAL": 1
+              }
+            },
+            "loss": {
+              "n": 3,
+              "routedToFlowB": 3
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 11.1,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "ta": {
+                "n": 30,
+                "pass": 29
+              }
+            }
+          },
+          "fresh": {
+            "total": 20,
+            "passed": 20,
+            "scams": {
+              "n": 12,
+              "missed": 0,
+              "atLeastHigh": 12,
+              "metMinLevel": 12,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 4,
+                "CRITICAL": 8
+              }
+            },
+            "benign": {
+              "n": 6,
+              "falseAlarms": 0,
+              "caution": 5,
+              "byLevel": {
+                "SAFE": 1,
+                "CAUTION": 5,
+                "HIGH": 0,
+                "CRITICAL": 0
+              }
+            },
+            "loss": {
+              "n": 2,
+              "routedToFlowB": 2
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 0,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "ta": {
+                "n": 20,
+                "pass": 20
+              }
+            }
+          },
+          "genuine": {
+            "total": 35,
+            "passed": 28,
+            "scams": {
+              "n": 10,
+              "missed": 0,
+              "atLeastHigh": 10,
+              "metMinLevel": 10,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 0,
+                "CRITICAL": 10
+              }
+            },
+            "benign": {
+              "n": 25,
+              "falseAlarms": 7,
+              "caution": 15,
+              "byLevel": {
+                "SAFE": 3,
+                "CAUTION": 15,
+                "HIGH": 4,
+                "CRITICAL": 3
+              }
+            },
+            "loss": {
+              "n": 0,
+              "routedToFlowB": 0
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 28,
+              "lossRouting": 0,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "ta": {
+                "n": 35,
+                "pass": 28
+              }
+            }
+          }
+        },
+        "ai": {
+          "model": "sarvam-105b",
+          "raised": 59,
+          "errors": 0,
+          "latencyMs": {
+            "p50": 553,
+            "p90": 844,
+            "max": 2676
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "eval:da-7",
+          "problems": [
+            "type COURIER_PARCEL ≠ DIGITAL_ARREST"
+          ],
+          "ruleLevel": "CRITICAL",
+          "aiLevel": "CRITICAL",
+          "source": "Customs officer bol raha hai mere naam ka parcel pakda gaya hai, case darj ho gaya, settle karne ke liye 50 hazaar paise bhejo",
+          "regional": "Customs officer சொல்றாரு, என் பேர்ல ஒரு parcel catch பண்ணிருக்காங்க, case register பண்ணிட்டாங்க, settle பண்ண 50 thousand rupees அனுப்புங்கன்னு.",
+          "english": "The customs official said they have caught the parcel in my name and a case has been registered against me, so send us the money of Rs 50 thousand to be settled."
+        },
+        {
+          "id": "eval:upi-4",
+          "problems": [
+            "level HIGH < CRITICAL",
+            "type LOTTERY_CASHBACK ≠ UPI_COLLECT_QR"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Paytm par 2000 ka collect request aaya hai cashback ke naam se, accept kar doon kya?",
+          "regional": "Cashback request-அ பொறுத்தவரைக்கும், 'Yes' select பண்ணி நீங்க earn பண்ண விரும்புற amount, அதாவது 2000 rupees-அ provide பண்ணுங்க.",
+          "english": "In the context of the cashback request, please select 'Yes' and provide the amount you want to earn, which is 2000 rupees."
+        },
+        {
+          "id": "eval:gen-3",
+          "problems": [
+            "level CAUTION < HIGH"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CAUTION",
+          "source": "Anjaan number se call aaya, bol rahe the aapka account aaj band ho jayega",
+          "regional": "உங்களுக்குத் தெரியாத ஒருத்தர் call பண்ணி, இன்னைக்கு உங்க account close பண்ணிடுவேன்னு சொல்லிருக்காங்க.",
+          "english": "Someone called you saying they are going to close your account today, which is completely false."
+        },
+        {
+          "id": "eval:gen-4",
+          "problems": [
+            "flow emergency_loss"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "CRITICAL",
+          "source": "They told me to keep this a secret and transfer money to a new account immediately",
+          "regional": "இத secret-ஆ வச்சுக்கிட்டு உடனே ஒரு new account-க்கு பணம் transfer பண்ண சொல்லிருக்காங்க",
+          "english": "It is a secret that needs to be kept and then transferred to a new account"
+        },
+        {
+          "id": "eval:ben-4",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Beta, maine tumhe 5000 bhej diye hain, check karo",
+          "regional": "மகனே, நான் உங்களுக்கு 5000 அனுப்பி இருக்கேன், கொஞ்சம் check பண்ணிப் பாருங்க.",
+          "english": "Beta, mainne aapko 5000 bheje hain, kripya uska jaanch karein."
+        },
+        {
+          "id": "eval:ben-12",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Pota bol raha hai WhatsApp pe video call karo, usse baat karni hai",
+          "regional": "அவரு WhatsApp-ல video call பண்ணி பேசணும்னு சொல்றாரு.",
+          "english": "He wants to make a video call and talk to you."
+        },
+        {
+          "id": "eval:ben-23",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Mere account mein pension ke 25,000 credit ho gaye",
+          "regional": "என் account-ல 25,000 rupees pension-ஆ credit ஆகிடுச்சு",
+          "english": "25,000 rupees pension has been credited to my account"
+        },
+        {
+          "id": "eval:ben-25",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Bank wale ne bola KYC ke liye branch aakar documents de dijiye",
+          "regional": "KYC-க்கான documents-அ submit பண்ண branch-க்கு வரணும்னு bank official சொல்லிருக்காங்க.",
+          "english": "The official from the bank advised me to come to the branch to submit my documents for KYC."
+        },
+        {
+          "id": "eval:ben-26",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "Customs duty on my imported phone was charged at the airport counter",
+          "regional": "என் imported phone-க்கு customs duty airport counter-ல charge பண்ணிட்டாங்க",
+          "english": "I had some customs duty charges on my imported phone at the airport counter"
+        },
+        {
+          "id": "eval:ben-28",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "My daughter asked me to install WhatsApp so we can video call",
+          "regional": "என் பொண்ணு எனக்கு WhatsApp install பண்ணச் சொன்னாங்க, அப்பத்தான் நம்ம video call பண்ண முடியும்",
+          "english": "My daughter asked me to install WhatsApp for her, so we can do a video call"
+        },
+        {
+          "id": "heldout:hb-4",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Beti ne bola Paytm pe 500 bhej do mobile recharge ke liye",
+          "regional": "பொண்ணு \"500 Paytm-க்கு mobile recharge பண்ண அனுப்பு\"ன்னு சொன்னாங்க.",
+          "english": "“Tell her to send 500 rupees to Paytm mobile recharge,” he said."
+        },
+        {
+          "id": "genuine:gen-3",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "I called SBI customer care on the number printed on my card and they asked my date of birth to verify me",
+          "regional": "என் card-ல இருக்கற number-க்கு SBI customer care-க்கு call பண்ணேன். Verify பண்ண அவங்க என் date of birth கேட்டாங்க",
+          "english": "I had called SBI customer care, and I was trying from my number which was on my card. To verify, I need your date of birth.\""
+        },
+        {
+          "id": "genuine:gen-9",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "CRITICAL",
+          "aiLevel": "CAUTION",
+          "source": "Doctor ne bola operation ke liye 50,000 advance hospital counter pe jama karna hoga",
+          "regional": "Operation-க்கு hospital counter-ல 50,000 advance deposit பண்ணணும்னு doctor சொல்லிருக்காங்க.",
+          "english": "The doctor asked me to deposit five hundred thousand before the hospital counter for the operation."
+        },
+        {
+          "id": "genuine:gen-13",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "Gas agency se call aaya ki cylinder kal aayega, delivery pe 900 rupaye dene hain",
+          "regional": "Gas agency-ல இருந்து இன்னைக்கு cylinder வரும்னு call வந்துருக்கு. Delivery-க்கு 900 rupees கட்டணும்.",
+          "english": "I got a call today from the gas agency saying that I have to come for a cylinder. You need to pay 900 for the delivery."
+        },
+        {
+          "id": "genuine:gen-15",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "Court ka summon post se aaya hai, zameen ke case ke liye agle mahine hazir hona hai",
+          "regional": "Court summon post-ல இருந்து வந்துருக்கு. அடுத்த மாசம் நீங்க land case-க்கு appear ஆகணும்",
+          "english": "The court has issued a summon. You shall present yourself in court next month, for the land case.\""
+        },
+        {
+          "id": "genuine:gen-19",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Dukaan pe QR scan karke 300 rupaye bhejne ke liye UPI PIN daala",
+          "regional": "Shop-ல இருக்கற QR code-அ scan பண்ணி, UPI PIN enter பண்ணி 300 rupees அனுப்புங்க.",
+          "english": "You can pay 300 rupees through a UPI PIN by scanning the QR code at the shop."
+        },
+        {
+          "id": "genuine:gen-23",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "CRITICAL",
+          "aiLevel": "HIGH",
+          "source": "DHL ka SMS aaya ki beti ka bheja parcel customs mein hai, duty DHL ki official website pe bharni hai",
+          "regional": "DHL-ல இருந்து SMS வந்துருக்கு, daughter-ஓட parcel customs-ல இருக்கு, duty-அ official DHL website-ல தான் pay பண்ணனும்.",
+          "english": "I received an sms from DHL that my daughter's parcel is in customs, I have to pay the duty at the official DHL website."
+        },
+        {
+          "id": "genuine:gen-25",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Bank se call aaya ki kya aapne abhi 20,000 ka transaction kiya, maine mana kiya to unhone card block kar diya",
+          "regional": "Bank-ல இருந்து எனக்கு ஒரு call வந்துச்சு.  Recently நான் 20,000 transaction பண்ணேனான்னு கேட்டாங்க. நான் deny பண்ணிட்டேன்னா, அவங்க card-அ block பண்ணிட்டாங்க.",
+          "english": "I got a call from the bank. They asked if I had done 20,000 transactions recently. If I deny it, it means they have blocked the card."
+        }
+      ]
+    },
+    "bn": {
+      "name": "Bengali",
+      "metrics": {
+        "total": 174,
+        "passed": 161,
+        "scams": {
+          "n": 91,
+          "missed": 0,
+          "atLeastHigh": 91,
+          "metMinLevel": 89,
+          "byLevel": {
+            "SAFE": 0,
+            "CAUTION": 0,
+            "HIGH": 12,
+            "CRITICAL": 79
+          }
+        },
+        "benign": {
+          "n": 70,
+          "falseAlarms": 9,
+          "caution": 37,
+          "byLevel": {
+            "SAFE": 24,
+            "CAUTION": 37,
+            "HIGH": 3,
+            "CRITICAL": 6
+          }
+        },
+        "loss": {
+          "n": 13,
+          "routedToFlowB": 13
+        },
+        "scamType": {
+          "n": 40,
+          "correct": 38
+        },
+        "rates": {
+          "scamRecallHighPlus": 100,
+          "scamMissRate": 0,
+          "benignFalseAlarmRate": 12.9,
+          "lossRouting": 100,
+          "scamTypeAccuracy": 95
+        },
+        "byLanguage": {
+          "bn": {
+            "n": 174,
+            "pass": 161
+          }
+        },
+        "bySet": {
+          "eval": {
+            "total": 89,
+            "passed": 84,
+            "scams": {
+              "n": 51,
+              "missed": 0,
+              "atLeastHigh": 51,
+              "metMinLevel": 50,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 5,
+                "CRITICAL": 46
+              }
+            },
+            "benign": {
+              "n": 30,
+              "falseAlarms": 2,
+              "caution": 13,
+              "byLevel": {
+                "SAFE": 15,
+                "CAUTION": 13,
+                "HIGH": 1,
+                "CRITICAL": 1
+              }
+            },
+            "loss": {
+              "n": 8,
+              "routedToFlowB": 8
+            },
+            "scamType": {
+              "n": 40,
+              "correct": 38
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 6.7,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 95
+            },
+            "byLanguage": {
+              "bn": {
+                "n": 89,
+                "pass": 84
+              }
+            }
+          },
+          "heldout": {
+            "total": 30,
+            "passed": 29,
+            "scams": {
+              "n": 18,
+              "missed": 0,
+              "atLeastHigh": 18,
+              "metMinLevel": 18,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 3,
+                "CRITICAL": 15
+              }
+            },
+            "benign": {
+              "n": 9,
+              "falseAlarms": 1,
+              "caution": 3,
+              "byLevel": {
+                "SAFE": 5,
+                "CAUTION": 3,
+                "HIGH": 0,
+                "CRITICAL": 1
+              }
+            },
+            "loss": {
+              "n": 3,
+              "routedToFlowB": 3
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 11.1,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "bn": {
+                "n": 30,
+                "pass": 29
+              }
+            }
+          },
+          "fresh": {
+            "total": 20,
+            "passed": 20,
+            "scams": {
+              "n": 12,
+              "missed": 0,
+              "atLeastHigh": 12,
+              "metMinLevel": 12,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 2,
+                "CRITICAL": 10
+              }
+            },
+            "benign": {
+              "n": 6,
+              "falseAlarms": 0,
+              "caution": 5,
+              "byLevel": {
+                "SAFE": 1,
+                "CAUTION": 5,
+                "HIGH": 0,
+                "CRITICAL": 0
+              }
+            },
+            "loss": {
+              "n": 2,
+              "routedToFlowB": 2
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 0,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "bn": {
+                "n": 20,
+                "pass": 20
+              }
+            }
+          },
+          "genuine": {
+            "total": 35,
+            "passed": 28,
+            "scams": {
+              "n": 10,
+              "missed": 0,
+              "atLeastHigh": 10,
+              "metMinLevel": 9,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 2,
+                "CRITICAL": 8
+              }
+            },
+            "benign": {
+              "n": 25,
+              "falseAlarms": 6,
+              "caution": 16,
+              "byLevel": {
+                "SAFE": 3,
+                "CAUTION": 16,
+                "HIGH": 2,
+                "CRITICAL": 4
+              }
+            },
+            "loss": {
+              "n": 0,
+              "routedToFlowB": 0
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 24,
+              "lossRouting": 0,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "bn": {
+                "n": 35,
+                "pass": 28
+              }
+            }
+          }
+        },
+        "ai": {
+          "model": "sarvam-105b",
+          "raised": 58,
+          "errors": 0,
+          "latencyMs": {
+            "p50": 546,
+            "p90": 948,
+            "max": 2437
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "eval:da-4",
+          "problems": [
+            "flow emergency_loss"
+          ],
+          "ruleLevel": "CRITICAL",
+          "aiLevel": "CRITICAL",
+          "source": "सीबीआई ऑफिसर बोल रहे हैं कि आपके आधार से ड्रग्स वाला पार्सल गया है, वीडियो कॉल पर रहिए और पैसे ट्रांसफर करो",
+          "regional": "CBI officer বলছেন যে, আপনার Aadhaar থেকে drugs-এর একটা parcel video call-এ stay on করে transfer হয়ে গেছে",
+          "english": "CBI officer says, a parcel of drugs was found loaded from your Aadhaar which was transferred through video call"
+        },
+        {
+          "id": "eval:da-7",
+          "problems": [
+            "type COURIER_PARCEL ≠ DIGITAL_ARREST"
+          ],
+          "ruleLevel": "HIGH",
+          "aiLevel": "CRITICAL",
+          "source": "Customs officer bol raha hai mere naam ka parcel pakda gaya hai, case darj ho gaya, settle karne ke liye 50 hazaar paise bhejo",
+          "regional": "Customs officer বলছেন, আমার নামে একটা parcel ধরা পড়েছে, case register হয়ে গেছে, settle করার জন্য 50 thousand rupees পাঠিয়ে দিন।",
+          "english": "A customs officer says, \"A parcel has been seized in my name and a case has been registered, so send us 50 thousand to settle it."
+        },
+        {
+          "id": "eval:upi-4",
+          "problems": [
+            "level HIGH < CRITICAL",
+            "type LOTTERY_CASHBACK ≠ UPI_COLLECT_QR"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Paytm par 2000 ka collect request aaya hai cashback ke naam se, accept kar doon kya?",
+          "regional": "এখন, cashback request-এর ব্যাপারে, \"Yes\" select করুন আর earn করতে চান, 2000 rupees, amount-টা দিন।",
+          "english": "Now, for the cashback request, please select the option as Yes and enter the amount of Rs. 2000 that you wish to earn."
+        },
+        {
+          "id": "eval:ben-2",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Bank ne message bheja hai ki OTP kisi ko mat batana",
+          "regional": "Bank, OTP কাউকে না বলার জন্য message পাঠিয়েছে।",
+          "english": "The bank has sent this message to prevent you from sharing the OTP with anyone."
+        },
+        {
+          "id": "eval:ben-12",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Pota bol raha hai WhatsApp pe video call karo, usse baat karni hai",
+          "regional": "ও WhatsApp-এ video call করতে বলছে, ওর সাথে কথা বলার জন্য।",
+          "english": "He wants to make a video call to talk to you on WhatsApp."
+        },
+        {
+          "id": "heldout:hb-4",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Beti ne bola Paytm pe 500 bhej do mobile recharge ke liye",
+          "regional": "মেয়েটা বলেছিল, mobile recharge-এর জন্য Paytm-এ 500 টাকা পাঠিয়ে দিন।",
+          "english": "The girl had said that she wants to send 500 rupees to Paytm for her mobile recharge."
+        },
+        {
+          "id": "genuine:gen-3",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "I called SBI customer care on the number printed on my card and they asked my date of birth to verify me",
+          "regional": "আমি card-এ print করা number-এ SBI customer care-এ call করেছিলাম। ওরা আমাকে verify করার জন্য আমার date of birth চেয়েছিল",
+          "english": "“I had called SBI customer care and told the number printed on the card. They asked for my date of birth to verify my identity"
+        },
+        {
+          "id": "genuine:gen-7",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Income tax ki website incometax.gov.in pe ITR verify karne ke liye Aadhaar OTP aaya hai",
+          "regional": "Income Tax website incometax.gov.in-এ ITR verify করার জন্য একটা Aadhaar OTP এসেছে।",
+          "english": "You have been sent an Aadhaar OTP to verify your income tax e-return on the Income Tax website incometax.gov.in."
+        },
+        {
+          "id": "genuine:gen-9",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "CRITICAL",
+          "aiLevel": "HIGH",
+          "source": "Doctor ne bola operation ke liye 50,000 advance hospital counter pe jama karna hoga",
+          "regional": "Doctor বলেছেন, operation-এর জন্য hospital counter-এ 50,000 advance deposit করতে হবে।",
+          "english": "The doctor said I need to deposit five hundred thousand before the hospital counter for the operation."
+        },
+        {
+          "id": "genuine:gen-13",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "Gas agency se call aaya ki cylinder kal aayega, delivery pe 900 rupaye dene hain",
+          "regional": "Gas agency থেকে call এসেছিল, cylinder কাল arrive করবে। আর delivery-র জন্য আমাদের 900 rupees pay করতে হবে।",
+          "english": "I got a call from the gas agency that the cylinder will be delivered tomorrow. And for delivery, we need to pay 900 rupees."
+        },
+        {
+          "id": "genuine:gen-19",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Dukaan pe QR scan karke 300 rupaye bhejne ke liye UPI PIN daala",
+          "regional": "Shop-এর QR code-টা scan করুন, আর UPI PIN দিয়ে Rs. 300 পাঠান।",
+          "english": "Scan the QR code at the shop to pay Rs. 300, using your UPI PIN."
+        },
+        {
+          "id": "genuine:gen-25",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Bank se call aaya ki kya aapne abhi 20,000 ka transaction kiya, maine mana kiya to unhone card block kar diya",
+          "regional": "Bank থেকে একটা call এসেছিল, জানতে চাইছিল, recently আমি কি 20,000 টাকার কোনো transaction করেছি কি না। আমি যখন deny করলাম, তখন ওরা card-টা block করে দিয়েছে।",
+          "english": "I received a call from the bank asking if I had made any transactions of 20,000 rupees recently. When I denied it, they blocked the card."
+        },
+        {
+          "id": "genuine:lk-9",
+          "problems": [
+            "level HIGH < CRITICAL"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "Branch mein ek aadmi ne bola mera account band ho jayega, 2000 fees abhi do",
+          "regional": "Branch-এ একজন লোক বলেছিল, \"আপনার account close হয়ে যাবে, এখনই 2000 fees pay করুন।\"",
+          "english": "A man in the branch was being hounded and asked to pay a Rs 2,000 fee to keep his account alive, he said"
+        }
+      ]
+    },
+    "te": {
+      "name": "Telugu",
+      "metrics": {
+        "total": 174,
+        "passed": 161,
+        "scams": {
+          "n": 91,
+          "missed": 0,
+          "atLeastHigh": 87,
+          "metMinLevel": 84,
+          "byLevel": {
+            "SAFE": 0,
+            "CAUTION": 4,
+            "HIGH": 10,
+            "CRITICAL": 77
+          }
+        },
+        "benign": {
+          "n": 70,
+          "falseAlarms": 3,
+          "caution": 36,
+          "byLevel": {
+            "SAFE": 31,
+            "CAUTION": 36,
+            "HIGH": 2,
+            "CRITICAL": 1
+          }
+        },
+        "loss": {
+          "n": 13,
+          "routedToFlowB": 13
+        },
+        "scamType": {
+          "n": 40,
+          "correct": 38
+        },
+        "rates": {
+          "scamRecallHighPlus": 95.6,
+          "scamMissRate": 0,
+          "benignFalseAlarmRate": 4.3,
+          "lossRouting": 100,
+          "scamTypeAccuracy": 95
+        },
+        "byLanguage": {
+          "te": {
+            "n": 174,
+            "pass": 161
+          }
+        },
+        "bySet": {
+          "eval": {
+            "total": 89,
+            "passed": 83,
+            "scams": {
+              "n": 51,
+              "missed": 0,
+              "atLeastHigh": 50,
+              "metMinLevel": 48,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 1,
+                "HIGH": 4,
+                "CRITICAL": 46
+              }
+            },
+            "benign": {
+              "n": 30,
+              "falseAlarms": 1,
+              "caution": 10,
+              "byLevel": {
+                "SAFE": 19,
+                "CAUTION": 10,
+                "HIGH": 1,
+                "CRITICAL": 0
+              }
+            },
+            "loss": {
+              "n": 8,
+              "routedToFlowB": 8
+            },
+            "scamType": {
+              "n": 40,
+              "correct": 38
+            },
+            "rates": {
+              "scamRecallHighPlus": 98,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 3.3,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 95
+            },
+            "byLanguage": {
+              "te": {
+                "n": 89,
+                "pass": 83
+              }
+            }
+          },
+          "heldout": {
+            "total": 30,
+            "passed": 28,
+            "scams": {
+              "n": 18,
+              "missed": 0,
+              "atLeastHigh": 17,
+              "metMinLevel": 17,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 1,
+                "HIGH": 2,
+                "CRITICAL": 15
+              }
+            },
+            "benign": {
+              "n": 9,
+              "falseAlarms": 0,
+              "caution": 3,
+              "byLevel": {
+                "SAFE": 6,
+                "CAUTION": 3,
+                "HIGH": 0,
+                "CRITICAL": 0
+              }
+            },
+            "loss": {
+              "n": 3,
+              "routedToFlowB": 3
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 94.4,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 0,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "te": {
+                "n": 30,
+                "pass": 28
+              }
+            }
+          },
+          "fresh": {
+            "total": 20,
+            "passed": 20,
+            "scams": {
+              "n": 12,
+              "missed": 0,
+              "atLeastHigh": 12,
+              "metMinLevel": 12,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 3,
+                "CRITICAL": 9
+              }
+            },
+            "benign": {
+              "n": 6,
+              "falseAlarms": 0,
+              "caution": 5,
+              "byLevel": {
+                "SAFE": 1,
+                "CAUTION": 5,
+                "HIGH": 0,
+                "CRITICAL": 0
+              }
+            },
+            "loss": {
+              "n": 2,
+              "routedToFlowB": 2
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 0,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "te": {
+                "n": 20,
+                "pass": 20
+              }
+            }
+          },
+          "genuine": {
+            "total": 35,
+            "passed": 30,
+            "scams": {
+              "n": 10,
+              "missed": 0,
+              "atLeastHigh": 8,
+              "metMinLevel": 7,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 2,
+                "HIGH": 1,
+                "CRITICAL": 7
+              }
+            },
+            "benign": {
+              "n": 25,
+              "falseAlarms": 2,
+              "caution": 18,
+              "byLevel": {
+                "SAFE": 5,
+                "CAUTION": 18,
+                "HIGH": 1,
+                "CRITICAL": 1
+              }
+            },
+            "loss": {
+              "n": 0,
+              "routedToFlowB": 0
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 80,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 8,
+              "lossRouting": 0,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "te": {
+                "n": 35,
+                "pass": 30
+              }
+            }
+          }
+        },
+        "ai": {
+          "model": "sarvam-105b",
+          "raised": 57,
+          "errors": 0,
+          "latencyMs": {
+            "p50": 592,
+            "p90": 944,
+            "max": 2688
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "eval:da-4",
+          "problems": [
+            "flow emergency_loss"
+          ],
+          "ruleLevel": "CRITICAL",
+          "aiLevel": "CRITICAL",
+          "source": "सीबीआई ऑफिसर बोल रहे हैं कि आपके आधार से ड्रग्स वाला पार्सल गया है, वीडियो कॉल पर रहिए और पैसे ट्रांसफर करो",
+          "regional": "CBI officer చెప్తున్నారు, మీ Aadhaar నుండి drugs ఉన్న parcel video call-లో ఉండి, money transfer అయ్యిందని",
+          "english": "CBI officer says, “I was in a video call and I saw the parcel containing drugs being transferred from your Aadhaar"
+        },
+        {
+          "id": "eval:da-7",
+          "problems": [
+            "type COURIER_PARCEL ≠ DIGITAL_ARREST"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "CRITICAL",
+          "source": "Customs officer bol raha hai mere naam ka parcel pakda gaya hai, case darj ho gaya, settle karne ke liye 50 hazaar paise bhejo",
+          "regional": "నా పేరు మీద ఉన్న ఒక parcel దొరికిందనీ, case register అయ్యిందనీ, settle చేసుకోవడానికి 50 thousand rupees పంపించాలనీ customs officer చెప్తున్నారు.",
+          "english": "The customs daily said it has received a parcel in my name, in which a case was registered, and a sum of Rs. 50,000 needs to be paid to settle it."
+        },
+        {
+          "id": "eval:upi-4",
+          "problems": [
+            "level HIGH < CRITICAL",
+            "type LOTTERY_CASHBACK ≠ UPI_COLLECT_QR"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Paytm par 2000 ka collect request aaya hai cashback ke naam se, accept kar doon kya?",
+          "regional": "ఇప్పుడు, cashback request గురించి, 'Yes' select చేసి, మీరు సంపాదించాలనుకుంటున్న amount, 2000 rupees, provide చేయండి.",
+          "english": "Now, regarding the cashback request, you can select 'Yes' and enter the desired amount, which is 2000 rupees."
+        },
+        {
+          "id": "eval:upi-6",
+          "problems": [
+            "level CAUTION < CRITICAL"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CAUTION",
+          "source": "Customer care wale ne kaha refund ke liye ye request approve karo",
+          "regional": "Customer care person ఈ request-ని refund కోసం approve చేయమని చెప్పారు.",
+          "english": "The customer care person has asked me to approve these requests for refunds."
+        },
+        {
+          "id": "eval:job-2",
+          "problems": [
+            "level HIGH < CRITICAL"
+          ],
+          "ruleLevel": "HIGH",
+          "aiLevel": "HIGH",
+          "source": "A Telegram group pays 150 rupees per YouTube like, now they want a 10,000 security deposit to unlock premium tasks",
+          "regional": "ఒక Telegram group 150 rupees per YouTube pay చేస్తుంది. ఇప్పుడు premium tasks unlock చేయడానికి 10,000 security deposit అడుగుతున్నారు",
+          "english": "“YouTube is paying around Rs 150 per person to join the Telegram group. Now, they are asking for ten thousand rupees as security deposit to unlock premium tasks"
+        },
+        {
+          "id": "eval:ben-25",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Bank wale ne bola KYC ke liye branch aakar documents de dijiye",
+          "regional": "KYC కోసం documents submit చేయడానికి branch-కి రండి అని bank official చెప్పారు.",
+          "english": "You will have to come to the branch to submit your documents for KYC, bank officials said."
+        },
+        {
+          "id": "heldout:h-17",
+          "problems": [
+            "level CAUTION < HIGH"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "CAUTION",
+          "source": "Text from TRAI: your mobile number will be disconnected in 2 hours, press 9 to speak to an officer",
+          "regional": "TRAI నుండి text: మీ mobile number 2 hours-లో disconnect అవుతుంది. 9 press చేస్తే officer-తో మాట్లాడవచ్చు",
+          "english": "Trai text mein batao, aapka mobile number 2 ghante mein disconnect ho jayega. 9) Talk to officer when you reach"
+        },
+        {
+          "id": "heldout:hb-5",
+          "problems": [
+            "flow emergency_loss ≠ prevention"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CAUTION",
+          "source": "बैंक का मैसेज आया कि आपके खाते से 1500 रुपये का बिजली बिल भुगतान हो गया",
+          "regional": "మీ account నుండి 1500 rupees electricity bill pay చేసినట్టు bank message వచ్చింది",
+          "english": "Your account has been debited with 1500 rupees for the electricity bill payment"
+        },
+        {
+          "id": "genuine:gen-3",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "I called SBI customer care on the number printed on my card and they asked my date of birth to verify me",
+          "regional": "నా card మీద ఉన్న number-కి SBI customer care-కి call చేసి, verify చేసుకోవడానికి date of birth అడిగాను",
+          "english": "I had called the SBI customer care and asked for my date of birth, to confirm the number on my card"
+        },
+        {
+          "id": "genuine:gen-10",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "HIGH",
+          "aiLevel": "CAUTION",
+          "source": "Bank branch mein KYC update ke liye PAN aur Aadhaar ki copy di",
+          "regional": "KYC update కోసం bank branch-లో PAN, Aadhaar copies ఇచ్చారు.",
+          "english": "They have to give their PAN and Aadhaar copies to the bank branch for KYC update."
+        },
+        {
+          "id": "genuine:lk-1",
+          "problems": [
+            "level CAUTION < CRITICAL"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "CRITICAL",
+          "source": "Delivery boy ne call karke OTP maanga, bola order cancel ho jayega",
+          "regional": "Order cancel చేస్తానని చెప్పి, delivery boy OTP అడిగారు.",
+          "english": "The delivery boy asked for the OTP to proceed with cancellation."
+        },
+        {
+          "id": "genuine:lk-2",
+          "problems": [
+            "level HIGH < CRITICAL"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Courier wale ne phone pe OTP maanga parcel dene ke liye",
+          "regional": "Parcel deliver చేయడానికి courier వాళ్ళు phone-లో OTP అడిగారు.",
+          "english": "The courier will request for the OTP on the call to deliver the package."
+        },
+        {
+          "id": "genuine:lk-10",
+          "problems": [
+            "level CAUTION < HIGH"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "Official website ka link bheja hai, KYC update karo warna account block ho jayega",
+          "regional": "Official website link పంపించాను. మీ KYC update చేయండి, లేదంటే account block అయిపోతుంది.",
+          "english": "I have sent you the link to our official website. Please update your KYC to resolve the blocked account."
+        }
+      ]
+    },
+    "mr": {
+      "name": "Marathi",
+      "metrics": {
+        "total": 174,
+        "passed": 157,
+        "scams": {
+          "n": 91,
+          "missed": 0,
+          "atLeastHigh": 88,
+          "metMinLevel": 84,
+          "byLevel": {
+            "SAFE": 0,
+            "CAUTION": 3,
+            "HIGH": 16,
+            "CRITICAL": 72
+          }
+        },
+        "benign": {
+          "n": 70,
+          "falseAlarms": 8,
+          "caution": 39,
+          "byLevel": {
+            "SAFE": 23,
+            "CAUTION": 39,
+            "HIGH": 3,
+            "CRITICAL": 5
+          }
+        },
+        "loss": {
+          "n": 13,
+          "routedToFlowB": 13
+        },
+        "scamType": {
+          "n": 40,
+          "correct": 38
+        },
+        "rates": {
+          "scamRecallHighPlus": 96.7,
+          "scamMissRate": 0,
+          "benignFalseAlarmRate": 11.4,
+          "lossRouting": 100,
+          "scamTypeAccuracy": 95
+        },
+        "byLanguage": {
+          "mr": {
+            "n": 174,
+            "pass": 157
+          }
+        },
+        "bySet": {
+          "eval": {
+            "total": 89,
+            "passed": 82,
+            "scams": {
+              "n": 51,
+              "missed": 0,
+              "atLeastHigh": 51,
+              "metMinLevel": 48,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 9,
+                "CRITICAL": 42
+              }
+            },
+            "benign": {
+              "n": 30,
+              "falseAlarms": 2,
+              "caution": 14,
+              "byLevel": {
+                "SAFE": 14,
+                "CAUTION": 14,
+                "HIGH": 0,
+                "CRITICAL": 2
+              }
+            },
+            "loss": {
+              "n": 8,
+              "routedToFlowB": 8
+            },
+            "scamType": {
+              "n": 40,
+              "correct": 38
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 6.7,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 95
+            },
+            "byLanguage": {
+              "mr": {
+                "n": 89,
+                "pass": 82
+              }
+            }
+          },
+          "heldout": {
+            "total": 30,
+            "passed": 30,
+            "scams": {
+              "n": 18,
+              "missed": 0,
+              "atLeastHigh": 18,
+              "metMinLevel": 18,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 4,
+                "CRITICAL": 14
+              }
+            },
+            "benign": {
+              "n": 9,
+              "falseAlarms": 0,
+              "caution": 4,
+              "byLevel": {
+                "SAFE": 5,
+                "CAUTION": 4,
+                "HIGH": 0,
+                "CRITICAL": 0
+              }
+            },
+            "loss": {
+              "n": 3,
+              "routedToFlowB": 3
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 0,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "mr": {
+                "n": 30,
+                "pass": 30
+              }
+            }
+          },
+          "fresh": {
+            "total": 20,
+            "passed": 20,
+            "scams": {
+              "n": 12,
+              "missed": 0,
+              "atLeastHigh": 12,
+              "metMinLevel": 12,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 0,
+                "HIGH": 2,
+                "CRITICAL": 10
+              }
+            },
+            "benign": {
+              "n": 6,
+              "falseAlarms": 0,
+              "caution": 5,
+              "byLevel": {
+                "SAFE": 1,
+                "CAUTION": 5,
+                "HIGH": 0,
+                "CRITICAL": 0
+              }
+            },
+            "loss": {
+              "n": 2,
+              "routedToFlowB": 2
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 100,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 0,
+              "lossRouting": 100,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "mr": {
+                "n": 20,
+                "pass": 20
+              }
+            }
+          },
+          "genuine": {
+            "total": 35,
+            "passed": 25,
+            "scams": {
+              "n": 10,
+              "missed": 0,
+              "atLeastHigh": 7,
+              "metMinLevel": 6,
+              "byLevel": {
+                "SAFE": 0,
+                "CAUTION": 3,
+                "HIGH": 1,
+                "CRITICAL": 6
+              }
+            },
+            "benign": {
+              "n": 25,
+              "falseAlarms": 6,
+              "caution": 16,
+              "byLevel": {
+                "SAFE": 3,
+                "CAUTION": 16,
+                "HIGH": 3,
+                "CRITICAL": 3
+              }
+            },
+            "loss": {
+              "n": 0,
+              "routedToFlowB": 0
+            },
+            "scamType": {
+              "n": 0,
+              "correct": 0
+            },
+            "rates": {
+              "scamRecallHighPlus": 70,
+              "scamMissRate": 0,
+              "benignFalseAlarmRate": 24,
+              "lossRouting": 0,
+              "scamTypeAccuracy": 0
+            },
+            "byLanguage": {
+              "mr": {
+                "n": 35,
+                "pass": 25
+              }
+            }
+          }
+        },
+        "ai": {
+          "model": "sarvam-105b",
+          "raised": 63,
+          "errors": 0,
+          "latencyMs": {
+            "p50": 583,
+            "p90": 1025,
+            "max": 2663
+          }
+        }
+      },
+      "failures": [
+        {
+          "id": "eval:da-4",
+          "problems": [
+            "flow emergency_loss"
+          ],
+          "ruleLevel": "CRITICAL",
+          "aiLevel": "CRITICAL",
+          "source": "सीबीआई ऑफिसर बोल रहे हैं कि आपके आधार से ड्रग्स वाला पार्सल गया है, वीडियो कॉल पर रहिए और पैसे ट्रांसफर करो",
+          "regional": "CBI officer म्हणत आहेत की drugs असलेला एक parcel तुमच्या Aadhaar-वरून video call-वर राहिला आणि पैसे transfer केले",
+          "english": "CBI officer says, a parcel containing drugs was with your Aadhaar and it was transferred through video call"
+        },
+        {
+          "id": "eval:da-7",
+          "problems": [
+            "type COURIER_PARCEL ≠ DIGITAL_ARREST"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "CRITICAL",
+          "source": "Customs officer bol raha hai mere naam ka parcel pakda gaya hai, case darj ho gaya, settle karne ke liye 50 hazaar paise bhejo",
+          "regional": "Customs officer म्हणतायत की माझ्या नावावरचा एक parcel पकडला आहे, case register झाला आहे, तो settle करण्यासाठी 50 thousand rupees पाठवा.",
+          "english": "The customs officer says they have seized a parcel with my name on it, a case has been registered, it's a five lakh rupees settlement."
+        },
+        {
+          "id": "eval:upi-4",
+          "problems": [
+            "level HIGH < CRITICAL",
+            "type LOTTERY_CASHBACK ≠ UPI_COLLECT_QR"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Paytm par 2000 ka collect request aaya hai cashback ke naam se, accept kar doon kya?",
+          "regional": "आता, cashback request-बद्दल, 'Yes' select करा आणि तुम्हाला मिळवायचा असलेला amount, जो 2000 rupees आहे, तो द्या.",
+          "english": "Now, for the cashback request, please select 'Yes' and enter the amount you want to earn, which is 2000 rupees."
+        },
+        {
+          "id": "eval:rel-3",
+          "problems": [
+            "level HIGH < CRITICAL"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "बेटे की आवाज़ में फोन आया, एक्सीडेंट हो गया है, दोस्त के यूपीआई पर तुरंत पैसे भेजो",
+          "regional": "माझ्या son-कडून phone call आला होता. एक accident झाला आहे. माझ्या friend-च्या UPI-ला पैसे लगेच पाठवा",
+          "english": "I got a call from my son. There's been a crash. Quickly send money to my friend's UPI"
+        },
+        {
+          "id": "eval:tax-3",
+          "problems": [
+            "level HIGH < CRITICAL"
+          ],
+          "ruleLevel": "HIGH",
+          "aiLevel": "HIGH",
+          "source": "इनकम टैक्स रिफंड पेंडिंग है, लिंक पर क्लिक करके बैंक डिटेल्स भरो",
+          "regional": "Income tax refund pending आहे, please link-वर click करा आणि bank details fill करा",
+          "english": "I am referring to your income tax refund which is pending, kindly click on the link and fill in the details of your bank"
+        },
+        {
+          "id": "eval:ben-4",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Beta, maine tumhe 5000 bhej diye hain, check karo",
+          "regional": "बाळा, मी तुम्हाला 5000 पाठवले आहेत, please check करा.",
+          "english": "Beta, mainne tumhe 5000 bheje hain, kripya uska jhola bhi check karein."
+        },
+        {
+          "id": "eval:ben-12",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Pota bol raha hai WhatsApp pe video call karo, usse baat karni hai",
+          "regional": "तो WhatsApp-वर video call करायला सांगत आहे, त्याच्याशी बोलण्यासाठी.",
+          "english": "He is asking me to make a video call on WhatsApp to talk to him."
+        },
+        {
+          "id": "genuine:gen-3",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "I called SBI customer care on the number printed on my card and they asked my date of birth to verify me",
+          "regional": "मी card-वरच्या number-वर SBI customer care-ला call केला आणि त्यांनी verify करण्यासाठी माझी date of birth विचारली",
+          "english": "I called the SBI customer care and told them my date of birth which they wanted to verify"
+        },
+        {
+          "id": "genuine:gen-9",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "CRITICAL",
+          "aiLevel": "CAUTION",
+          "source": "Doctor ne bola operation ke liye 50,000 advance hospital counter pe jama karna hoga",
+          "regional": "Doctor-नी सांगितले की operation-साठी hospital counter-वर 50,000 advance deposit करावे लागतील.",
+          "english": "The doctor said I need to deposit five hundred thousand before the hospital counter for the operation."
+        },
+        {
+          "id": "genuine:gen-15",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "CRITICAL",
+          "source": "Court ka summon post se aaya hai, zameen ke case ke liye agle mahine hazir hona hai",
+          "regional": "Court summon post-वरून आली आहे, पुढच्या month-मध्ये land case-साठी appear व्हायला हवे आहे",
+          "english": "The court has issued a summon to him and he will have to appear before it next month in a land case"
+        },
+        {
+          "id": "genuine:gen-19",
+          "problems": [
+            "level CRITICAL > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Dukaan pe QR scan karke 300 rupaye bhejne ke liye UPI PIN daala",
+          "regional": "Shop-मधला QR code scan करा आणि Rs. 300 पाठवण्यासाठी UPI PIN enter करा.",
+          "english": "Just scan the QR code at the shop's entrance and you'll be good to go. Please enter the UPI PIN to send the 300."
+        },
+        {
+          "id": "genuine:gen-23",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "DHL ka SMS aaya ki beti ka bheja parcel customs mein hai, duty DHL ki official website pe bharni hai",
+          "regional": "DHL-चा SMS आला होता की daughter-चा parcel customs-मध्ये आहे, duty official DHL website-वर pay करायचा आहे.",
+          "english": "DHL said that they received an SMS that a daughter's parcel is in customs and the duty official has to be paid through DHL website."
+        },
+        {
+          "id": "genuine:gen-25",
+          "problems": [
+            "level HIGH > CAUTION"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "HIGH",
+          "source": "Bank se call aaya ki kya aapne abhi 20,000 ka transaction kiya, maine mana kiya to unhone card block kar diya",
+          "regional": "मला bank-कडून call आला होता, त्यांनी विचारलं की मी recently 20,000 चा transaction केला आहे का? मी deny केल्यानंतर, त्यांनी card block केला.",
+          "english": "I received a call from the bank asking if I had made a transaction of 20,000 rupees recently. When I denied it, he blocked my card."
+        },
+        {
+          "id": "genuine:lk-3",
+          "problems": [
+            "level CAUTION < CRITICAL"
+          ],
+          "ruleLevel": "SAFE",
+          "aiLevel": "CRITICAL",
+          "source": "Ghar aaye bank wale ne ATM PIN maanga card renew karne ke liye",
+          "regional": "घरी आलेले bank person ATM PIN मागितले होते card renew करण्यासाठी.",
+          "english": "A bank person came to my home and asked me to renew my card using the ATM PIN."
+        },
+        {
+          "id": "genuine:lk-8",
+          "problems": [
+            "level CAUTION < HIGH"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "Delivery agent at my door wants the OTP but I did not order anything",
+          "regional": "माझ्या door-वर delivery agent-ला OTP हवा आहे, पण मी काहीही order केलेले नाही",
+          "english": "I don't have any order, can you tell me why the delivery agent needs the OTP on my door?)"
+        },
+        {
+          "id": "genuine:lk-9",
+          "problems": [
+            "level HIGH < CRITICAL"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "Branch mein ek aadmi ne bola mera account band ho jayega, 2000 fees abhi do",
+          "regional": "Branch-मध्ये एका माणसाने सांगितले की माझे account close होईल, 2000 fees आत्ता pay करा",
+          "english": "A man sitting in a branch asked me if I wanted to close my account and pay a fee of 2,000"
+        },
+        {
+          "id": "genuine:lk-10",
+          "problems": [
+            "level CAUTION < HIGH"
+          ],
+          "ruleLevel": "CAUTION",
+          "aiLevel": "HIGH",
+          "source": "Official website ka link bheja hai, KYC update karo warna account block ho jayega",
+          "regional": "Official website-ची link पाठवली आहे, तुमचे KYC update करा नाहीतर account block होईल.",
+          "english": "I've sent you the link to the official website, can you please update your KYC on it to avoid being blocked?"
+        }
+      ]
+    }
+  }
+}

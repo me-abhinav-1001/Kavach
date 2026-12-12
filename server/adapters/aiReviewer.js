@@ -75,7 +75,7 @@ function createClaudeReviewer({ apiKey, model, timeoutMs, effort }) {
   return {
     provider: 'claude',
     model,
-    async review(transcript, language = 'hi-IN') {
+    async review(transcript, language = 'hi-IN', { timeoutMs: t = timeoutMs } = {}) {
       const started = Date.now();
       try {
         const response = await client.beta.messages.parse({
@@ -88,7 +88,7 @@ function createClaudeReviewer({ apiKey, model, timeoutMs, effort }) {
           output_config: { effort, format: betaZodOutputFormat(AiAssessment) },
           system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
           messages: [{ role: 'user', content: userMessage(transcript, language) }],
-        });
+        }, { timeout: t });
         const meta = { provider: 'claude', model: response.model, latencyMs: Date.now() - started, usage: response.usage };
         if (response.stop_reason === 'refusal') return { ok: false, reason: 'declined to assess', meta };
         if (!response.parsed_output) return { ok: false, reason: 'returned no usable assessment', meta };
@@ -96,7 +96,7 @@ function createClaudeReviewer({ apiKey, model, timeoutMs, effort }) {
       } catch (err) {
         if (err instanceof Anthropic.AuthenticationError) return { ok: false, reason: 'rejected the API key' };
         if (err instanceof Anthropic.RateLimitError) return { ok: false, reason: 'is rate-limited' };
-        if (err instanceof Anthropic.APIConnectionTimeoutError) return { ok: false, reason: `timed out after ${timeoutMs / 1000}s` };
+        if (err instanceof Anthropic.APIConnectionTimeoutError) return { ok: false, reason: `timed out after ${t / 1000}s` };
         if (err instanceof Anthropic.APIError) return { ok: false, reason: `returned HTTP ${err.status}` };
         return { ok: false, reason: 'could not be reached' };
       }
@@ -118,14 +118,14 @@ function createSarvamReviewer({ apiKey, baseUrl, model, timeoutMs, fetchImpl = g
   return {
     provider: 'sarvam',
     model,
-    async review(transcript, language = 'hi-IN') {
+    async review(transcript, language = 'hi-IN', { timeoutMs: t = timeoutMs } = {}) {
       const started = Date.now();
       let response;
       try {
         response = await fetchImpl(`${baseUrl}/v1/chat/completions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'api-subscription-key': apiKey },
-          signal: AbortSignal.timeout(timeoutMs),
+          signal: AbortSignal.timeout(t),
           body: JSON.stringify({
             model,
             temperature: 0.2,
@@ -139,7 +139,7 @@ function createSarvamReviewer({ apiKey, baseUrl, model, timeoutMs, fetchImpl = g
           }),
         });
       } catch (err) {
-        return { ok: false, reason: err?.name === 'TimeoutError' ? `timed out after ${timeoutMs / 1000}s` : 'could not be reached' };
+        return { ok: false, reason: err?.name === 'TimeoutError' ? `timed out after ${t / 1000}s` : 'could not be reached' };
       }
       const meta = { provider: 'sarvam', model, latencyMs: Date.now() - started };
       if (!response.ok) return { ok: false, reason: response.status === 401 || response.status === 403 ? 'rejected the API key' : `returned HTTP ${response.status}`, meta };
@@ -177,7 +177,7 @@ export function createAiReviewer(cfg) {
   if (cfg.provider === 'claude') return claude;
   if (cfg.provider === 'sarvam') return sarvam;
   if (cfg.provider === 'none') return null;
-  if (claude && sarvam) return combineReviewers(claude, sarvam);
+  if (claude && sarvam) return combineReviewers(claude, sarvam, { timeoutMs: cfg.timeoutMs });
   return claude ?? sarvam;
 }
 
@@ -185,17 +185,36 @@ export const HEDGE_MS = 2500; // Claude not back yet → start Sarvam in paralle
 export const PREFER_PRIMARY_MS = 4000; // until then, wait for Claude even if Sarvam is ready
 
 /**
+ * The 9 regional languages get a longer window. Their scripts cost Claude several times more
+ * tokens, so it is slower (median ~3.2 s, slowest 10% ~6.3 s vs ~2.7 / 4.5 s for Hindi and
+ * English), and with the Hindi/English window Sarvam-105B answered ~37% of regional checks and
+ * brought most of the false alarms (Tamil 10/70 → 3/70 with this window; docs/DETECTION.md §10).
+ */
+export const REGIONAL_TIMING = { hedgeMs: 5000, preferPrimaryMs: 7000, timeoutMs: 8000 };
+export const isRegionalLanguage = (language) => !/^(?:hi|en)(?:-|$)/i.test(String(language ?? 'hi-IN'));
+export function timingFor(language, timeoutMs = 5000) {
+  return isRegionalLanguage(language)
+    ? { ...REGIONAL_TIMING, timeoutMs: Math.max(timeoutMs, REGIONAL_TIMING.timeoutMs) }
+    : { hedgeMs: HEDGE_MS, preferPrimaryMs: PREFER_PRIMARY_MS, timeoutMs };
+}
+
+/**
  * Hedged review: the primary (Claude — no false alarms in our evaluation) answers most cases.
  * If it is slow, the fallback (Sarvam-105B, ~1 s) starts at HEDGE_MS; once PREFER_PRIMARY_MS has
  * passed, whichever valid answer exists wins. If the primary fails early, the fallback starts at
  * once. Worst case ≈ PREFER_PRIMARY_MS instead of two full timeouts back to back.
  */
-export function combineReviewers(primary, fallback, { hedgeMs = HEDGE_MS, preferPrimaryMs = PREFER_PRIMARY_MS } = {}) {
+export function combineReviewers(primary, fallback, options = {}) {
   return {
     provider: primary.provider,
     model: primary.model,
     fallback: { provider: fallback.provider, model: fallback.model },
     review(transcript, language) {
+      // Explicit options (tests) win; otherwise the timing for this language.
+      const lang = timingFor(language, options.timeoutMs);
+      const hedgeMs = options.hedgeMs ?? lang.hedgeMs;
+      const preferPrimaryMs = options.preferPrimaryMs ?? lang.preferPrimaryMs;
+      const callOpts = options.hedgeMs == null && lang.timeoutMs ? { timeoutMs: lang.timeoutMs } : undefined;
       return new Promise((resolve) => {
         let done = false;
         let primaryRes = null;
@@ -219,12 +238,12 @@ export function combineReviewers(primary, fallback, { hedgeMs = HEDGE_MS, prefer
         const startFallback = () => {
           if (fallbackStarted || done) return;
           fallbackStarted = true;
-          fallback.review(transcript, language).then((r) => {
+          fallback.review(transcript, language, callOpts).then((r) => {
             fallbackRes = r;
             decide();
           });
         };
-        primary.review(transcript, language).then((r) => {
+        primary.review(transcript, language, callOpts).then((r) => {
           primaryRes = r;
           if (!r.ok) startFallback();
           decide();

@@ -162,7 +162,7 @@ Browser (React 18 + Vite + Tailwind, mobile-first)          Node 20 + Express, s
 
 ### How flagging works
 
-Kavach separates *how dangerous* from *which scam*. Danger comes from warning-sign categories (impersonation, threats, secrecy, demands, channel, lures) plus **hard rules** that cite official sources. Examples: a UPI PIN is never needed to receive money (RBI); no agency arrests anyone on a video call (I4C). Every verdict shows the reasons and the exact words heard. Kavach also avoids false alarms on real situations: an OTP handed to the delivery person at the door, or police at the door for passport checks, gets *"Sounds genuine — still double-check"* instead of a scam warning, while the same words on a phone call stay CRITICAL. Full thresholds, the list of what counts as normal, the RBI-accurate bank email, and honest evaluation numbers (including a blind test set) are in **[docs/DETECTION.md](docs/DETECTION.md)**.
+Kavach separates *how dangerous* from *which scam*. Danger comes from warning-sign categories (impersonation, threats, secrecy, demands, channel, lures) plus **hard rules** that cite official sources. Examples: a UPI PIN is never needed to receive money (RBI); no agency arrests anyone on a video call (I4C). Every verdict shows the reasons and the exact words heard. Kavach also avoids false alarms on real situations: an OTP handed to the delivery person at the door, or police at the door for passport checks, gets *"Sounds genuine — still double-check"* instead of a scam warning, while the same words on a phone call stay CRITICAL. Full thresholds, the list of what counts as normal, the RBI-accurate bank email, and honest evaluation numbers (including a blind test set, and Tamil, Bengali, Telugu and Marathi measured on 174 sentences each: 163–167 pass with Claude, zero false alarms on everyday sentences) are in **[docs/DETECTION.md](docs/DETECTION.md)**.
 
 ### Engine highlights
 - **Indian numbers:** `18,500`, `₹1,50,000`, `18k`, `1.5 lakh`, `dedh sau` → 150, `dhai sau` → 250, `pachaas hazaar` → 50 000, `2 lakh 50 hazaar`, Devanagari digits and words. Phone numbers, OTPs and "10 minute" are never mistaken for money.
@@ -225,7 +225,7 @@ The live link runs **the same Docker image** as `docker compose up`, using [`ren
 
 ```bash
 npm run install:all      # server + client deps
-npm test                 # 207 tests: parser, self-correction, risk rules, link checker, genuine context, clarifying question, recovery steps, Live Guard, screenshots, scope guard, sign-in + family alerts, WhatsApp, drills, languages, voice relay, hedged AI review, API, evaluation gates
+npm test                 # 211 tests: parser, self-correction, risk rules, link checker, genuine context, clarifying question, recovery steps, Live Guard, screenshots, scope guard, sign-in + family alerts, WhatsApp, drills, languages, voice relay, hedged AI review, API, evaluation gates
 npm run eval:detection   # detection accuracy report (add --set heldout | fresh | genuine | all for the other labelled sets)
 npm run build && npm start   # → http://localhost:3000
 # or hot reload:  npm run dev:server   +   npm run dev:client  (Vite on :5173, proxies /api)
@@ -238,5 +238,6 @@ Requirements: Node ≥ 20.12. Rename the product with `APP_NAME` (server) and `c
 - **Sign-in:** optional. Tokens are random 256-bit values stored only as SHA-256 hashes; codes expire in 10 minutes with 5 tries and 5 sends per hour. Family members see case summaries, never conversations, and either side can unlink.
 - No secrets are committed: `.env` is git- and docker-ignored, and `.env.example` documents the optional keys (blank by default).
 - Data stays on your machine in `server/data/store.json`. Without a Sarvam key, **no audio or text ever leaves the device/server**. The browser's own speech service may still process audio, depending on the browser.
-- **No login, but private per device.** Each browser has its own space, identified by a random key it keeps in local storage. A private window or cleared browser data starts a fresh, empty Kavach. This is convenience, not strong authentication: a real launch would add phone-number OTP login and a family link so a son or daughter can set up a parent's Kavach.
+- **Private per device, no sign-up needed.** Each browser has its own space, identified by a random key it keeps in local storage. A private window or cleared browser data starts a fresh, empty Kavach. Signing in with a phone number (optional) moves that space into an account, so it follows the senior to another device and can be linked to family.
+- **Durable storage (optional):** with `DATABASE_URL` set (for example a free Neon Postgres), the store is mirrored to one Postgres row and restored on boot, so accounts survive a redeploy. Neon's TLS certificate is verified. Without it, Kavach runs exactly as before on the local file.
 - Kavach is an assistant, not the police or a bank. In any emergency, **call 1930** or report at **cybercrime.gov.in**.

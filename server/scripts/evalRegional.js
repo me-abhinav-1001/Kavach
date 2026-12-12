@@ -119,6 +119,7 @@ async function runLanguage(lang, fixture) {
         const res = await reviewer.review(fixture.items[key].text, `${lang}-IN`);
         aiCache[key] = res.ok ? { ok: true, data: res.data, meta: { latencyMs: res.meta?.latencyMs ?? null, usage: res.meta?.usage ?? null, model: res.meta?.model ?? reviewer.model } } : { ok: false, reason: res.reason };
         done += 1;
+        if (aiProvider === 'sarvam') await sleep(delayMs); // free tier: 60 requests / minute
         if (done % 10 === 0) fs.writeFileSync(aiFile, `${JSON.stringify(aiCache, null, 2)}\n`);
       }
     };

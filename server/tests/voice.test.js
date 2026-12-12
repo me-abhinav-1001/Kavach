@@ -195,7 +195,14 @@ describe('Regional-language turn through /api/analyze', () => {
 });
 
 describe('Hedged AI review (Claude first, Sarvam if slow)', async () => {
-  const { combineReviewers } = await import('../adapters/aiReviewer.js');
+  const { combineReviewers, timingFor } = await import('../adapters/aiReviewer.js');
+  test('regional languages wait longer for Claude (slower on their scripts); Hindi and English stay fast', () => {
+    assert.deepEqual(timingFor('hi-IN', 5000), { hedgeMs: 2500, preferPrimaryMs: 4000, timeoutMs: 5000 });
+    assert.deepEqual(timingFor('en-IN', 5000), { hedgeMs: 2500, preferPrimaryMs: 4000, timeoutMs: 5000 });
+    for (const l of ['ta-IN', 'bn-IN', 'te-IN', 'mr-IN', 'kn-IN', 'ml-IN', 'gu-IN', 'pa-IN', 'od-IN']) {
+      assert.deepEqual(timingFor(l, 5000), { hedgeMs: 5000, preferPrimaryMs: 7000, timeoutMs: 8000 }, l);
+    }
+  });
   const fake = (provider, ms, ok = true) => {
     const calls = { n: 0 };
     return {

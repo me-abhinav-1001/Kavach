@@ -16,7 +16,8 @@ import { createSarvamAdapter } from './adapters/sarvamAdapter.js';
 import { createAiReviewer } from './adapters/aiReviewer.js';
 import { createTranslator, isRegional } from './adapters/translator.js';
 import { attachSttProxy } from './realtime/sttProxy.js';
-import { localizeTurn } from './i18n/localize.js';
+import { localizeRecovery, localizeTurn } from './i18n/localize.js';
+import { detectRecoveryActions, RECOVERY_IDS } from './engine/recovery.js';
 import { renderEntry, toDisplayCode } from './i18n/catalog.js';
 
 /** Scripts of the 9 regional languages (Bengali … Malayalam). Devanagari is read by the romanizer. */
@@ -241,6 +242,14 @@ export function createApp(deps = {}) {
         };
         translationNotice ??= 'This language could not be read without the cloud voice service — Kavach asked the senior to repeat in Hindi or English.';
       }
+      // "I already shared the OTP / installed the app": attach the matching recovery steps, and
+      // keep them with the conversation so later turns (and a refresh) still show them.
+      const liveSession = sessions.getSession(rest.sessionId);
+      const recoveryIds = [...new Set([...(liveSession?.recoveryIds ?? []), ...detectRecoveryActions(transcript), ...detectRecoveryActions(analysisText)])];
+      if (recoveryIds.length) {
+        rest = { ...rest, recoveryIds };
+        if (liveSession) liveSession.recoveryIds = recoveryIds;
+      }
       const display = toDisplayCode(body.displayLanguage) ?? (isRegional(language) ? toDisplayCode(language) : null);
       const baseTurn = rest;
       if (display) {
@@ -271,6 +280,28 @@ export function createApp(deps = {}) {
         space.saveSession(live);
       }
       return res.json({ ...rest, ...extra });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  // Recovery steps for something the senior already did ("I shared the OTP"), tapped on the
+  // verdict. Fixed, reviewed text in their language; added to the conversation if there is one.
+  app.post('/api/recovery', async (req, res, next) => {
+    try {
+      const action = String(req.body?.action ?? '');
+      if (!RECOVERY_IDS.includes(action)) return res.status(400).json({ error: `action must be one of ${RECOVERY_IDS.join(', ')}` });
+      const display = toDisplayCode(req.body?.displayLanguage) ?? 'en';
+      const { store: space, sessions } = spaceFor(req);
+      const live = sessions.getSession(String(req.body?.sessionId ?? ''));
+      let ids = [action];
+      if (live) {
+        ids = [...new Set([...(live.recoveryIds ?? []), action])];
+        live.recoveryIds = ids;
+        if (live.lastTurn?.turn) live.lastTurn.turn = { ...live.lastTurn.turn, recoveryIds: ids };
+        space.saveSession(live);
+      }
+      return res.json(await localizeRecovery(ids, display, translator, [action]));
     } catch (err) {
       return next(err);
     }

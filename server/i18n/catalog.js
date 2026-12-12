@@ -255,6 +255,122 @@ function buildCatalog() {
     'hi-Latn': 'Agar paisa chala gaya ho toh turant 1930 par call karein.',
     hi: 'अगर पैसा चला गया हो तो तुरंत 1930 पर कॉल करें।',
   };
+  // Recovery steps — "I already did X, now what?" (server/engine/recovery.js). Only contacts a
+  // scammer cannot fake: the senior's own card / bank app, 1930, cybercrime.gov.in, UIDAI, Sanchar Saathi.
+  c['recovery.intro'] = { en: 'Don’t worry. Do these things right now:', 'hi-Latn': 'Ghabraiye mat. Abhi yeh kaam kijiye:', hi: 'घबराइए मत। अभी यह काम कीजिए:' };
+  c['recovery.moneyGone'] = {
+    en: 'If any money has already left your account, call 1930 at once.',
+    'hi-Latn': 'Agar account se koi bhi paisa kat gaya hai, toh turant 1930 par call kijiye.',
+    hi: 'अगर खाते से कोई भी पैसा कट गया है, तो तुरंत 1930 पर कॉल कीजिए।',
+  };
+  const R = (id, title, steps) => {
+    c[`recovery.${id}.title`] = title;
+    steps.forEach((step, i) => {
+      c[`recovery.${id}.${i + 1}`] = step;
+    });
+  };
+  R('OTP_SHARED', { en: 'I shared an OTP', 'hi-Latn': 'Maine OTP bata diya', hi: 'मैंने ओटीपी बता दिया' }, [
+    {
+      en: 'Hang up. Call your bank on the number printed on the back of your card, and ask them to block your card, UPI and net banking.',
+      'hi-Latn': 'Phone kaatiye. Apne card ke peeche likhe number par bank ko call kijiye, aur card, UPI aur net banking block karwaiye.',
+      hi: 'फ़ोन काटिए। अपने कार्ड के पीछे लिखे नंबर पर बैंक को कॉल कीजिए, और कार्ड, यूपीआई और नेट बैंकिंग ब्लॉक करवाइए।',
+    },
+    {
+      en: 'Do not share any more OTPs, even if they call again and say it is to “cancel” or “refund” the payment.',
+      'hi-Latn': 'Aur koi OTP mat bataiye, chahe woh dobara call karke kahein ki payment “cancel” ya “refund” karna hai.',
+      hi: 'और कोई ओटीपी मत बताइए, चाहे वे दोबारा कॉल करके कहें कि पेमेंट “कैंसल” या “रिफ़ंड” करना है।',
+    },
+    {
+      en: 'Check your SMS for any money taken out. Keep the messages and the caller’s number — they are evidence.',
+      'hi-Latn': 'SMS dekhiye ki koi paisa toh nahi kata. Message aur call karne wale ka number sambhal kar rakhiye — yeh saboot hai.',
+      hi: 'एसएमएस देखिए कि कोई पैसा तो नहीं कटा। मैसेज और कॉल करने वाले का नंबर संभाल कर रखिए — यह सबूत है।',
+    },
+  ]);
+  R('PIN_SHARED', { en: 'I entered or shared my PIN', 'hi-Latn': 'Maine PIN daal diya ya bata diya', hi: 'मैंने पिन डाल दिया या बता दिया' }, [
+    {
+      en: 'Call your bank on the number on the back of your card and ask them to block UPI and your cards right now.',
+      'hi-Latn': 'Card ke peeche likhe number par bank ko call kijiye aur abhi UPI aur card block karwaiye.',
+      hi: 'कार्ड के पीछे लिखे नंबर पर बैंक को कॉल कीजिए और अभी यूपीआई और कार्ड ब्लॉक करवाइए।',
+    },
+    {
+      en: 'Change your UPI PIN and ATM PIN yourself, only inside your own bank or UPI app — never through a link.',
+      'hi-Latn': 'Apna UPI PIN aur ATM PIN khud badliye, sirf apne bank ya UPI app ke andar — kisi link se kabhi nahi.',
+      hi: 'अपना यूपीआई पिन और एटीएम पिन ख़ुद बदलिए, सिर्फ़ अपने बैंक या यूपीआई ऐप के अंदर — किसी लिंक से कभी नहीं।',
+    },
+    {
+      en: 'Decline any payment or collect request you did not start.',
+      'hi-Latn': 'Jo payment ya collect request aapne khud nahi bheji, usse decline kijiye.',
+      hi: 'जो पेमेंट या कलेक्ट रिक्वेस्ट आपने ख़ुद नहीं भेजी, उसे डिक्लाइन कीजिए।',
+    },
+  ]);
+  R('CARD_SHARED', { en: 'I gave my card number or CVV', 'hi-Latn': 'Maine card number ya CVV bata diya', hi: 'मैंने कार्ड नंबर या सीवीवी बता दिया' }, [
+    {
+      en: 'Block the card now — in your bank’s own app, or by calling the number on the back of the card. Not the number the caller gave.',
+      'hi-Latn': 'Card abhi block kijiye — apne bank ke app se, ya card ke peeche likhe number par call karke. Call karne wale ka diya number nahi.',
+      hi: 'कार्ड अभी ब्लॉक कीजिए — अपने बैंक के ऐप से, या कार्ड के पीछे लिखे नंबर पर कॉल करके। कॉल करने वाले का दिया नंबर नहीं।',
+    },
+    {
+      en: 'Ask the bank for a new card, and to turn off online and international payments on it until then.',
+      'hi-Latn': 'Bank se naya card maangiye, aur tab tak online aur international payment band karwaiye.',
+      hi: 'बैंक से नया कार्ड माँगिए, और तब तक ऑनलाइन और इंटरनेशनल पेमेंट बंद करवाइए।',
+    },
+    {
+      en: 'If an OTP comes for a payment you did not make, do not share it — that is the scammer trying to use your card.',
+      'hi-Latn': 'Agar kisi aisi payment ka OTP aaye jo aapne nahi ki, toh mat bataiye — woh scammer aapka card istemaal kar raha hai.',
+      hi: 'अगर किसी ऐसी पेमेंट का ओटीपी आए जो आपने नहीं की, तो मत बताइए — वह ठग आपका कार्ड इस्तेमाल कर रहा है।',
+    },
+  ]);
+  R('APP_INSTALLED', { en: 'I installed an app or shared my screen', 'hi-Latn': 'Maine app install kar liya ya screen share ki', hi: 'मैंने ऐप इंस्टॉल कर लिया या स्क्रीन शेयर की' }, [
+    {
+      en: 'Turn off mobile data and Wi-Fi right now (Airplane mode). This cuts the scammer off your phone.',
+      'hi-Latn': 'Abhi mobile data aur Wi-Fi band kijiye (Airplane mode). Isse scammer aapke phone se kat jayega.',
+      hi: 'अभी मोबाइल डेटा और वाई-फ़ाई बंद कीजिए (एयरप्लेन मोड)। इससे ठग आपके फ़ोन से कट जाएगा।',
+    },
+    {
+      en: 'Delete the app: Settings → Apps → the app → Uninstall. Do not open any bank app until then.',
+      'hi-Latn': 'App hataiye: Settings → Apps → woh app → Uninstall. Tab tak koi bank app mat kholiye.',
+      hi: 'ऐप हटाइए: सेटिंग्स → ऐप्स → वह ऐप → अनइंस्टॉल। तब तक कोई बैंक ऐप मत खोलिए।',
+    },
+    {
+      en: 'From another phone, call your bank on the number on your card: block net banking, UPI and cards, and change your passwords.',
+      'hi-Latn': 'Doosre phone se card ke peeche likhe number par bank ko call kijiye: net banking, UPI aur card block karwaiye, aur password badliye.',
+      hi: 'दूसरे फ़ोन से कार्ड के पीछे लिखे नंबर पर बैंक को कॉल कीजिए: नेट बैंकिंग, यूपीआई और कार्ड ब्लॉक करवाइए, और पासवर्ड बदलिए।',
+    },
+  ]);
+  R('LINK_CLICKED', { en: 'I opened a link or filled a form', 'hi-Latn': 'Maine link khola ya form bhar diya', hi: 'मैंने लिंक खोला या फ़ॉर्म भर दिया' }, [
+    {
+      en: 'Close the page and do not fill in anything more. If something got downloaded, delete it.',
+      'hi-Latn': 'Page band kijiye aur aage kuch mat bhariye. Agar kuch download hua hai, toh use delete kijiye.',
+      hi: 'पेज बंद कीजिए और आगे कुछ मत भरिए। अगर कुछ डाउनलोड हुआ है, तो उसे डिलीट कीजिए।',
+    },
+    {
+      en: 'If you typed any bank, card or net-banking details, call your bank on the number on your card and get them blocked.',
+      'hi-Latn': 'Agar aapne bank, card ya net banking ki koi detail bhari hai, toh card ke peeche likhe number par bank ko call karke block karwaiye.',
+      hi: 'अगर आपने बैंक, कार्ड या नेट बैंकिंग की कोई जानकारी भरी है, तो कार्ड के पीछे लिखे नंबर पर बैंक को कॉल करके ब्लॉक करवाइए।',
+    },
+    {
+      en: 'Report the message on Sanchar Saathi (sancharsaathi.gov.in → Chakshu), so others are protected too.',
+      'hi-Latn': 'Us message ki shikayat Sanchar Saathi par kijiye (sancharsaathi.gov.in → Chakshu), taaki doosre bhi bachein.',
+      hi: 'उस मैसेज की शिकायत संचार साथी पर कीजिए (sancharsaathi.gov.in → चक्षु), ताकि दूसरे भी बचें।',
+    },
+  ]);
+  R('ID_SHARED', { en: 'I shared my Aadhaar or PAN', 'hi-Latn': 'Maine Aadhaar ya PAN bata diya', hi: 'मैंने आधार या पैन बता दिया' }, [
+    {
+      en: 'Lock your Aadhaar biometrics in the mAadhaar app or on myaadhaar.uidai.gov.in. The UIDAI helpline is 1947.',
+      'hi-Latn': 'mAadhaar app ya myaadhaar.uidai.gov.in par apna Aadhaar biometric lock kijiye. UIDAI helpline 1947 hai.',
+      hi: 'एम-आधार ऐप या myaadhaar.uidai.gov.in पर अपना आधार बायोमेट्रिक लॉक कीजिए। यूआईडीएआई हेल्पलाइन 1947 है।',
+    },
+    {
+      en: 'Do not share any OTP that arrives next — scammers use Aadhaar or PAN to try a loan or a new SIM in your name.',
+      'hi-Latn': 'Iske baad jo bhi OTP aaye, mat bataiye — scammer Aadhaar ya PAN se aapke naam par loan ya naya SIM lene ki koshish karte hain.',
+      hi: 'इसके बाद जो भी ओटीपी आए, मत बताइए — ठग आधार या पैन से आपके नाम पर लोन या नया सिम लेने की कोशिश करते हैं।',
+    },
+    {
+      en: 'Ask your family to check on Sanchar Saathi which mobile numbers are registered in your name, and report any you don’t know.',
+      'hi-Latn': 'Parivaar se kahiye ki Sanchar Saathi par dekhein ki aapke naam par kaun-kaun se mobile number hain, aur anjaan number ki shikayat karein.',
+      hi: 'परिवार से कहिए कि संचार साथी पर देखें कि आपके नाम पर कौन-कौन से मोबाइल नंबर हैं, और अनजान नंबर की शिकायत करें।',
+    },
+  ]);
   return c;
 }
 

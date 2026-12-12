@@ -10,6 +10,8 @@ import { normalizeText } from '../engine/hinglishParser.js';
 import { analyzeTranscript, classifyTransactionNature } from '../engine/localAnalyzer.js';
 import { buildActionPacket } from '../engine/packetBuilder.js';
 import { runDetectionEval } from '../scripts/evalDetection.js';
+import { detectRecoveryActions, RECOVERY_IDS, recoveryEntryIds } from '../engine/recovery.js';
+import { CATALOG } from '../i18n/catalog.js';
 
 const risk = (text) => assessRisk(normalizeText(text));
 const fixture = (name) => JSON.parse(fs.readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8')).items;
@@ -325,4 +327,36 @@ test('a model reading a vague "abhi" as 0 minutes is not trusted — Kavach asks
   const ai = { flow: 'emergency_loss', riskLevel: 'CRITICAL', scamPattern: 'NONE', hardRule: 'NONE', evidence: [], reasonEn: '', reasonHi: '',
     entities: { amount: null, bank: null, channel: null, suspectContact: null, minutesAgo: 0, utr: null } };
   assert.equal(mergeAiAssessment(base, ai).analysis.entities.minutesAgo, null);
+});
+
+describe('Recovery steps ("I already did X")', () => {
+  const cases = [
+    ['Maine OTP bata diya', ['OTP_SHARED']],
+    ['I gave them the OTP and entered my UPI PIN', ['PIN_SHARED']],
+    ['Unhone AnyDesk install karwaya, maine install kar liya', ['APP_INSTALLED']],
+    ['Maine link pe click kar diya aur form bhar diya', ['LINK_CLICKED']],
+    ['Card ka number bata diya aur CVV bhi', ['CARD_SHARED']],
+    ['Maine Aadhaar number bata diya', ['ID_SHARED']],
+    ['मैंने ओटीपी बता दिया', ['OTP_SHARED']],
+    ['Bank wala OTP maang raha hai', []],
+    ['Maine OTP nahi diya', []],
+    ['OTP kisi ko mat batana', []],
+  ];
+  for (const [text, expected] of cases) {
+    test(`"${text}" → ${expected.join(', ') || 'none'}`, () => {
+      const got = detectRecoveryActions(text);
+      for (const id of expected) assert.ok(got.includes(id), `${got}`);
+      if (!expected.length) assert.deepEqual(got, []);
+    });
+  }
+  test('every plan has a title and 3 steps in English, Hinglish and Devanagari, naming no phone number but 1930/1947', () => {
+    for (const id of RECOVERY_IDS) {
+      const ids = recoveryEntryIds(id);
+      for (const key of [ids.title, ...ids.steps]) {
+        const e = CATALOG[key];
+        assert.ok(e?.en && e['hi-Latn'] && e.hi, key);
+        for (const n of `${e.en} ${e['hi-Latn']} ${e.hi}`.match(/\d{4,}/g) ?? []) assert.ok(['1930', '1947'].includes(n), `${key}: ${n}`);
+      }
+    }
+  });
 });

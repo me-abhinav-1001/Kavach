@@ -11,6 +11,7 @@
 import { HARD_RULES, CATEGORIES } from '../engine/riskEngine.js';
 import { REGIONAL_CODES, renderEntry, toSpeechLanguage } from './catalog.js';
 import { renderFamilyMessage, withWhatsAppText } from './familyMessage.js';
+import { RECOVERY_IDS, recoveryEntryIds } from '../engine/recovery.js';
 
 const RULE_IDS = new Set(HARD_RULES.map((r) => r.id));
 const isRegional = (lang) => REGIONAL_CODES.includes(lang);
@@ -95,6 +96,11 @@ export async function localizeTurn(turn, display, translator) {
     };
   }
 
+  // "I already did X" recovery steps (fixed, reviewed text)
+  if (Array.isArray(turn.recoveryIds) && turn.recoveryIds.length) {
+    out.recovery = await renderRecoveryPlans(turn.recoveryIds, display, render);
+  }
+
   // What the voice says
   if (display === 'hi' || display === 'hi-Latn') {
     const dev = turn.replyParts ? (await Promise.all(turn.replyParts.map((p) => renderEntry(p.id, 'hi', p.vars) ?? ''))).join(' ').trim() : turn.spokenReplyDevanagari;
@@ -108,4 +114,46 @@ export async function localizeTurn(turn, display, translator) {
   out.replyLanguage = display;
   out.displayFallback = usedEnglishFallback ? 'Some text is shown in English (translation not available yet)' : null;
   return out;
+}
+
+/**
+ * Recovery plans in a display language: [{ id, title, steps[] }] plus what the voice should say.
+ * `render` is localizeTurn's renderer (catalog → live translation → English).
+ */
+export async function renderRecoveryPlans(ids, display, render) {
+  const plans = [];
+  for (const id of ids.filter((x) => RECOVERY_IDS.includes(x))) {
+    const e = recoveryEntryIds(id);
+    plans.push({ id, title: await render(e.title), steps: await Promise.all(e.steps.map((s) => render(s))) });
+  }
+  return { plans, intro: await render('recovery.intro'), moneyGone: await render('recovery.moneyGone') };
+}
+
+/** Standalone rendering for POST /api/recovery, with speech in the senior's language. */
+export async function localizeRecovery(ids, display, translator, speakIds = ids) {
+  const speechLang = toSpeechLanguage(display);
+  let usedEnglishFallback = false;
+  const live = async (english) => {
+    if (!english || !translator || (!isRegional(display) && display !== 'hi')) return null;
+    const res = await translator.translate(english, { from: 'en-IN', to: speechLang, mode: 'formal' });
+    return res.ok ? res.text : null;
+  };
+  const render = async (id) => {
+    const text = renderEntry(id, display) ?? (await live(renderEntry(id, 'en')));
+    if (text != null) return text;
+    usedEnglishFallback = true;
+    return renderEntry(id, 'en') ?? '';
+  };
+  const recovery = await renderRecoveryPlans(ids, display, render);
+  const say = (r) => [r.intro, ...r.plans.flatMap((p) => p.steps), r.moneyGone].join(' ');
+  let speech;
+  if (display === 'hi' || display === 'hi-Latn') {
+    const dev = await renderRecoveryPlans(speakIds, 'hi', async (id) => renderEntry(id, 'hi') ?? '');
+    const hing = await renderRecoveryPlans(speakIds, 'hi-Latn', async (id) => renderEntry(id, 'hi-Latn') ?? '');
+    speech = { text: say(dev), lang: 'hi-IN', fallbackText: say(hing) };
+  } else {
+    const spoken = speakIds === ids ? recovery : await renderRecoveryPlans(speakIds, display, render);
+    speech = { text: say(spoken), lang: usedEnglishFallback && isRegional(display) ? 'en-IN' : speechLang };
+  }
+  return { recovery, speech, replyLanguage: display };
 }

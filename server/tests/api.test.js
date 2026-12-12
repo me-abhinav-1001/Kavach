@@ -243,6 +243,24 @@ describe('API contract in Zero-Key Local Mode', () => {
     assert.equal((await api.call('POST', '/api/relocalize', { sessionId: first.body.sessionId })).status, 400);
   });
 
+  test('recovery steps: spoken "I shared the OTP" attaches them; tapping one adds it to the case', async () => {
+    const said = await api.call('POST', '/api/analyze', { transcript: 'Bank wale ne call kiya tha, maine OTP bata diya', displayLanguage: 'hi' });
+    assert.equal(said.status, 200);
+    assert.deepEqual(said.body.recovery.plans.map((p) => p.id), ['OTP_SHARED']);
+    assert.equal(said.body.recovery.plans[0].steps.length, 3);
+    assert.match(said.body.recovery.plans[0].steps[0], /[\u0900-\u097F]/); // Devanagari
+    const tapped = await api.call('POST', '/api/recovery', { sessionId: said.body.sessionId, action: 'APP_INSTALLED', displayLanguage: 'en' });
+    assert.equal(tapped.status, 200);
+    assert.deepEqual(tapped.body.recovery.plans.map((p) => p.id), ['OTP_SHARED', 'APP_INSTALLED']);
+    assert.match(tapped.body.speech.text, /Airplane mode/); // speaks only the newly tapped plan
+    assert.doesNotMatch(tapped.body.speech.text, /back of your card, and ask them to block your card, UPI and net banking/);
+    const again = await api.call('POST', '/api/relocalize', { sessionId: said.body.sessionId, displayLanguage: 'en' });
+    assert.deepEqual(again.body.recovery.plans.map((p) => p.id), ['OTP_SHARED', 'APP_INSTALLED']);
+    assert.equal((await api.call('POST', '/api/recovery', { action: 'NOPE' })).status, 400);
+    const plain = await api.call('POST', '/api/analyze', { transcript: 'Bank wala OTP maang raha hai', displayLanguage: 'en' });
+    assert.equal(plain.body.recovery, undefined); // asked for, not yet shared
+  });
+
   test('unknown API routes return JSON 404', async () => {
     assert.equal((await api.call('GET', '/api/nope')).status, 404);
   });

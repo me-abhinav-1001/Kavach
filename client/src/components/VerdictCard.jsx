@@ -1,6 +1,7 @@
 import { AlertTriangle, Ban, IndianRupee, RotateCcw, ShieldAlert, ShieldCheck, ShieldQuestion, Volume2 } from 'lucide-react';
 import FamilyAlerts from './FamilyAlerts.jsx';
 import WhyPanel from './WhyPanel.jsx';
+import { RecoveryChips } from './Recovery.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { cx } from '../lib/ui.js';
 
@@ -13,7 +14,7 @@ const STYLES = {
 };
 
 /** Flow A — the verdict: what to do first, then what not to do, then why. */
-export default function VerdictCard({ result, onReplay, speaking, onEscalate, onReset, busy }) {
+export default function VerdictCard({ result, onReplay, speaking, onEscalate, onReset, onRecover, busy }) {
   const { t } = useI18n();
   const style = STYLES[result.riskLevel] ?? STYLES.HIGH;
   const { Icon } = style;
@@ -57,6 +58,9 @@ export default function VerdictCard({ result, onReplay, speaking, onEscalate, on
               ))}
             </ul>
           </section>
+          {result.riskLevel !== 'SAFE' && onRecover && (
+            <RecoveryChips onPick={onRecover} picked={result.recovery?.plans?.map((p) => p.id)} busy={busy} />
+          )}
         </div>
 
         <div className="space-y-5">

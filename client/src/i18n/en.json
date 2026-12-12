@@ -164,5 +164,14 @@
   "level.CRITICAL": "Danger",
   "level.HIGH": "High risk",
   "level.CAUTION": "Be careful",
-  "level.SAFE": "Safe"
+  "level.SAFE": "Safe",
+  "recovery.heading": "Already did something? Tap what you did:",
+  "recovery.cardTitle": "What to do now",
+  "recovery.action.OTP_SHARED": "I shared an OTP",
+  "recovery.action.PIN_SHARED": "I entered my PIN",
+  "recovery.action.CARD_SHARED": "I gave card number / CVV",
+  "recovery.action.APP_INSTALLED": "I installed an app",
+  "recovery.action.LINK_CLICKED": "I opened a link",
+  "recovery.action.ID_SHARED": "I shared Aadhaar / PAN",
+  "recovery.play": "Read the steps aloud"
 }

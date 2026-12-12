@@ -9,6 +9,7 @@ import VerdictCard from './components/VerdictCard.jsx';
 import FollowUpCard from './components/FollowUpCard.jsx';
 import FreezePacket from './components/FreezePacket.jsx';
 import ActionBar from './components/ActionBar.jsx';
+import { RecoveryCard } from './components/Recovery.jsx';
 import SettingsDrawer from './components/SettingsDrawer.jsx';
 import { useVoiceIO } from './hooks/useVoiceIO.js';
 import { api } from './lib/api.js';
@@ -53,6 +54,7 @@ export default function App() {
   const [drawer, setDrawer] = useState({ open: false, startWithAdd: false });
   const [langSheet, setLangSheet] = useState(false);
   const [toast, setToast] = useState(null);
+  const [recoverySpeech, setRecoverySpeech] = useState(null); // voice for the latest tapped recovery plan
   const resultRef = useRef(null);
 
   const voice = useVoiceIO({ cloudMode: health?.mode === 'sarvam_cloud', t });
@@ -126,6 +128,7 @@ export default function App() {
       try {
         const res = await api.analyze({ sessionId, transcript, language: speechLang, displayLanguage, forceFlow, skipFollowUp });
         clearTimeout(fillerTimer);
+        setRecoverySpeech(null);
         setResult(res);
         if (transcript) setLastUtterance({ text: shownText ?? transcript, language: res.detectedLanguage });
         const spoken = speakReply(res);
@@ -193,6 +196,7 @@ export default function App() {
   };
 
   const reset = () => {
+    setRecoverySpeech(null);
     voice.stopSpeaking();
     voice.stopListening();
     voice.resetLanguage(); // a new case starts with automatic language detection again
@@ -213,6 +217,29 @@ export default function App() {
   // Sends a phrase the engine always understands; the senior sees the label in their language.
   const dontKnow = () => analyze({ transcript: tFor('en', 'followup.dontKnow'), shownText: t('followup.dontKnow'), language: 'en-IN', continueSession: true });
   const replay = () => result && speakReply(result);
+
+  /** "I already shared the OTP": fixed recovery steps in the senior's language, spoken aloud. */
+  const recover = async (action) => {
+    setBusy(true);
+    setError(null);
+    voice.stopSpeaking();
+    try {
+      const res = await api.recovery({ sessionId: result?.sessionId, action, displayLanguage: display });
+      setResult((r) => (r ? { ...r, recovery: res.recovery } : r));
+      setRecoverySpeech(res.speech);
+      voiceRef.current.speak(res.speech.text, res.speech.lang, { fallbackText: res.speech.fallbackText });
+      requestAnimationFrame(() => document.getElementById('recovery-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    } catch (err) {
+      setError(t('error.server', { message: err.message }));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const replayRecovery = () => {
+    const s = recoverySpeech;
+    if (s) voiceRef.current.speak(s.text, s.lang, { fallbackText: s.fallbackText });
+    else if (result?.recovery) voiceRef.current.speak([result.recovery.intro, ...result.recovery.plans.flatMap((p) => p.steps), result.recovery.moneyGone].join(' '), i18nRef.current.speech);
+  };
 
   const withState = (fn) => async (...args) => {
     const res = await fn(...args);
@@ -292,12 +319,14 @@ export default function App() {
         )}
 
         <div ref={resultRef} className="scroll-mt-24 space-y-5" aria-live="polite">
-          {isVerdict && <VerdictCard result={result} onReplay={replay} speaking={voice.speaking} onEscalate={escalate} onReset={reset} busy={busy} />}
+          {isVerdict && <VerdictCard result={result} onReplay={replay} speaking={voice.speaking} onEscalate={escalate} onReset={reset} onRecover={recover} busy={busy} />}
+          {result?.recovery && isVerdict && <RecoveryCard recovery={result.recovery} onPlay={replayRecovery} speaking={voice.speaking} />}
           {followUp && (
             <FollowUpCard result={result} onReplay={replay} speaking={voice.speaking} onSkip={skip} onDontKnow={dontKnow} busy={busy}>
               <VoiceConsole {...consoleProps} compact followUp />
             </FollowUpCard>
           )}
+          {result?.recovery && !isVerdict && <RecoveryCard recovery={result.recovery} onPlay={replayRecovery} speaking={voice.speaking} />}
           {isPacket && !followUp && <FreezePacket result={result} onSpeak={(text, l, opts) => voice.speak(text, l, opts)} speaking={voice.speaking} onReplay={replay} onReset={reset} />}
           {result?.displayFallback && <p className="text-center text-sm text-ink-muted">{result.displayFallback}</p>}
         </div>

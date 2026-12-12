@@ -164,5 +164,14 @@
   "level.CRITICAL": "ख़तरा",
   "level.HIGH": "बड़ा जोखिम",
   "level.CAUTION": "सावधान",
-  "level.SAFE": "सुरक्षित"
+  "level.SAFE": "सुरक्षित",
+  "recovery.heading": "कुछ कर दिया है? जो किया, उस पर दबाइए:",
+  "recovery.cardTitle": "अब क्या करें",
+  "recovery.action.OTP_SHARED": "मैंने ओटीपी बता दिया",
+  "recovery.action.PIN_SHARED": "मैंने पिन डाल दिया",
+  "recovery.action.CARD_SHARED": "कार्ड नंबर / सीवीवी बता दिया",
+  "recovery.action.APP_INSTALLED": "मैंने ऐप इंस्टॉल किया",
+  "recovery.action.LINK_CLICKED": "मैंने लिंक खोला",
+  "recovery.action.ID_SHARED": "आधार / पैन बता दिया",
+  "recovery.play": "कदम सुनाइए"
 }

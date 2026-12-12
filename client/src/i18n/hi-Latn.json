@@ -164,5 +164,14 @@
   "level.CRITICAL": "Khatra",
   "level.HIGH": "Bada jokhim",
   "level.CAUTION": "Saavdhaan",
-  "level.SAFE": "Surakshit"
+  "level.SAFE": "Surakshit",
+  "recovery.heading": "Kuch kar diya hai? Jo kiya, us par dabaiye:",
+  "recovery.cardTitle": "Ab kya karein",
+  "recovery.action.OTP_SHARED": "Maine OTP bata diya",
+  "recovery.action.PIN_SHARED": "Maine PIN daal diya",
+  "recovery.action.CARD_SHARED": "Card number / CVV bata diya",
+  "recovery.action.APP_INSTALLED": "Maine app install kiya",
+  "recovery.action.LINK_CLICKED": "Maine link khola",
+  "recovery.action.ID_SHARED": "Aadhaar / PAN bata diya",
+  "recovery.play": "Kadam sunaiye"
 }

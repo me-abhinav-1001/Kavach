@@ -52,7 +52,7 @@ export default function VoiceConsole({ voice, busy, compact = false, followUp = 
   const detected = detectedLanguage ? languageByCode(codeFromSpeech(detectedLanguage)) : null;
 
   return (
-    <section className={cx('card relative isolate overflow-hidden px-5', compact ? 'py-5' : 'py-7')} aria-label={t('voice.tapToSpeak')}>
+    <section className={cx('card sheen relative isolate overflow-hidden px-5', compact ? 'py-5' : 'py-7')} aria-label={t('voice.tapToSpeak')}>
       {/* Soft colour behind the microphone, so the main action stands out without noise. */}
       {!compact && (
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">

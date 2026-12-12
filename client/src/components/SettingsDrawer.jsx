@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Cpu, ExternalLink, History, Pencil, Star, Trash2, UserPlus, X } from 'lucide-react';
 import { isMachineTranslated, useI18n } from '../i18n/index.jsx';
 import { cx, formatINR, formatISTShort } from '../lib/ui.js';
+import { ComfortControls } from './ComfortControls.jsx';
 
 const STATUS_STYLE = {
   blocked: 'bg-emerald-50 text-emeraldx ring-emerald-200',
@@ -68,7 +69,7 @@ function ContactForm({ initial, onSave, onCancel }) {
 }
 
 /** Family & settings: name, SOS contacts (≤3, one main), past cases, demo data, about. */
-export default function SettingsDrawer({ open, onClose, appState, health, actions, startWithAdd }) {
+export default function SettingsDrawer({ open, onClose, appState, health, actions, startWithAdd, onPreviewVoice }) {
   const { t, base, display, locale } = useI18n();
   const [editing, setEditing] = useState(null); // contact id | 'new' | null
   const [name, setName] = useState('');
@@ -170,6 +171,12 @@ export default function SettingsDrawer({ open, onClose, appState, health, action
           ) : (
             <p className="text-base text-ink-muted">{t('settings.maxReached')}</p>
           )}
+        </section>
+
+        {/* Text size and voice speed */}
+        <section className="space-y-3 border-t border-slate-200 px-5 py-5">
+          <h3 className="text-xl font-bold">{t('comfort.title')}</h3>
+          <ComfortControls onPreviewVoice={onPreviewVoice} />
         </section>
 
         {/* Your name */}

@@ -13,7 +13,7 @@ import { LEVELS, levelRank } from '../engine/riskEngine.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-function scoreItem(item, a, extra = {}) {
+export function scoreItem(item, a, extra = {}) {
   const level = a.scam.riskLevel;
   const row = { ...item, level, flow: a.intent, playbookId: a.scam.playbookId, basis: a.scam.riskBasis, rules: a.scam.rulesFired, ...extra };
   const problems = [];
@@ -27,7 +27,7 @@ function scoreItem(item, a, extra = {}) {
   return { ...row, pass: problems.length === 0, problems };
 }
 
-function computeMetrics(rows) {
+export function computeMetrics(rows) {
   const scams = rows.filter((r) => r.label === 'scam');
   const benign = rows.filter((r) => r.label === 'benign');
   const losses = rows.filter((r) => r.label === 'loss');

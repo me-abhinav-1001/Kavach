@@ -187,5 +187,22 @@
   "guard.heard": "Heard on the call",
   "guard.unsupported": "This browser cannot listen continuously. Please use Chrome, or type what the caller said.",
   "guard.micError": "The microphone is not available. Allow the microphone, or type what the caller said.",
-  "guard.demo": "No call right now? Try a demo call"
+  "guard.demo": "No call right now? Try a demo call",
+  "comfort.title": "Text size & voice speed",
+  "comfort.textSize": "Text size",
+  "comfort.voiceSpeed": "Voice speed",
+  "comfort.slow": "Slow",
+  "comfort.normal": "Normal",
+  "comfort.fast": "Fast",
+  "comfort.preview": "This is how Kavach will sound.",
+  "result.heardOnCall": "Heard on the call",
+  "takeover.hangUp": "HANG UP NOW",
+  "takeover.sub": "This is a scam call. Do not give any money, OTP or PIN.",
+  "takeover.tap": "Tap to see what to do",
+  "trust.label": "What Kavach stands on",
+  "trust.languages": "11 Indian languages",
+  "trust.rules": "7 RBI / I4C rules",
+  "trust.noKeys": "Works with no cloud keys",
+  "trust.helpline": "1930 in one tap",
+  "trust.private": "Nothing recorded"
 }

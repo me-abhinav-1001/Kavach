@@ -3,7 +3,7 @@ import { AlertCircle, MessageSquareQuote, Undo2 } from 'lucide-react';
 import HeaderBar from './components/HeaderBar.jsx';
 import LanguageSheet from './components/LanguageSheet.jsx';
 import VoiceConsole from './components/VoiceConsole.jsx';
-import { HowItWorks, QuickActions, SetupCard } from './components/HomeCards.jsx';
+import { HowItWorks, QuickActions, SetupCard, TrustStrip } from './components/HomeCards.jsx';
 import DemoPresets from './components/DemoPresets.jsx';
 import VerdictCard from './components/VerdictCard.jsx';
 import FollowUpCard from './components/FollowUpCard.jsx';
@@ -13,7 +13,7 @@ import { RecoveryCard } from './components/Recovery.jsx';
 import SettingsDrawer from './components/SettingsDrawer.jsx';
 import { useVoiceIO } from './hooks/useVoiceIO.js';
 import { useLiveGuard } from './hooks/useLiveGuard.js';
-import { GuardEntry, LiveGuardPanel, playAlarm } from './components/LiveGuard.jsx';
+import { GuardEntry, HangUpTakeover, LiveGuardPanel, playAlarm } from './components/LiveGuard.jsx';
 import { api } from './lib/api.js';
 
 /**
@@ -61,7 +61,8 @@ export default function App() {
 
   const voice = useVoiceIO({ cloudMode: health?.mode === 'sarvam_cloud', t });
   const guard = useLiveGuard({ cloudMode: health?.mode === 'sarvam_cloud' });
-  const [guardView, setGuardView] = useState(null); // { level, heard: [{id, text, english, level}] } while Live Guard is open
+  const [guardView, setGuardView] = useState(null);
+  const [takeover, setTakeover] = useState(null); // { title } — full-screen "HANG UP NOW" // { level, heard: [{id, text, english, level}] } while Live Guard is open
   const voiceRef = useRef(voice);
   voiceRef.current = voice;
   const latestResult = useRef(null);
@@ -106,7 +107,7 @@ export default function App() {
 
   /** Single entry point for speech, typed text, quick actions, presets, escalation and skip. */
   const analyze = useCallback(
-    async ({ transcript = '', shownText, forceFlow = null, skipFollowUp = false, continueSession = false, newSession = false, language, sessionId: explicitSession, fromVoice = false }) => {
+    async ({ transcript = '', shownText, forceFlow = null, skipFollowUp = false, continueSession = false, newSession = false, language, sessionId: explicitSession, fromVoice = false, heardOnCall = false }) => {
       setBusy(true);
       setError(null);
       voice.stopSpeaking();
@@ -134,7 +135,7 @@ export default function App() {
         clearTimeout(fillerTimer);
         setRecoverySpeech(null);
         setResult(res);
-        if (transcript) setLastUtterance({ text: shownText ?? transcript, language: res.detectedLanguage });
+        if (transcript) setLastUtterance({ text: shownText ?? transcript, language: res.detectedLanguage, heardOnCall });
         const spoken = speakReply(res);
         // Hands-free follow-up: after Kavach asks its question aloud, listen for the answer.
         if (fromVoice && res.needsFollowUp && voiceRef.current.sttEngine !== 'none') {
@@ -221,6 +222,11 @@ export default function App() {
   // Sends a phrase the engine always understands; the senior sees the label in their language.
   const dontKnow = () => analyze({ transcript: tFor('en', 'followup.dontKnow'), shownText: t('followup.dontKnow'), language: 'en-IN', continueSession: true });
   const replay = () => result && speakReply(result);
+  /** Lets the senior hear the new voice speed straight away. */
+  const previewVoice = () => {
+    const code = i18nRef.current.display === 'hi-Latn' ? 'hi' : i18nRef.current.display;
+    voiceRef.current.speak(tFor(code, 'comfort.preview'), languageByCode(code).speech, { fallbackText: tFor('hi-Latn', 'comfort.preview') });
+  };
 
   // ---------------------------------------------------------------------------
   // Live Guard: listen to the caller on speakerphone, warn the moment a scam shows.
@@ -249,6 +255,8 @@ export default function App() {
     guard.mutedRef.current = true; // don't hear our own warning
     const critical = res.level === 'CRITICAL';
     if (critical) {
+      setTakeover({ title: res.title });
+      setTimeout(() => setTakeover(null), 6000);
       g.ending = true;
       demoTimers.current.forEach(clearTimeout);
       guard.stop();
@@ -259,7 +267,7 @@ export default function App() {
       // The full verdict (AI second opinion, family WhatsApp, recovery steps) on everything heard.
       const heardText = g.heard.map((h) => h.text).join('. ');
       setGuardView(null);
-      analyzeRef.current({ transcript: heardText, language: meta?.language, newSession: true });
+      analyzeRef.current({ transcript: heardText, language: meta?.language, newSession: true, heardOnCall: true });
     }
   };
   const startGuard = () => {
@@ -294,7 +302,7 @@ export default function App() {
     const g = guardRef.current;
     setGuardView(null);
     // Something worth a look was heard: show the full verdict on it.
-    if (g.heard.length && RANK[g.level] >= RANK.CAUTION) analyzeRef.current({ transcript: g.heard.map((h) => h.text).join('. '), newSession: true });
+    if (g.heard.length && RANK[g.level] >= RANK.CAUTION) analyzeRef.current({ transcript: g.heard.map((h) => h.text).join('. '), newSession: true, heardOnCall: true });
   };
 
   /** "I already shared the OTP": fixed recovery steps in the senior's language, spoken aloud. */
@@ -354,7 +362,8 @@ export default function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2">
         {t('skip')}
       </a>
-      <HeaderBar onOpenLanguage={() => setLangSheet(true)} onOpenMenu={() => setDrawer({ open: true, startWithAdd: false })} />
+      <HeaderBar onOpenLanguage={() => setLangSheet(true)} onOpenMenu={() => setDrawer({ open: true, startWithAdd: false })} onPreviewVoice={previewVoice} />
+      {takeover && <HangUpTakeover title={takeover.title} onDismiss={() => setTakeover(null)} />}
 
       <main id="main" className="mx-auto max-w-6xl space-y-5 px-4 pt-5">
         {health === undefined && (
@@ -392,7 +401,7 @@ export default function App() {
             </span>
             <div>
               <figcaption className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
-                {t('result.youSaid')}
+                {lastUtterance.heardOnCall ? t('result.heardOnCall') : t('result.youSaid')}
                 {codeFromSpeech(lastUtterance.language) && ` · ${languageByCode(codeFromSpeech(lastUtterance.language)).native}`}
               </figcaption>
               <blockquote className="text-lg italic">“{lastUtterance.text}”</blockquote>
@@ -412,6 +421,8 @@ export default function App() {
           {isPacket && !followUp && <FreezePacket result={result} onSpeak={(text, l, opts) => voice.speak(text, l, opts)} speaking={voice.speaking} onReplay={replay} onReset={reset} />}
           {result?.displayFallback && <p className="text-center text-sm text-ink-muted">{result.displayFallback}</p>}
         </div>
+
+        {!result && !guardView && <TrustStrip />}
 
         <DemoPresets onRun={runPreset} busy={busy || voice.listening} canContinue={Boolean(followUp)} />
 
@@ -450,6 +461,7 @@ export default function App() {
         appState={appState}
         health={health}
         actions={actions}
+        onPreviewVoice={previewVoice}
       />
     </div>
   );

@@ -1,8 +1,9 @@
 import { Languages, Menu, Phone, ShieldCheck } from 'lucide-react';
 import { useI18n } from '../i18n/index.jsx';
+import { ComfortButton } from './ComfortControls.jsx';
 
 /** Compact header: brand, 1930 shortcut, language picker and the family/settings menu. */
-export default function HeaderBar({ onOpenLanguage, onOpenMenu }) {
+export default function HeaderBar({ onOpenLanguage, onOpenMenu, onPreviewVoice }) {
   const { t, language } = useI18n();
   return (
     <header className="sticky top-0 z-30 border-b border-white/70 bg-white/70 shadow-[0_6px_24px_-18px_rgba(15,23,42,0.35)] backdrop-blur-xl">
@@ -35,6 +36,8 @@ export default function HeaderBar({ onOpenLanguage, onOpenMenu }) {
           <Languages aria-hidden className="h-5 w-5" />
           <span className="hidden max-w-[5.5rem] truncate min-[430px]:inline">{language.native}</span>
         </button>
+
+        <ComfortButton onPreviewVoice={onPreviewVoice} />
 
         <button
           type="button"

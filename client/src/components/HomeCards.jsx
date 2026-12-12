@@ -10,7 +10,7 @@ export function QuickActions({ onSuspicious, onMoneyLost, busy }) {
         {t('quick.title')}
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
-        <button type="button" onClick={onSuspicious} disabled={busy} className="card lift flex items-start gap-3 bg-gradient-to-br from-white via-white to-indigo-50 p-4 text-left disabled:opacity-60">
+        <button type="button" onClick={onSuspicious} disabled={busy} className="card lift flex items-start gap-3 bg-gradient-to-br from-white/85 via-white/70 to-indigo-50/70 p-4 text-left disabled:opacity-60">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/30">
             <PhoneIncoming aria-hidden className="h-6 w-6" />
           </span>
@@ -19,7 +19,7 @@ export function QuickActions({ onSuspicious, onMoneyLost, busy }) {
             <span className="block text-base text-ink-muted">{t('quick.callBody')}</span>
           </span>
         </button>
-        <button type="button" onClick={onMoneyLost} disabled={busy} className="card lift flex items-start gap-3 bg-gradient-to-br from-white via-white to-rose-50 p-4 text-left disabled:opacity-60">
+        <button type="button" onClick={onMoneyLost} disabled={busy} className="card lift flex items-start gap-3 bg-gradient-to-br from-white/85 via-white/70 to-rose-50/70 p-4 text-left disabled:opacity-60">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 text-white shadow-md shadow-red-600/30">
             <IndianRupee aria-hidden className="h-6 w-6" />
           </span>
@@ -59,6 +59,28 @@ export function SetupCard({ onAddContact, onLoadDemo }) {
         </button>
       </div>
     </section>
+  );
+}
+
+/** What Kavach stands on, at a glance — for the senior's family, and for a room of judges. */
+export function TrustStrip() {
+  const { t } = useI18n();
+  const items = [
+    ['🗣️', t('trust.languages')],
+    ['🛡️', t('trust.rules')],
+    ['🔌', t('trust.noKeys')],
+    ['📞', t('trust.helpline')],
+    ['🔒', t('trust.private')],
+  ];
+  return (
+    <ul className="flex flex-wrap justify-center gap-2" aria-label={t('trust.label')}>
+      {items.map(([icon, text]) => (
+        <li key={text} className="glass flex items-center gap-2 rounded-full px-4 py-2 text-base font-semibold text-ink-soft">
+          <span aria-hidden>{icon}</span>
+          {text}
+        </li>
+      ))}
+    </ul>
   );
 }
 

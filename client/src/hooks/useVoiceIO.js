@@ -23,6 +23,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
 import { speakable } from '../lib/pronunciation.js';
+import { voiceRate } from '../lib/prefs.js';
+
+/** The senior's voice speed (settings), pitch preserved. */
+const withRate = (audio) => {
+  const rate = voiceRate();
+  audio.defaultPlaybackRate = rate;
+  audio.playbackRate = rate;
+  audio.preservesPitch = true;
+  return audio;
+};
 
 const SpeechRecognitionImpl = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
@@ -194,7 +204,7 @@ export function useVoiceIO({ cloudMode = false, t = (k) => k } = {}) {
   const playElement = (audio, token) =>
     new Promise((resolve) => {
       if (token !== speakTokenRef.current) return resolve(false);
-      audioRef.current = audio;
+      audioRef.current = withRate(audio);
       audio.onended = () => resolve(true);
       audio.onerror = () => resolve(false);
       audio.play().catch(() => resolve(false));
@@ -203,7 +213,7 @@ export function useVoiceIO({ cloudMode = false, t = (k) => k } = {}) {
   const playClip = (res, token) =>
     new Promise((resolve) => {
       if (token !== speakTokenRef.current) return resolve(false);
-      const audio = new Audio(`data:${res.mimeType || 'audio/wav'};base64,${res.audioBase64}`);
+      const audio = withRate(new Audio(`data:${res.mimeType || 'audio/wav'};base64,${res.audioBase64}`));
       audioRef.current = audio;
       audio.onended = () => resolve(true);
       audio.onerror = () => resolve(false);
@@ -237,7 +247,7 @@ export function useVoiceIO({ cloudMode = false, t = (k) => k } = {}) {
             const u = new SpeechSynthesisUtterance(chunk);
             u.lang = voice?.lang || spokenLang;
             if (voice) u.voice = voice;
-            u.rate = SPEECH_RATE;
+            u.rate = SPEECH_RATE * voiceRate();
             if (i === chunks.length - 1) {
               u.onend = () => resolve();
               u.onerror = () => resolve();

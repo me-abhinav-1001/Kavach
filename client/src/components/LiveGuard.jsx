@@ -1,4 +1,4 @@
-import { Ear, Lock, ShieldAlert, ShieldCheck, ShieldQuestion, Square, AlertTriangle } from 'lucide-react';
+import { Ear, Lock, PhoneOff, ShieldAlert, ShieldCheck, ShieldQuestion, Square, AlertTriangle } from 'lucide-react';
 import { useI18n } from '../i18n/index.jsx';
 import { cx } from '../lib/ui.js';
 
@@ -45,7 +45,7 @@ export function GuardEntry({ onStart, onDemo, busy }) {
       type="button"
       onClick={onStart}
       disabled={busy}
-      className="card lift flex w-full items-start gap-3 bg-gradient-to-br from-white via-white to-emerald-50 p-4 text-left ring-2 ring-emerald-600/60 disabled:opacity-60"
+      className="card lift sheen flex w-full items-start gap-3 bg-gradient-to-br from-white/85 via-white/70 to-emerald-50/80 p-4 text-left ring-2 ring-emerald-600/60 disabled:opacity-60"
     >
       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-md shadow-emerald-600/30">
         <Ear aria-hidden className="h-6 w-6" />
@@ -115,5 +115,31 @@ export function LiveGuardPanel({ guard, level = 'SAFE', heard = [], onStop }) {
         </p>
       </div>
     </section>
+  );
+}
+
+/** Full-screen "HANG UP NOW" — shown the instant Live Guard hears a scam. Tap (or wait) to continue. */
+export function HangUpTakeover({ title, onDismiss }) {
+  const { t } = useI18n();
+  return (
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="takeover-title"
+      onClick={onDismiss}
+      className="alarm-pulse fixed inset-0 z-[70] flex cursor-pointer flex-col items-center justify-center gap-6 px-6 text-center text-white"
+    >
+      <span className="grid h-28 w-28 animate-pop place-items-center rounded-full bg-white/15 ring-4 ring-white/60">
+        <PhoneOff aria-hidden className="h-16 w-16" />
+      </span>
+      <h2 id="takeover-title" className="text-5xl font-black leading-tight tracking-tight sm:text-7xl">
+        {t('takeover.hangUp')}
+      </h2>
+      {title && <p className="rounded-full bg-white/15 px-5 py-2 text-2xl font-bold ring-1 ring-white/40">{title}</p>}
+      <p className="max-w-xl text-2xl font-semibold opacity-95">{t('takeover.sub')}</p>
+      <button type="button" onClick={onDismiss} className="btn mt-2 bg-white text-red-800">
+        {t('takeover.tap')}
+      </button>
+    </div>
   );
 }

@@ -3,6 +3,13 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import { I18nProvider } from './i18n/index.jsx';
 import './index.css';
+import { applyTextScale } from './lib/prefs.js';
+
+applyTextScale(); // before the first paint, so the text never jumps
+// Budget phones get solid cards instead of frosted glass (blur is the costliest effect we use).
+if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4)) {
+  document.documentElement.classList.add('lite');
+}
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

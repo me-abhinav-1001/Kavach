@@ -187,5 +187,22 @@
   "guard.heard": "Call par suna",
   "guard.unsupported": "Yeh browser lagataar nahi sun sakta. Chrome istemaal kijiye, ya call karne wale ki baat type kijiye.",
   "guard.micError": "Microphone nahi mil raha. Microphone ki anumati dijiye, ya baat type kijiye.",
-  "guard.demo": "Abhi call nahi hai? Demo call chalaiye"
+  "guard.demo": "Abhi call nahi hai? Demo call chalaiye",
+  "comfort.title": "Akshar ka size aur awaaz ki raftaar",
+  "comfort.textSize": "Akshar ka size",
+  "comfort.voiceSpeed": "Awaaz ki raftaar",
+  "comfort.slow": "Dheere",
+  "comfort.normal": "Saamaanya",
+  "comfort.fast": "Tez",
+  "comfort.preview": "Kavach aise bolega.",
+  "result.heardOnCall": "Call par suna",
+  "takeover.hangUp": "ABHI PHONE KAATIYE",
+  "takeover.sub": "Yeh dhokhe wala call hai. Koi paisa, OTP ya PIN mat dijiye.",
+  "takeover.tap": "Kya karna hai, dekhne ke liye dabaiye",
+  "trust.label": "Kavach kis par tika hai",
+  "trust.languages": "11 Bharatiya bhashayein",
+  "trust.rules": "RBI / I4C ke 7 niyam",
+  "trust.noKeys": "Bina cloud key ke bhi chalta hai",
+  "trust.helpline": "1930 ek tap mein",
+  "trust.private": "Kuch record nahi hota"
 }

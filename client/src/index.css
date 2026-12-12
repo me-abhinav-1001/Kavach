@@ -6,7 +6,7 @@
   html { -webkit-text-size-adjust: 100%; }
   body {
     @apply text-ink antialiased;
-    font-size: 18px;
+    font-size: 1.125rem; /* 18px at the default text size; grows with the A / A+ / A++ setting */
     background-color: #fffaf3;
   }
   /* A soft, warm "aurora" behind everything: saffron, sky and rose glows that drift very
@@ -22,7 +22,19 @@
       radial-gradient(36rem 26rem at 100% 8%, rgba(125, 211, 252, 0.32), transparent 60%),
       radial-gradient(40rem 30rem at 85% 100%, rgba(249, 168, 212, 0.26), transparent 62%),
       radial-gradient(34rem 26rem at 0% 95%, rgba(134, 239, 172, 0.2), transparent 60%);
-    animation: drift 18s ease-in-out infinite;
+    /* Still, not drifting: frosted glass re-blurs whatever moves behind it on every frame,
+       which costs battery and smoothness on budget phones. */
+  }
+  /* A second, finer layer of light so the glass has something to refract. */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(18rem 14rem at 70% 30%, rgba(167, 139, 250, 0.16), transparent 70%),
+      radial-gradient(22rem 16rem at 25% 60%, rgba(251, 191, 36, 0.12), transparent 70%);
   }
   :focus-visible { outline: 3px solid #1D4ED8; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
@@ -36,7 +48,36 @@
 }
 
 @layer components {
-  .card { @apply rounded-3xl bg-white/95 ring-1 ring-slate-900/[0.06]; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -14px rgba(15, 23, 42, 0.18); }
+  /* Premium frosted glass: translucent white, a bright top edge and a soft drop shadow.
+     Text sits on ≥ 72% white, so contrast stays at AA. Solid fallbacks below. */
+  .glass {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.72));
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(15, 23, 42, 0.04), 0 16px 40px -18px rgba(15, 23, 42, 0.25);
+  }
+  .glass-strong {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.84));
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 1px 0 #fff, 0 24px 56px -20px rgba(15, 23, 42, 0.35);
+  }
+  /* A slow light sweep across a hero card (transform only: cheap to animate). */
+  .sheen { position: relative; overflow: hidden; isolation: isolate; }
+  .sheen::after {
+    content: '';
+    position: absolute;
+    inset: -40% auto -40% -60%;
+    width: 45%;
+    transform: translateX(0) rotate(12deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    animation: sheen 7s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .card { @apply glass rounded-3xl; }
   /* A gentle lift on hover for tappable cards (no movement for reduced-motion users). */
   .lift { @apply transition duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0; }
   .lift:hover { box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 18px 40px -16px rgba(15, 23, 42, 0.28); }
@@ -49,3 +90,27 @@
   .stagger > *:nth-child(4) { animation-delay: 210ms; }
   .stagger > *:nth-child(5) { animation-delay: 280ms; }
 }
+
+@keyframes sheen {
+  0%, 70% { transform: translateX(0) rotate(12deg); opacity: 0; }
+  75% { opacity: 1; }
+  100% { transform: translateX(420%) rotate(12deg); opacity: 0; }
+}
+
+/* Solid fallbacks: no backdrop-filter support, the user asked for less transparency,
+   or a low-end device (set on <html> in main.jsx). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-strong { background: #fff; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-strong { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+html.lite .glass, html.lite .glass-strong { background: rgba(255, 255, 255, 0.96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.lite .sheen::after { display: none; }
+
+/* Live Guard "HANG UP" takeover: a hard red pulse that cannot be missed. */
+@keyframes alarm-pulse {
+  0%, 100% { background-color: #b91c1c; }
+  50% { background-color: #7f1d1d; }
+}
+.alarm-pulse { animation: alarm-pulse 0.9s ease-in-out infinite; }

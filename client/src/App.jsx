@@ -65,6 +65,7 @@ export default function App() {
   const guard = useLiveGuard({ cloudMode: health?.mode === 'sarvam_cloud' });
   const [guardView, setGuardView] = useState(null);
   const [takeover, setTakeover] = useState(null);
+  const [clarifyUnsure, setClarifyUnsure] = useState(false);
   const [messageView, setMessageView] = useState(null); // { initial } while "Check a message" is open // { title } — full-screen "HANG UP NOW" // { level, heard: [{id, text, english, level}] } while Live Guard is open
   const voiceRef = useRef(voice);
   voiceRef.current = voice;
@@ -110,7 +111,7 @@ export default function App() {
 
   /** Single entry point for speech, typed text, quick actions, presets, escalation and skip. */
   const analyze = useCallback(
-    async ({ transcript = '', shownText, forceFlow = null, skipFollowUp = false, continueSession = false, newSession = false, language, sessionId: explicitSession, fromVoice = false, heardOnCall = false, fromMessage = false }) => {
+    async ({ transcript = '', shownText, forceFlow = null, skipFollowUp = false, continueSession = false, newSession = false, language, sessionId: explicitSession, fromVoice = false, heardOnCall = false, fromMessage = false, clarify = null }) => {
       setBusy(true);
       setError(null);
       voice.stopSpeaking();
@@ -134,11 +135,12 @@ export default function App() {
         ? setTimeout(() => voiceRef.current.speak(tFor(fillerCode, 'voice.filler'), languageByCode(fillerCode === 'hi-Latn' ? 'hi' : fillerCode).speech, { fallbackText: tFor('hi-Latn', 'voice.filler') }), 1300)
         : null;
       try {
-        const res = await api.analyze({ sessionId, transcript, language: speechLang, displayLanguage, forceFlow, skipFollowUp });
+        const res = await api.analyze({ sessionId, transcript, language: speechLang, displayLanguage, forceFlow, skipFollowUp, clarify });
         clearTimeout(fillerTimer);
         setRecoverySpeech(null);
+        setClarifyUnsure(false);
         setResult(res);
-        if (transcript) setLastUtterance({ text: shownText ?? transcript, language: res.detectedLanguage, heardOnCall, fromMessage });
+        if (transcript && !clarify) setLastUtterance({ text: shownText ?? transcript, language: res.detectedLanguage, heardOnCall, fromMessage });
         const spoken = speakReply(res);
         // Hands-free follow-up: after Kavach asks its question aloud, listen for the answer.
         if (fromVoice && res.needsFollowUp && voiceRef.current.sttEngine !== 'none') {
@@ -230,6 +232,16 @@ export default function App() {
   // Sends a phrase the engine always understands; the senior sees the label in their language.
   const dontKnow = () => analyze({ transcript: tFor('en', 'followup.dontKnow'), shownText: t('followup.dontKnow'), language: 'en-IN', continueSession: true });
   const replay = () => result && speakReply(result);
+  /** The answer to Kavach's one clarifying question; "not sure" means: treat it as unsafe. */
+  const answerClarify = (id) => {
+    if (id === 'unsure') {
+      setClarifyUnsure(true);
+      const code = i18nRef.current.display === 'hi-Latn' ? 'hi' : i18nRef.current.display;
+      voiceRef.current.speak(tFor(code, 'clarify.unsureNote'), languageByCode(code).speech, { fallbackText: tFor('hi-Latn', 'clarify.unsureNote') });
+      return;
+    }
+    analyze({ transcript: t(`clarify.answer.${id}`), clarify: id, continueSession: true, language: i18n.speech });
+  };
   /** Lets the senior hear the new voice speed straight away. */
   const previewVoice = () => {
     const code = i18nRef.current.display === 'hi-Latn' ? 'hi' : i18nRef.current.display;
@@ -431,7 +443,7 @@ export default function App() {
         )}
 
         <div ref={resultRef} className="scroll-mt-24 space-y-5" aria-live="polite">
-          {isVerdict && <VerdictCard result={result} onReplay={replay} speaking={voice.speaking} onEscalate={escalate} onReset={reset} onRecover={recover} busy={busy} />}
+          {isVerdict && <VerdictCard result={result} onReplay={replay} speaking={voice.speaking} onEscalate={escalate} onReset={reset} onRecover={recover} onClarify={answerClarify} clarifyUnsure={clarifyUnsure} busy={busy} />}
           {result?.recovery && isVerdict && <RecoveryCard recovery={result.recovery} onPlay={replayRecovery} speaking={voice.speaking} />}
           {followUp && (
             <FollowUpCard result={result} onReplay={replay} speaking={voice.speaking} onSkip={skip} onDontKnow={dontKnow} busy={busy}>

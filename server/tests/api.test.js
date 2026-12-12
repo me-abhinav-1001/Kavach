@@ -517,3 +517,29 @@ describe('Scope guard', async () => {
     }
   });
 });
+
+describe('One clarifying question when unsure', () => {
+  test('CAUTION asks once; "they called me first" + a demand raises it; an official with a demand becomes CRITICAL; never lowers', async () => {
+    const api = await startServer({});
+    try {
+      const a = await api.call('POST', '/api/analyze', { transcript: 'Ek aadmi ne 2000 maange', displayLanguage: 'en' });
+      assert.equal(a.body.riskLevel, 'CAUTION');
+      assert.equal(a.body.clarify, 'contact');
+      const a2 = await api.call('POST', '/api/analyze', { sessionId: a.body.sessionId, transcript: 'They called me first', clarify: 'contact_they', displayLanguage: 'en' });
+      assert.equal(a2.body.riskLevel, 'HIGH');
+      assert.equal(a2.body.clarify, undefined); // asked once per case
+
+      const b = await api.call('POST', '/api/analyze', { transcript: 'Police ka call aaya tha, naam pucha', displayLanguage: 'en' });
+      assert.equal(b.body.clarify, 'demand');
+      const b2 = await api.call('POST', '/api/analyze', { sessionId: b.body.sessionId, transcript: 'Yes', clarify: 'demand_yes', displayLanguage: 'en' });
+      assert.equal(b2.body.riskLevel, 'CRITICAL');
+
+      const c = await api.call('POST', '/api/analyze', { transcript: 'Police ka call aaya tha, naam pucha', displayLanguage: 'en' });
+      const c2 = await api.call('POST', '/api/analyze', { sessionId: c.body.sessionId, transcript: 'No', clarify: 'demand_no', displayLanguage: 'en' });
+      assert.equal(c2.body.riskLevel, 'CAUTION'); // stays: an answer never lowers a warning
+      assert.equal((await api.call('POST', '/api/analyze', { transcript: 'x', clarify: 'contact_they' })).status, 400);
+    } finally {
+      await api.close();
+    }
+  });
+});

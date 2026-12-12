@@ -3,6 +3,7 @@ import FamilyAlerts from './FamilyAlerts.jsx';
 import WhyPanel from './WhyPanel.jsx';
 import { RecoveryChips } from './Recovery.jsx';
 import LinkReport from './LinkReport.jsx';
+import ClarifyBox from './Clarify.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { cx } from '../lib/ui.js';
 
@@ -15,7 +16,7 @@ const STYLES = {
 };
 
 /** Flow A — the verdict: what to do first, then what not to do, then why. */
-export default function VerdictCard({ result, onReplay, speaking, onEscalate, onReset, onRecover, busy }) {
+export default function VerdictCard({ result, onReplay, speaking, onEscalate, onReset, onRecover, onClarify, clarifyUnsure, busy }) {
   const { t } = useI18n();
   const style = result.offTopic ? STYLES.CAUTION : STYLES[result.riskLevel] ?? STYLES.HIGH;
   const { Icon } = style;
@@ -48,6 +49,7 @@ export default function VerdictCard({ result, onReplay, speaking, onEscalate, on
               {t('verdict.play')}
             </button>
           </div>
+          {result.clarify && onClarify && <ClarifyBox kind={result.clarify} onAnswer={onClarify} busy={busy} unsureNote={clarifyUnsure} />}
           <section>
             <h3 className="text-xl font-bold">{t('verdict.doNot')}</h3>
             <ul className="mt-2 space-y-2">

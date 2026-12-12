@@ -225,5 +225,13 @@
   "msg.back": "Back",
   "msg.shareTip": "Tip: once Kavach is on your home screen, use Share in WhatsApp or Messages and choose Kavach.",
   "result.messageChecked": "Message checked",
-  "verdict.offTopic": "I only help with scams and fraud"
+  "verdict.offTopic": "I only help with scams and fraud",
+  "clarify.contact.q": "One quick question: did they call or message you first, or did you contact them?",
+  "clarify.demand.q": "One quick question: are they asking for money, an OTP, a PIN, or to install an app?",
+  "clarify.answer.contact_they": "They called or messaged me first",
+  "clarify.answer.contact_me": "I contacted them myself, on the official number",
+  "clarify.answer.demand_yes": "Yes, they are asking for one of these",
+  "clarify.answer.demand_no": "No, nothing like that",
+  "clarify.answer.unsure": "I'm not sure",
+  "clarify.unsureNote": "Then treat it as unsafe: hang up, and call the official number yourself — the one on your card, bill or the official website."
 }

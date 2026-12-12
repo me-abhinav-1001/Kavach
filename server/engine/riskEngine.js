@@ -127,6 +127,7 @@ export const CATEGORIES = {
       'unknown number', 'anjaan number', 'naye number', 'new number', 'whatsapp call', 'whatsapp video', 'video call',
       'international number', 'plus 92', '+92', 'link bheja', 'sms link', 'this link', 'is link', 'telegram',
       'personal number', 'naya number', 'skype', 'zoom call', 'click here', 'instagram pe ad', 'facebook pe ad', 'ad dekha',
+      'they called or messaged me first', 'unsolicited call', 'unsolicited message', 'unhone pehle call kiya', 'unhone khud call kiya',
       'met on facebook', 'met on instagram', 'facebook pe mila', 'facebook par mila', 'facebook pe mili', 'dating app',
       /(?<![a-z])is\s+number\s+(?:pe|par|se)\s+(?:\S+\s+){0,2}call(?![a-z])/,
       /(?<![a-z])call\s+(?:back\s+)?(?:on\s+)?(?:this|the\s+given)\s+number(?![a-z])/,

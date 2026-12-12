@@ -225,5 +225,13 @@
   "msg.back": "Peeche",
   "msg.shareTip": "Salaah: Kavach home screen par ho toh WhatsApp ya Messages mein Share dabakar Kavach chuniye.",
   "result.messageChecked": "Jaancha gaya message",
-  "verdict.offTopic": "Main sirf dhokhe mein madad karti hoon"
+  "verdict.offTopic": "Main sirf dhokhe mein madad karti hoon",
+  "clarify.contact.q": "Ek chhota sawaal: pehle unhone aapko call ya message kiya, ya aapne unhe?",
+  "clarify.demand.q": "Ek chhota sawaal: kya woh paise, OTP, PIN ya koi app install karne ko keh rahe hain?",
+  "clarify.answer.contact_they": "Unhone pehle mujhe call ya message kiya",
+  "clarify.answer.contact_me": "Maine khud official number par sampark kiya",
+  "clarify.answer.demand_yes": "Haan, inmein se kuch maang rahe hain",
+  "clarify.answer.demand_no": "Nahi, aisa kuch nahi",
+  "clarify.answer.unsure": "Pata nahi",
+  "clarify.unsureNote": "Toh ise khatarnaak maaniye: phone kaatiye, aur khud official number par call kijiye — jo aapke card, bill ya official website par likha hai."
 }

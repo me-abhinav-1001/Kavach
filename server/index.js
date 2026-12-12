@@ -38,6 +38,14 @@ const normalizeLanguage = (lang) => {
 /**
  * @param {{ store?: object, sarvam?: object, reviewer?: object|null, translator?: object|null, now?: () => Date, limits?: object }} [deps] injectable for tests
  */
+/** Fixed English for each clarifying answer — phrases the rule engine understands exactly. */
+export const CLARIFY_ANSWERS = {
+  contact_they: 'They called or messaged me first; I did not contact them.',
+  contact_me: 'I contacted them myself on the official number.',
+  demand_yes: 'They are asking me for money, an OTP, a PIN or to install an app.',
+  demand_no: 'They are not asking for money, an OTP or any details.',
+};
+
 export function createApp(deps = {}) {
   const store = deps.store ?? createStore({ filePath: config.dataFile });
   const sarvam = deps.sarvam ?? createSarvamAdapter(config.sarvam);
@@ -193,6 +201,17 @@ export function createApp(deps = {}) {
         else translationNotice = `Translation unavailable (${t.reason}) — analysed the original words`;
       }
 
+      // Clarifying answer ("they called me first" / "they are asking for an OTP"): the engine
+      // re-reads everything said in this case plus the answer, in fixed English the rules know.
+      // Merging can only raise the session's level, never lower it.
+      const clarify = CLARIFY_ANSWERS[body.clarify] ? body.clarify : null;
+      if (clarify) {
+        const s = sessionId ? sessions.getSession(sessionId) : null;
+        if (!s) return res.status(400).json({ error: 'clarify needs the sessionId of the case' });
+        analysisText = [...(s.transcriptsEnglish ?? s.transcripts ?? []), CLARIFY_ANSWERS[clarify]].join('. ');
+        s.clarified = true;
+      }
+
       // AI second opinion — only when it can change the outcome. The rules always run first;
       // the merge policy (localAnalyzer.mergeAiAssessment) lets the AI raise, never lower.
       let aiAssessment = null;
@@ -211,7 +230,7 @@ export function createApp(deps = {}) {
         } else if (inEmergency && (factsFound || isUnknownAnswer(analysisText))) {
           aiAssessment = { data: null, skipped: 'follow-up answer already understood' };
         } else {
-          const result = await reviewer.review(transcript, language);
+          const result = await reviewer.review(clarify ? analysisText : transcript, clarify ? 'en-IN' : language);
           aiAssessment = result.ok ? { data: result.data, meta: result.meta } : { data: null, error: result.reason, meta: result.meta };
           if (regional) aiAssessment.extraTexts = [transcript]; // quotes may be in the original script
         }
@@ -261,6 +280,14 @@ export function createApp(deps = {}) {
       // "I already shared the OTP / installed the app": attach the matching recovery steps, and
       // keep them with the conversation so later turns (and a refresh) still show them.
       const liveSession = sessions.getSession(rest.sessionId);
+      // Unsure (CAUTION)? Ask ONE clarifying question, once per case.
+      if (
+        liveSession && !liveSession.clarified && !rest.couldNotRead && !offTopic && rest.flow === 'prevention' &&
+        rest.riskLevel === 'CAUTION' && rest.scamPattern !== 'GENUINE_CONTEXT'
+      ) {
+        const ids = (rest.reasons ?? []).map((r) => r.id);
+        rest = { ...rest, clarify: ids.includes('AUTHORITY') && !ids.includes('EXTRACTION') ? 'demand' : 'contact' };
+      }
       const recoveryIds = [...new Set([...(liveSession?.recoveryIds ?? []), ...detectRecoveryActions(transcript), ...detectRecoveryActions(analysisText)])];
       if (recoveryIds.length) {
         rest = { ...rest, recoveryIds };

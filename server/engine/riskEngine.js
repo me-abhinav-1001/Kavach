@@ -304,6 +304,7 @@ const GENUINE = {
     'ghar aaye', 'ghar aaya', 'ghar aayi', 'ghar pe aaye', 'ghar par aaye', 'came home', 'came to my house', 'came to my home',
     'doorstep', 'front door', 'shopkeeper', 'coming home', 'come home',
     /(?<![a-z])(?:came|coming|come)\s+to\s+(?:my|our|your)\s+(?:house|home)(?![a-z])/,
+    /(?<![a-z])(?:are|is|was|were)\s+(?:at|outside)\s+(?:my\s+|our\s+|the\s+)?(?:home|house|door|gate)(?![a-z])/,
     /(?<![a-z])delivery\s+(?:boy|person|guy|agent|man|executive|partner|wala|wale)(?![a-z])/,
     /(?<![a-z])(?:in|at)\s+the\s+(?:\S+\s+)?(?:store|shop|branch|counter)(?![a-z])/,
     'id card dikhaya', 'id dikhaya', 'showed his id', 'showed her id', 'showed an id', 'showed id',
@@ -393,16 +394,24 @@ export function classifyCredentialMentions(text, list = CREDENTIALS) {
     const window = raw.map((w) => (w ? foldWord(w) : null));
     const after = rawAfter.map(foldWord);
     let kind = null;
-    const selfService = /(?:^| )(?:set|change|reset|create|generate|choose)(?: (?:a|my|your|the|new))*$/.test(` ${rawBefore.join(' ')}`);
+    // Setting / choosing your own new PIN ("set a new MPIN", "enter a new MPIN" in the bank's app).
+    const selfService = /(?:^| )(?:(?:set|change|reset|create|generate|choose)(?: (?:a|my|your|the|new))*|new)$/.test(` ${rawBefore.join(' ')}`);
+    // Paying with your own PIN ("enter the UPI PIN to pay / to send the 300") — but not "to send you" (the receive trick).
+    const payingOwn = /pin$/.test(span.phrase) && after[0] === 'to' && ['pay', 'send'].includes(after[1]) && !['you', 'me', 'aapko', 'tumhe'].includes(after[2]);
+    // Words just before the window, so "now I need to remember…" still sees the "I".
+    const ext = rawWordsOf(text.slice(Math.max(0, span.start - 90), span.start));
+    const lead = ext.slice(0, Math.max(0, ext.length - rawBefore.length)).slice(-4).map(foldWord);
 
     const isNegatedAt = (idx) => [raw[idx - 1], raw[idx - 2]].some((w) => w && NEGATIONS.has(w));
     // "I need my PIN" / "mujhe naya PIN chahiye" is the user talking, not someone asking.
-    const isFirstPersonAt = (idx) => window.slice(Math.max(0, idx - 4), idx).some((w) => w && FIRST_PERSON_SUBJECT.has(w));
+    const isFirstPersonAt = (idx) => [...lead, ...window].slice(Math.max(0, idx + lead.length - 4), idx + lead.length).some((w) => w && FIRST_PERSON_SUBJECT.has(w));
+    // "asked not to share", "told us never to give": the verb carries a warning, not a request.
+    const isWarningVerbAt = (idx) => ['not', 'never'].includes(raw[idx + 1]) || (['me', 'us', 'you', 'everyone', 'people', 'customers'].includes(raw[idx + 1]) && ['not', 'never'].includes(raw[idx + 2]));
     for (let i = 0; i < window.length && kind !== 'request'; i += 1) {
       const w = window[i];
       if (!w) continue;
       const pair = REQUEST_PAIRS.some(([a, b]) => w === a && window[i + 1] === b);
-      if ((REQUEST_VERBS.has(w) || pair) && !isNegatedAt(i) && !isFirstPersonAt(i)) kind = 'request';
+      if ((REQUEST_VERBS.has(w) || pair) && !isNegatedAt(i) && !isFirstPersonAt(i) && !isWarningVerbAt(i)) kind = 'request';
     }
     // Hindi imperative right after the item: "PAN details do", "OTP do" (but not English "do you…", "do not…").
     if (!kind && after[0] === 'do' && !['you', 'not', 'i', 'we', 'they', 'n'].includes(rawAfter[1] ?? '')) kind = 'request';
@@ -412,6 +421,7 @@ export function classifyCredentialMentions(text, list = CREDENTIALS) {
     }
     if (!kind && raw.some((w) => w && NEGATIONS.has(w))) kind = 'advice';
     // "asked me to set / change my MPIN" (in the bank's own app) is not handing it over.
+    if (kind === 'request' && payingOwn) kind = 'mention';
     if (kind === 'request' && selfService && !after.slice(0, 4).some((w) => ['batao', 'bataiye', 'tell', 'send', 'share', 'give', 'bhejo', 'sunao'].includes(w))) kind = 'mention';
     results.push({ ...span, kind: kind ?? 'mention' });
   }

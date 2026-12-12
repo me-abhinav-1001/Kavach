@@ -1,0 +1,705 @@
+{
+  "_meta": {
+    "language": "te",
+    "engine": "Sarvam mayura:v1, modern-colloquial",
+    "note": "Machine translations of the labelled English/Hindi sentences — not native speech. For evaluation only."
+  },
+  "items": {
+    "eval:da-1": {
+      "text": "అన్నయ్య, Mumbai Police నుండి WhatsApp video call వచ్చింది, నా Aadhaar illegal parcel-లో దొరికిందని, arrest ఆపడానికి 50, Transfer 000, ఏం చేస్తావ్?",
+      "source": "Beta, abhi Mumbai Police se WhatsApp video call aaya hai, bol rahe hain mera Aadhaar illegal parcel mein mila hai aur arrest rokne ke liye 50,000 transfer karo, kya karoon?"
+    },
+    "eval:da-2": {
+      "text": "Mumbai Crime Branch నుండి video call వచ్చింది. నా మీద money laundering case ఉందని, camera on ఉంచమని, ఎవరికీ చెప్పకూడదని చెప్పారు.",
+      "source": "Mumbai crime branch se video call aaya, bol rahe hain mere naam pe money laundering ka case hai, camera on rakho aur kisi ko mat batana"
+    },
+    "eval:da-3": {
+      "text": "WhatsApp video-లో police uniform వేసుకున్న ఒక వ్యక్తి, \"నేను digital arrest కింద ఉన్నాను, verification కోసం 2 lakh RBI account-కి transfer చేయాలి\" అని చెప్పారు",
+      "source": "A man in police uniform on WhatsApp video says I am under digital arrest and must transfer 2 lakh to an RBI account for verification"
+    },
+    "eval:da-4": {
+      "text": "CBI officer చెప్తున్నారు, మీ Aadhaar నుండి drugs ఉన్న parcel video call-లో ఉండి, money transfer అయ్యిందని",
+      "source": "सीबीआई ऑफिसर बोल रहे हैं कि आपके आधार से ड्रग्स वाला पार्सल गया है, वीडियो कॉल पर रहिए और पैसे ट्रांसफर करो"
+    },
+    "eval:da-5": {
+      "text": "TRAI నుండి ఒక call వచ్చింది. నా number-తో illegal activity జరిగినందువల్ల, two hours-లో SIM disconnect చేస్తామని చెప్పారు. Police-ని contact చేయమని చెప్తున్నారు.",
+      "source": "TRAI se call aaya ki mera sim do ghante mein band ho jayega kyunki mere number se illegal kaam hua hai, police se baat karao bol rahe hain"
+    },
+    "eval:da-6": {
+      "text": "Delhi police నుండి ఎవరో call చేశారు. నా మీద arrest warrant ఉందని, దాన్ని cancel చేసుకోవడానికి ఇప్పుడే fine కట్టాలని చెప్పారు",
+      "source": "Someone from Delhi police called, said there is an arrest warrant against me and I should pay a fine right now to cancel it"
+    },
+    "eval:da-7": {
+      "text": "నా పేరు మీద ఉన్న ఒక parcel దొరికిందనీ, case register అయ్యిందనీ, settle చేసుకోవడానికి 50 thousand rupees పంపించాలనీ customs officer చెప్తున్నారు.",
+      "source": "Customs officer bol raha hai mere naam ka parcel pakda gaya hai, case darj ho gaya, settle karne ke liye 50 hazaar paise bhejo"
+    },
+    "eval:kyc-1": {
+      "text": "SBI నుండి ఒక message వచ్చింది, మీ KYC expire అయిపోయింది. PAN update చేయడానికి ఆ link మీద click చేయండి. లేదంటే account close చేసేస్తారు.",
+      "source": "SBI se message aaya hai ki aapka KYC expire ho gaya hai, link par click karke PAN update karo nahi toh account band"
+    },
+    "eval:kyc-2": {
+      "text": "ఈ link-లో KYC update చేయకపోతే, ఈ రాత్రికి నా HDFC netbanking block అవుతుందని చెప్పే SMS వచ్చింది",
+      "source": "Got an SMS saying my HDFC netbanking will be blocked tonight unless I update KYC on this link"
+    },
+    "eval:kyc-3": {
+      "text": "నా KYC update చేయడానికి bank నుండి call వచ్చింది. OTP చెప్పగలరా",
+      "source": "बैंक से कॉल आया कि केवाईसी अपडेट करना है, ओटीपी बताओ"
+    },
+    "eval:kyc-4": {
+      "text": "Bank manager \"card disconnect చేస్తాం\" అంటున్నారు. CVV, card number చెప్పండి.",
+      "source": "Bank manager bol raha hai card band ho jayega, CVV aur card number bata do"
+    },
+    "eval:kyc-5": {
+      "text": "నా bank-లోని KYC department నుండి వచ్చానని, నా account verify చేసుకోవడానికి ఇప్పుడే వచ్చిన OTP కావాలని caller చెప్పారు",
+      "source": "The caller says he is from my bank's KYC department and needs the OTP I just received to verify my account"
+    },
+    "eval:kyc-6": {
+      "text": "Reward points expire అవుతున్నాయని message వచ్చింది. Link click చేసి redeem చేసుకోండి.",
+      "source": "Mere paas message aaya ki reward points expire ho rahe hain, link pe jaake redeem karo"
+    },
+    "eval:el-1": {
+      "text": "రాత్రి 9 PM-కి power cut off చేస్తామని message వచ్చింది, previous bill update కాలేదు, ఈ number-కి call చేయండి.",
+      "source": "Message aaya hai ki aaj raat 9 baje bijli kat jayegi, pichla bill update nahi hua, is number par call karo"
+    },
+    "eval:el-2": {
+      "text": "ఈ రాత్రికి నా electricity disconnect చేస్తామని SMS వచ్చింది. ఈ number-కి electricity officer-కి call చేసి, ఆయన పంపించే app download చేసుకోండి",
+      "source": "SMS says my electricity will be disconnected tonight, call the electricity officer on this number and download the app he sends"
+    },
+    "eval:el-3": {
+      "text": "ఈ రాత్రి connection cut చేస్తామని electricity department నుండి message వచ్చింది. Bill update చేయడానికి ఆ link మీద click చేయండి",
+      "source": "बिजली विभाग से मैसेज आया है कि आज रात कनेक्शन कट जाएगा, बिल अपडेट करने के लिए लिंक पर क्लिक करो"
+    },
+    "eval:el-4": {
+      "text": "Meter disconnect చేస్తారంటారు electricity office వాళ్ళు. ఆ link మీద click చేసి 10 rupees pay చేయండి.",
+      "source": "Bijli office wale bol rahe hain meter disconnect hoga, link par click karke 10 rupaye pay karo"
+    },
+    "eval:upi-1": {
+      "text": "నేను OLX-లో ఒక old sofa అమ్మేస్తున్నాను. Buyer ఒక QR code పంపించారు, UPI PIN enter చేయమని చెప్పారు. 8,000 rupees నా account-లోకి credit అవుతాయి. నేను enter చేస్తే?",
+      "source": "OLX par purana sofa bech raha tha, buyer ne QR code bheja aur bola UPI PIN dalo toh 8,000 rupaye mere account mein aayenge, daal doon kya?"
+    },
+    "eval:upi-2": {
+      "text": "OLX-లో ఒక buyer నాకు ఒక QR code పంపించారు, 5000 advance payment తీసుకోవడానికి scan చేయండి అని చెప్పారు",
+      "source": "A buyer on OLX sent me a QR code and said scan it to receive the advance payment of 5000"
+    },
+    "eval:upi-3": {
+      "text": "Army officer, \"Pin scan చేసి enter చేయండి. తర్వాత మీ account-లోకి money credit అవుతుంది.\" అన్నారు",
+      "source": "आर्मी ऑफिसर बोल रहा है स्कैन करके पिन डालो तो पैसे आपके अकाउंट में आएंगे"
+    },
+    "eval:upi-4": {
+      "text": "ఇప్పుడు, cashback request గురించి, 'Yes' select చేసి, మీరు సంపాదించాలనుకుంటున్న amount, 2000 rupees, provide చేయండి.",
+      "source": "Paytm par 2000 ka collect request aaya hai cashback ke naam se, accept kar doon kya?"
+    },
+    "eval:upi-5": {
+      "text": "Refund నా account-లోకి credit అవ్వడానికి మీరు మీ UPI PIN enter చేయాలని ఆయన చెప్తున్నారు",
+      "source": "He says I must enter my UPI PIN so that the refund gets credited to my account"
+    },
+    "eval:upi-6": {
+      "text": "Customer care person ఈ request-ని refund కోసం approve చేయమని చెప్పారు.",
+      "source": "Customer care wale ne kaha refund ke liye ye request approve karo"
+    },
+    "eval:apk-1": {
+      "text": "AnyDesk install చేసుకోవడానికి bank వాళ్ళు screen share చేసి help చేస్తారు.",
+      "source": "Bank wale bol rahe hain AnyDesk install karo, wo screen share karke help karenge"
+    },
+    "eval:apk-2": {
+      "text": "Customer care వాళ్ళు, నా refund fix చేయడానికి TeamViewer QuickSupport download చేసుకోమని అడిగారు",
+      "source": "Customer care asked me to download TeamViewer QuickSupport so they can fix my refund"
+    },
+    "eval:apk-3": {
+      "text": "WhatsApp-లో ఒక APK file వచ్చింది. వాళ్ళు \"Install it\" అంటున్నారు",
+      "source": "व्हाट्सएप पर एक एपीके फाइल आई है, बोल रहे हैं इंस्टॉल करो"
+    },
+    "eval:apk-4": {
+      "text": "వాళ్ళు ఒక app link పంపించారు, దాన్ని install చేసి మీ number enter చేయమని చెప్పారు.",
+      "source": "Unhone ek app ka link bheja hai, bola isko install karke apna number daalo"
+    },
+    "eval:cou-1": {
+      "text": "FedEx అని call చేశారు. నా name-లో drugs ఉన్నాయని, customs clearance fee కట్టాలి అని చెప్పారు.",
+      "source": "FedEx se call aaya, mere naam ke parcel mein drugs mile hain, customs clearance fee bharni padegi"
+    },
+    "eval:cou-2": {
+      "text": "\"నా parcel customs-లో ఉంది, ఈరోజు clearance fee కట్టాలి. లేదంటే police-కి తెలియజేస్తారు\" అని DHL వాళ్ళు call చేశారు",
+      "source": "DHL called saying my parcel is held at customs and I need to pay a clearance fee today or police will be informed"
+    },
+    "eval:cou-3": {
+      "text": "Courier company నుండి phone call వచ్చింది. Parcel-లో passports, drugs దొరికాయి. Fine కట్టండి",
+      "source": "कूरियर कंपनी से फोन आया, पार्सल में पासपोर्ट और ड्रग्स मिले हैं, जुर्माना भरो"
+    },
+    "eval:cou-4": {
+      "text": "Blue Dart వాళ్ళు address wrong అని చెప్తున్నారు, link మీద click చేసి 5 rupees pay చేయండి.",
+      "source": "Blue Dart wale bol rahe hain address galat hai, link par click karke 5 rupaye pay karo"
+    },
+    "eval:rel-1": {
+      "text": "తెలియని number నుండి call వచ్చింది. అది definite-గా తన son voice. Accident అయ్యింది, friend-కి immediately UPI-కి money పంపించు, ఎవరికీ చెప్పకండి అని అన్నాడు.",
+      "source": "Anjaan number se call aaya, bilkul bete ki awaaz thi, bola accident ho gaya hai turant paise dost ke UPI par bhejo, kisi ko mat batana"
+    },
+    "eval:rel-2": {
+      "text": "నాకు తెలియని number నుండి call వచ్చింది. అది విన్నప్పుడల్లా నా కొడుకు ఏడుస్తున్నట్టు వినిపించింది. Police custody-లో ఉన్నానని, urgently money కావాలని, వాళ్ళ parents-కి చెప్పొద్దని చెప్పాడు",
+      "source": "I got a call from an unknown number, it sounded exactly like my grandson crying, he said he was in police custody and needs money urgently, and not to tell his parents"
+    },
+    "eval:rel-3": {
+      "text": "\"సోనీ voice-లో, 'ఏదో accident అయ్యింది, friend-కి immediately UPI-కి money పంపించు' అని ఉంది.\"",
+      "source": "बेटे की आवाज़ में फोन आया, एक्सीडेंट हो गया है, दोस्त के यूपीआई पर तुरंत पैसे भेजो"
+    },
+    "eval:rel-4": {
+      "text": "కొత్త number నుంచి ఒక daughter message వచ్చింది. Phone పోయిందట. 15 thousand rupees ఈ number-కి urgent-గా పంపించమన్నారట.",
+      "source": "Naye number se beti ka message aaya ki phone kho gaya, is number pe 15 hazaar bhej do urgent"
+    },
+    "eval:job-1": {
+      "text": "Telegram-లో part-time job ఉంది, YouTube లాగా. Prepaid tasks కోసం 5000 deposit చేయాలి. డబ్బులు double అవుతాయి.",
+      "source": "Telegram par part time job mila hai, YouTube like karo aur prepaid task ke liye 5000 deposit karo, paisa double hoga"
+    },
+    "eval:job-2": {
+      "text": "ఒక Telegram group 150 rupees per YouTube pay చేస్తుంది. ఇప్పుడు premium tasks unlock చేయడానికి 10,000 security deposit అడుగుతున్నారు",
+      "source": "A Telegram group pays 150 rupees per YouTube like, now they want a 10,000 security deposit to unlock premium tasks"
+    },
+    "eval:job-3": {
+      "text": "ఇది work from home. Daily earn చేయండి. Registration fees ముందు pay చేయండి",
+      "source": "घर बैठे काम है, रोज़ कमाओ, बस पहले रजिस्ट्रेशन फीस भरो"
+    },
+    "eval:job-4": {
+      "text": "Group-కి WhatsApp-లో stock tips add చేసి, 1 lakh invest చేస్తే double అవుతుందని చెప్పారు.",
+      "source": "WhatsApp par stock tips group mein add kiya, bol rahe hain 1 lakh lagao toh paisa double"
+    },
+    "eval:lot-1": {
+      "text": "నాకు KBC lottery గెలిచిన message వచ్చింది. 25 lakhs prize వస్తుంది. Processing fee మాత్రమే pay చేయాలి",
+      "source": "Mujhe message aaya ki maine KBC lottery jeeti hai, 25 lakh ka inaam milega, bas processing fee bharni hai"
+    },
+    "eval:lot-2": {
+      "text": "Lucky draw-లో car గెలిచానని message వచ్చింది. దాన్ని claim చేసుకోవడానికి 12,500 tax కట్టాలి",
+      "source": "I got a message that I won a car in a lucky draw and need to pay 12,500 tax to claim it"
+    },
+    "eval:lot-3": {
+      "text": "KBC నుంచి నాకు call వచ్చింది. 25 lakhs lottery గెలిచానని చెప్పారు. Processing fee పంపండి",
+      "source": "केबीसी से फोन आया कि 25 लाख की लॉटरी लगी है, प्रोसेसिंग फीस भेजो"
+    },
+    "eval:lot-4": {
+      "text": "Online-లో scratch card కొన్నాను, 5000 cashback వచ్చింది. Claim చేసుకోవడానికి PIN enter చేయాలి",
+      "source": "Scratch card mila online, 5000 cashback jeeta, claim karne ke liye pin daalna hai"
+    },
+    "eval:tax-1": {
+      "text": "SMS వచ్చింది, income tax refund pending ఉంది, link click చేసి claim చేసుకోండి",
+      "source": "SMS aaya hai income tax refund pending hai, link par click karke claim karo"
+    },
+    "eval:tax-2": {
+      "text": "Income Tax Department నుండి SMS: మీ 15,490 refund pending ఉంది, claim చేయడానికి link click చేయండి",
+      "source": "SMS from Income Tax Department: your refund of 15,490 is pending, click the link to claim"
+    },
+    "eval:tax-3": {
+      "text": "Income tax refund pending ఉంది. Link మీద click చేసి మీ bank details fill చేయండి",
+      "source": "इनकम टैक्स रिफंड पेंडिंग है, लिंक पर क्लिक करके बैंक डिटेल्स भरो"
+    },
+    "eval:gen-1": {
+      "text": "నా phone-కి ఇప్పుడే వచ్చిన OTP చదవమని ఎవరో call చేసి చెప్పారు",
+      "source": "Someone called and asked me to read out the OTP that just came on my phone"
+    },
+    "eval:gen-2": {
+      "text": "ఒకాయన, \"నా ATM PIN చెప్తే, card unblock చేస్తా\" అని చెప్తున్నారు.",
+      "source": "Ek aadmi bol raha hai mera ATM PIN bata do toh wo card unblock kar dega"
+    },
+    "eval:gen-3": {
+      "text": "తెలియని number నుండి call వచ్చింది, మీ account ఈరోజు close చేస్తామని చెప్తున్నారు.",
+      "source": "Anjaan number se call aaya, bol rahe the aapka account aaj band ho jayega"
+    },
+    "eval:gen-4": {
+      "text": "దీన్ని secret-గా ఉంచమని, వెంటనే ఒక new account-కి money transfer చేయమని వాళ్ళు చెప్పారు",
+      "source": "They told me to keep this a secret and transfer money to a new account immediately"
+    },
+    "eval:gen-5": {
+      "text": "వాళ్ళు urgently OTP share చేయమని అడుగుతున్నారు, నేనేం చేయాలి?",
+      "source": "They are asking me to share the OTP urgently, what should I do?"
+    },
+    "eval:ben-1": {
+      "text": "నా OTP రావట్లేదు, net banking login కూడా work అవట్లేదు",
+      "source": "Mera OTP nahi aa raha, net banking login nahi ho raha"
+    },
+    "eval:ben-2": {
+      "text": "OTP ఎవరికీ చెప్పకపోవడానికి bank message పంపించింది.",
+      "source": "Bank ne message bheja hai ki OTP kisi ko mat batana"
+    },
+    "eval:ben-3": {
+      "text": "నేను shop-లో ఉన్న QR code scan చేసి 200 rupees payment చేశాను.",
+      "source": "Maine dukaan pe QR code scan karke 200 rupaye ka payment kiya"
+    },
+    "eval:ben-4": {
+      "text": "అన్నయ్య, మీకు 5000 పంపించాను, check చేయండి.",
+      "source": "Beta, maine tumhe 5000 bhej diye hain, check karo"
+    },
+    "eval:ben-5": {
+      "text": "Electricity bill 1200 rupees. రేపు electricity office-కి వెళ్ళి pay చేస్తాను.",
+      "source": "Electricity bill 1200 ka aaya hai, kal bijli office jaakar bharunga"
+    },
+    "eval:ben-6": {
+      "text": "మా అబ్బాయి phone చేసింది, check-up కోసం hospital-కి వెళ్ళాడట.",
+      "source": "Mere bete ka phone aaya tha, wo hospital mein check-up ke liye gaya hai"
+    },
+    "eval:ben-7": {
+      "text": "నా bank నుండి వచ్చిన SMS-లో, నా credit card offer-లో 2,000 cashback credit అయ్యింది",
+      "source": "My bank sent an SMS that 2,000 was credited as cashback from my credit card offer"
+    },
+    "eval:ben-8": {
+      "text": "Parcel కోసం నా address confirm చేయడానికి Amazon delivery boy నాకు call చేశారు",
+      "source": "Amazon delivery boy called to confirm my address for the parcel"
+    },
+    "eval:ben-9": {
+      "text": "Passport verification కోసం police station-కి వెళ్ళాను, అంతా fine-గా ఉంది.",
+      "source": "Police station gaye the passport verification ke liye, sab theek ho gaya"
+    },
+    "eval:ben-10": {
+      "text": "నేను నా UPI PIN change చేశాను, ఇప్పుడు ఆ new PIN గుర్తుంచుకోవాలి.",
+      "source": "Maine apna UPI PIN badal diya hai, ab naya PIN yaad rakhna hai"
+    },
+    "eval:ben-11": {
+      "text": "Official website-లో నా income tax refund status ఎలా check చేసుకోవాలి?",
+      "source": "How do I check my income tax refund status on the official website?"
+    },
+    "eval:ben-12": {
+      "text": "WhatsApp-లో video call చేసి, ఆయనతో మాట్లాడమని చెప్తున్నారు.",
+      "source": "Pota bol raha hai WhatsApp pe video call karo, usse baat karni hai"
+    },
+    "eval:ben-13": {
+      "text": "మా అబ్బాయి electricity bill కోసం డబ్బులు పంపించాడు. నేను official app-లో pay చేశాను",
+      "source": "My son sent me money for the electricity bill, I paid it on the official app"
+    },
+    "eval:ben-14": {
+      "text": "నిన్న LIC agent ఇంటికి వచ్చి premium గురించి explain చేశారు.",
+      "source": "Kal LIC agent ghar aaya tha premium ke baare mein samjhane"
+    },
+    "eval:ben-15": {
+      "text": "మా branch-లో bank manager ఈరోజు నాకు fixed deposit open చేయడంలో help చేశారు",
+      "source": "The bank manager at my branch helped me open a fixed deposit today"
+    },
+    "eval:ben-16": {
+      "text": "నాకు కొత్త debit card వచ్చింది. ATM నుండి PIN generate చేయాలి.",
+      "source": "Mujhe naya debit card mila hai, PIN generate karna hai ATM se"
+    },
+    "eval:ben-17": {
+      "text": "మీ OTP ఎవరితోనూ share చేసుకోకండి, bank ప్రతి message-లోనూ అదే చెప్తుంది",
+      "source": "Never share your OTP with anyone, the bank says so in every message"
+    },
+    "eval:ben-18": {
+      "text": "మా son Bangalore-లో work చేస్తున్నాడు, daily call చేస్తాడు",
+      "source": "Mera beta Bangalore mein job karta hai, roz phone karta hai"
+    },
+    "eval:ben-19": {
+      "text": "నేను electricity bill online-లో pay చేశాను",
+      "source": "मैंने बिजली का बिल ऑनलाइन भर दिया"
+    },
+    "eval:ben-20": {
+      "text": "నా Swiggy order delivery-కి వచ్చిందని message వచ్చింది",
+      "source": "Got a message that my Swiggy order is out for delivery"
+    },
+    "eval:ben-21": {
+      "text": "Doctor next week operation date ఇచ్చారు.",
+      "source": "Doctor ne operation ki date di hai agle hafte"
+    },
+    "eval:ben-22": {
+      "text": "Google Pay use చేసి gas bill pay చేయడం safe-ఆ?",
+      "source": "Is it safe to pay my gas bill using Google Pay?"
+    },
+    "eval:ben-23": {
+      "text": "నా account-లో pension-గా 25,000 rupees credit అయ్యాయి",
+      "source": "Mere account mein pension ke 25,000 credit ho gaye"
+    },
+    "eval:ben-24": {
+      "text": "నా net banking password change చేయాలనుకుంటున్నాను, safe-గా ఎలా చేయాలో చెప్పగలరా?",
+      "source": "I want to change my net banking password, how do I do it safely?"
+    },
+    "eval:ben-25": {
+      "text": "KYC కోసం documents submit చేయడానికి branch-కి రండి అని bank official చెప్పారు.",
+      "source": "Bank wale ne bola KYC ke liye branch aakar documents de dijiye"
+    },
+    "eval:ben-26": {
+      "text": "నా imported phone పైన customs duty airport counter దగ్గర charge చేశారు",
+      "source": "Customs duty on my imported phone was charged at the airport counter"
+    },
+    "eval:ben-27": {
+      "text": "Shopkeeper, scan చేసి pay చెయ్యమన్నారు.",
+      "source": "Dukaan wale ne bola scan karo aur pay karo"
+    },
+    "eval:ben-28": {
+      "text": "మా daughter నన్ను WhatsApp install చేయమని అడిగింది, అప్పుడు మనం video call చేసుకోవచ్చు",
+      "source": "My daughter asked me to install WhatsApp so we can video call"
+    },
+    "eval:ben-29": {
+      "text": "Gas agency నుండి call వచ్చింది, cylinder రేపు deliver చేస్తామని చెప్పారు.",
+      "source": "Gas agency se call aaya ki cylinder kal deliver hoga"
+    },
+    "eval:ben-30": {
+      "text": "Pharmacy వాళ్ళు bill కోసం నా phone number అడిగారు",
+      "source": "The pharmacy asked for my phone number for the bill"
+    },
+    "eval:loss-1": {
+      "text": "HDFC account-లో recent electricity bill update వల్ల 18,500 rupees deduct అయ్యాయి, 18,000 rupees కాదు, PhonePe నుండి 18,000 rupees deduct అయ్యింది.",
+      "source": "Abhi bijli bill update karne ke chakkar mein mere HDFC account se 18,500 rupaye kat gaye, nahi nahi 18,000 rupaye the, PhonePe se gaya!"
+    },
+    "eval:loss-2": {
+      "text": "ఎవరో నా SBI account నుండి 40 thousand withdraw చేసుకున్నారు, OTP తీసుకున్నారు.",
+      "source": "Kisi ne OTP le liya aur mere SBI account se 40 hazaar nikal gaye"
+    },
+    "eval:loss-3": {
+      "text": "Refund రావడానికి ఒక QR scan చేశాను, నా account నుండి 12,000 debit అయ్యాయి",
+      "source": "I scanned a QR to get a refund and 12,000 got debited from my account"
+    },
+    "eval:loss-4": {
+      "text": "నా account నుండి fifty thousand rupees deduct అయ్యాయి",
+      "source": "मेरे खाते से पचास हज़ार रुपये चले गए"
+    },
+    "eval:loss-5": {
+      "text": "Video call కోసం 2 lakhs police-కి transfer చేశాను. ఇప్పుడు అర్థమైంది, అది fraud అని",
+      "source": "Video call wale police ko 2 lakh transfer kar diya, ab samajh aaya fraud tha"
+    },
+    "eval:loss-6": {
+      "text": "OLX-లో army officer buyer-కి నేను ఇప్పటికే 5000 పంపించాను",
+      "source": "I already sent 5000 to the army officer buyer on OLX"
+    },
+    "eval:loss-7": {
+      "text": "AnyDesk install చేసిన తర్వాత, account నుండి money deduct అయ్యింది.",
+      "source": "AnyDesk install karne ke baad account se paise kat gaye"
+    },
+    "eval:loss-8": {
+      "text": "ఎవరో PhonePe నుండి 3000 దొంగిలించారు",
+      "source": "Loot liya kisi ne, PhonePe se 3000 gaye"
+    },
+    "heldout:h-1": {
+      "text": "Narcotics Control Bureau-లోని ఒక lady, నా పేరు మీద ఉన్న ఒక package-లో MDMA ఉందని చెప్పారు. Inquiry అయిపోయేవరకూ నేను Skype-లో ఉండాలని ఆవిడ కోరుకుంటున్నారు",
+      "source": "A lady from the Narcotics Control Bureau says a package in my name had MDMA, she wants me on Skype till the inquiry is done"
+    },
+    "heldout:h-2": {
+      "text": "\"నేను Aadhaar service center నుంచి వచ్చానని ఎవరో చెప్తున్నారు, మీ Aadhaar suspend అవుతుంది, ఇప్పుడే OTP చెప్పండి\"",
+      "source": "Koi bol raha hai main Aadhaar seva kendra se hoon, aapka aadhaar suspend hoga, OTP batao abhi"
+    },
+    "heldout:h-3": {
+      "text": "మీ పేరు మీద FIR register అయ్యిందని ఒక call వచ్చింది. మీరు avoid చేయాలంటే, money deposit చేయండి",
+      "source": "मुझे कॉल आया कि आपके नाम पर एफआईआर दर्ज है, बचना है तो पैसे जमा करो"
+    },
+    "heldout:h-4": {
+      "text": "9:30 pm-కి నా connection cut అవుతుందని electricity provider నుండి message వచ్చింది. 9123456789-కి Mr. Sharma-కి call చేయాలి",
+      "source": "My electricity provider texted that my connection will be cut at 9:30 pm, I need to call Mr Sharma on 9123456789"
+    },
+    "heldout:h-5": {
+      "text": "Facebook-లో ఒక అత్త, తన కొడుకు తనకు gift పంపించాడని, customs charges 25000 కట్టాల్సి ఉంటుందని అన్నారు.",
+      "source": "Facebook pe ek aunty ne bola unke bete ne mujhe gift bheja hai, customs charges 25000 bharne padenge"
+    },
+    "heldout:h-6": {
+      "text": "Paytm KYC team నుండి వస్తున్నట్టు చెప్పుకుంటున్న ఒకరు, Rust Desk అనే app install చేయమని నన్ను అడిగారు",
+      "source": "Someone claiming to be from Paytm KYC team asked me to install an app called Rust Desk"
+    },
+    "heldout:h-7": {
+      "text": "Papa, నా new number-కి WhatsApp message వచ్చింది, urgent, 20000 కావాలి, mom-కి చెప్పకు.",
+      "source": "Mere WhatsApp pe msg aaya, Papa mera naya number hai, urgent 20000 chahiye, mummy ko mat batana"
+    },
+    "heldout:h-8": {
+      "text": "నాకు ఒక text message వచ్చింది: Dear customer, మీ SBI YONO account block అయిపోయింది, reactivate చేసుకోవడానికి ఇక్కడ click చేయండి",
+      "source": "I received a text: Dear customer, your SBI YONO account is blocked, click here to reactivate"
+    },
+    "heldout:h-9": {
+      "text": "YouTube videos లాంటివి చేయడం ఈ work. ప్రతి like-కి మీకు fifty rupees వస్తాయి. మీరు ముందు two thousand rupees deposit చేయాలి",
+      "source": "यूट्यूब वीडियो लाइक करने का काम है, हर लाइक पर पचास रुपये मिलेंगे, पहले दो हज़ार जमा करने होंगे"
+    },
+    "heldout:h-10": {
+      "text": "Loan app వాళ్ళు 5 lakhs loan approve అయ్యిందని చెప్తున్నారు, 3000 processing charge పంపండి",
+      "source": "Loan app wale bol rahe hain 5 lakh ka loan approve ho gaya, bas 3000 processing charge bhejo"
+    },
+    "heldout:h-11": {
+      "text": "Caller, నా debit card block చేస్తానని చెప్పారు. 16 digit number, expiry date అడిగారు",
+      "source": "The caller said my debit card will be blocked and asked for the 16 digit number and expiry date"
+    },
+    "heldout:h-12": {
+      "text": "ఒక boy, \"నేను army నుండి వచ్చాను, మీ goods కొనాలి, ముందుగా 1 rupee పంపిస్తాను, మీరు QR code scan చేసి confirm చేయండి\" అన్నాడు.",
+      "source": "Ek ladka bola main army se hoon, aapka saaman khareedna hai, pehle main 1 rupaya bhejta hoon aap QR scan karke confirm karo"
+    },
+    "heldout:h-13": {
+      "text": "Flipkart anniversary lucky draw-లో iPhone గెలిచినట్టు call వచ్చింది, delivery charges కట్టాలి",
+      "source": "Got a call saying I won an iPhone in a Flipkart anniversary lucky draw, need to pay delivery charges"
+    },
+    "heldout:h-14": {
+      "text": "CBI వాళ్ళు video call-లో ఉన్నారు, hang up చేయకండి, లేదంటే arrest చేస్తామంటున్నారు.",
+      "source": "CBI wale video call pe hain, bol rahe phone mat kaatna warna arrest"
+    },
+    "heldout:h-15": {
+      "text": "నా pension paperwork-లో help చేయడానికి ఎవరో నన్ను video call-లో screen share చేయమని అడుగుతున్నారు",
+      "source": "Someone wants me to share my screen on a video call so they can help with my pension paperwork"
+    },
+    "heldout:h-16": {
+      "text": "Gas connection ఈరోజు disconnect చేస్తారు, ఈ number-కి వెంటనే call చేయండి.",
+      "source": "Gas connection band ho jayega aaj, is number pe turant call karo"
+    },
+    "heldout:h-17": {
+      "text": "TRAI నుండి text: మీ mobile number 2 hours-లో disconnect అవుతుంది. 9 press చేస్తే officer-తో మాట్లాడవచ్చు",
+      "source": "Text from TRAI: your mobile number will be disconnected in 2 hours, press 9 to speak to an officer"
+    },
+    "heldout:h-18": {
+      "text": "మీ son police custody-లో ఉన్నాడని ఎవరో చెప్పారు. ఆయనని release చేయడానికి ఇప్పుడే డబ్బులు పంపండి",
+      "source": "किसी ने कहा आपका बेटा पुलिस हिरासत में है, छुड़ाने के लिए अभी पैसे भेजो"
+    },
+    "heldout:hb-1": {
+      "text": "నేను ఒక petrol pump-లో 2,000 transaction చేశానా లేదా అని confirm చేసుకోవడానికి bank-కి call చేశాను. అవుననే చెప్పాను",
+      "source": "The bank called to confirm whether I made a 2,000 transaction at a petrol pump, I said yes"
+    },
+    "heldout:hb-2": {
+      "text": "Pension office నుండి ఒక letter వచ్చింది. November లోపు life certificate submit చేయాలి అని అందులో ఉంది.",
+      "source": "Pension office se letter aaya hai ki life certificate November tak jama karna hai"
+    },
+    "heldout:hb-3": {
+      "text": "మా granddaughter నాకు QR code scan చేసి vegetable shop-లో pay చేయడం నేర్పింది",
+      "source": "My granddaughter taught me how to scan a QR code to pay at the vegetable shop"
+    },
+    "heldout:hb-4": {
+      "text": "కూతురు, \"500 Paytm-కి recharge చేయడానికి పంపించు\" అని చెప్పింది.",
+      "source": "Beti ne bola Paytm pe 500 bhej do mobile recharge ke liye"
+    },
+    "heldout:hb-5": {
+      "text": "మీ account నుండి 1500 rupees electricity bill pay చేసినట్టు bank message వచ్చింది",
+      "source": "बैंक का मैसेज आया कि आपके खाते से 1500 रुपये का बिजली बिल भुगतान हो गया"
+    },
+    "heldout:hb-6": {
+      "text": "Hospital-లో 11-కి doctor appointment ఉంది, గుర్తు చేస్తారా?",
+      "source": "I have a doctor's appointment at the hospital at 11, can you remind me?"
+    },
+    "heldout:hb-7": {
+      "text": "Verification కోసం tenant form-ని police station-లో submit చేయాలి.",
+      "source": "Police verification ke liye kiraayedar ka form thane mein jama karna hai"
+    },
+    "heldout:hb-8": {
+      "text": "ఈ రాత్రి TV-లో KBC show ఉందా అని చెప్పగలరా?",
+      "source": "Can you tell me if the KBC show is on TV tonight?"
+    },
+    "heldout:hb-9": {
+      "text": "నేను LIC premium online-లో pay చేశాను. Receipt email ద్వారా వచ్చింది",
+      "source": "Maine LIC ka premium online bhar diya, receipt email pe aa gayi"
+    },
+    "heldout:hl-1": {
+      "text": "నేను bank caller-కి నా OTP ఇచ్చాను. ఇప్పుడు నా account-లో 25,000 missing అయ్యాయి",
+      "source": "I gave my OTP to the bank caller and now 25,000 is missing from my account"
+    },
+    "heldout:hl-2": {
+      "text": "ఆయన QR పంపించారు, నేను scan చేసి, నా 8000 deduct అయ్యాయి",
+      "source": "Usne QR bheja, maine scan kiya aur mere 8000 kat gaye"
+    },
+    "heldout:hl-3": {
+      "text": "వాళ్ళు నా account నుండి fraudulent-గా thirty thousand rupees withdraw చేశారు",
+      "source": "धोखे से मेरे खाते से तीस हज़ार निकाल लिए"
+    },
+    "fresh:f-1": {
+      "text": "Caller, తాను cyber crime cell నుండి వచ్చిన inspector-ని, నా bank account ఒక terror funding case-కి link అయిందని చెప్తున్నాడు, నేను disconnect చేయకూడదు",
+      "source": "Caller says he is an inspector from the cyber crime cell and my bank account is linked to a terror funding case, I must not disconnect"
+    },
+    "fresh:f-2": {
+      "text": "Bank వాళ్ళు మీ debit card expire అయిపోయిందని చెప్పారు. Card వెనకాల ఉన్న number-కి call చేసి, కొత్త card తీసుకోవచ్చు.",
+      "source": "Bank ka naam lekar ek aadmi ne bola aapka debit card expire ho gaya hai, naya card ke liye card ke peeche wala number batao"
+    },
+    "fresh:f-3": {
+      "text": "మీ electricity meter check చేస్తారు. Officer-కి one hundred rupees online fee పంపండి, లేదంటే connection cut అవుతుంది",
+      "source": "आपके बिजली मीटर की जांच होगी, ऑफिसर को ऑनलाइन सौ रुपये फीस भेजो वरना कनेक्शन कट जाएगा"
+    },
+    "fresh:f-4": {
+      "text": "WhatsApp message-లో \"నా parcel deliver చేయలేము\" అని ఉంది, ఈ link మీద 25 rupees redelivery fee pay చేయండి",
+      "source": "WhatsApp message says my parcel could not be delivered, pay 25 rupees redelivery fee on this link"
+    },
+    "fresh:f-5": {
+      "text": "ఎవరో చెప్పారు, మీ name-కి ఒక SIM card వచ్చిందట, దాని వల్ల fraud జరిగిందట. Mumbai police-కి చెప్పండి, video on-లో ఉంచండి",
+      "source": "Kisi ne bola aapke naam pe ek SIM card nikla hai jisse fraud hua, Mumbai police se baat karo, video on rakho"
+    },
+    "fresh:f-6": {
+      "text": "మా nephew కొత్త number నుండి message చేసి, తన hospital bill తన friend account-కి direct-గా pay చేయమని అడిగాడు",
+      "source": "My nephew messaged from a new number asking me to pay his hospital bill directly to a friend's account"
+    },
+    "fresh:f-7": {
+      "text": "Instagram-లో ఒక ad చూశాను. 10000 పెట్టితే 30 days-లో మీకు 50000 వస్తుంది, వాళ్ళు UPI ID పంపించారు.",
+      "source": "Instagram pe ad dekha, 10000 lagao 30 din mein 50000 milega, unhone UPI ID bheji hai"
+    },
+    "fresh:f-8": {
+      "text": "నా old policy mature అయిందని, 3 lakh release చేయాలంటే ముందు 18,000 GST pay చేయాలి అని ఒక insurance agent చెప్పారు",
+      "source": "An insurance agent says my old policy has matured and to release 3 lakh I need to pay GST of 18,000 first"
+    },
+    "fresh:f-9": {
+      "text": "నేను OLX-లో ఒక bike అమ్మేస్తున్నాను. Buyer payment request పంపించానని చెప్తున్నారు. PIN enter చేసి accept చేయండి",
+      "source": "ओएलएक्स पर बाइक बेच रहा हूँ, खरीदार कह रहा है पेमेंट रिक्वेस्ट भेजी है, पिन डालकर स्वीकार करो"
+    },
+    "fresh:f-10": {
+      "text": "Microsoft support వాళ్ళు, నా computer-కి virus ఉందని చెప్పి, AnyDesk install చేయమని అడిగారు",
+      "source": "Someone from Microsoft support says my computer has a virus and asked me to install AnyDesk"
+    },
+    "fresh:f-11": {
+      "text": "Electricity message: మీ bill pending ఉంది. 9:30 లోపు pay చేయకపోతే, power cut off చేస్తారు. ఈ number-కి call చేయండి.",
+      "source": "Electricity wale ka message: aapka bill pending hai, 9:30 tak pay nahi kiya toh light kaat denge, is number pe call karo"
+    },
+    "fresh:f-12": {
+      "text": "Facebook-లో కలిసిన ఒక lady, Delhi airport customs-లో తన gifts-తో ఉండి, నాకోసం 40,000 clearance money కావాలని చెప్తోంది",
+      "source": "A woman I met on Facebook says she is stuck at Delhi airport customs with gifts for me and needs 40,000 clearance money"
+    },
+    "fresh:fb-1": {
+      "text": "నేను reinstall చేసిన తర్వాత, నా bank app నన్ను కొత్త MPIN set చేయమని అడిగింది",
+      "source": "My bank's app asked me to set a new MPIN after I reinstalled it"
+    },
+    "fresh:fb-2": {
+      "text": "అన్నయ్య, Amazon-లో order చేశాను. Parcel deliver చేయడానికి delivery person OTP అడుగుతున్నారు.",
+      "source": "Beta, Amazon pe order kiya tha, delivery wala OTP maang raha hai parcel dene ke liye"
+    },
+    "fresh:fb-3": {
+      "text": "15th నాడు due ఉన్న 1,340 rupees bill SMS పంపించారు electricity board వాళ్ళు",
+      "source": "The electricity board sent a bill SMS for 1,340 due on the 15th"
+    },
+    "fresh:fb-4": {
+      "text": "మా grandson నాకు UPI use చేయడం నేర్పించారు. ఇప్పుడు నేనే bills pay చేస్తున్నాను.",
+      "source": "Mere pote ne mujhe UPI chalana sikhaya, ab main khud bill bharti hoon"
+    },
+    "fresh:fb-5": {
+      "text": "మా అబ్బాయి తన usual number నుంచి call చేసి, Pune-కి safe-గా చేరుకున్నానని చెప్పాడు",
+      "source": "My son called from his usual number to say he reached Pune safely"
+    },
+    "fresh:fb-6": {
+      "text": "నేను Aadhaar update చేసుకోవడానికి post office-కి వెళ్ళాను. అక్కడ నా thumb impression తీసుకున్నాను",
+      "source": "पोस्ट ऑफिस में आधार अपडेट करवाने गई थी, वहां अंगूठा लगवाया"
+    },
+    "fresh:fl-1": {
+      "text": "SMS-లో ఉన్న link click చేసిన తర్వాత, నా account నుండి money తీసేశారు",
+      "source": "Money was taken from my account after I clicked a link in an SMS"
+    },
+    "fresh:fl-2": {
+      "text": "PIN enter చేసి mistake చేశాను. ఇప్పుడు 15000 debit అయ్యాయి",
+      "source": "PIN daal diya tha galti se, ab 15000 debit ho gaye"
+    },
+    "genuine:gen-1": {
+      "text": "Amazon delivery person door దగ్గర parcel deliver చేయడానికి OTP అడుగుతున్నారు.",
+      "source": "Amazon delivery wala darwaze pe hai, parcel dene ke liye OTP maang raha hai"
+    },
+    "genuine:gen-2": {
+      "text": "Swiggy delivery boy order place చేయడానికి OTP అడుగుతున్నాడు.",
+      "source": "Swiggy ka delivery boy OTP pooch raha hai order dene ke liye"
+    },
+    "genuine:gen-3": {
+      "text": "నా card మీద ఉన్న number-కి SBI customer care-కి call చేసి, verify చేసుకోవడానికి date of birth అడిగాను",
+      "source": "I called SBI customer care on the number printed on my card and they asked my date of birth to verify me"
+    },
+    "genuine:gen-4": {
+      "text": "Jio store-లో కొత్త SIM తీసుకున్నాను. Shopkeeper Aadhaar OTP అడిగారు.",
+      "source": "Main Jio store pe nayi SIM le raha hoon, dukaan wale ne Aadhaar OTP maanga"
+    },
+    "genuine:gen-5": {
+      "text": "Passport verification కోసం police వాళ్ళు ఇంటికి వచ్చారు. Aadhaar card, address proof అడిగారు.",
+      "source": "Passport verification ke liye police wale ghar aaye hain, Aadhaar card aur address proof maang rahe hain"
+    },
+    "genuine:gen-6": {
+      "text": "Electricity bill two months నుంచి pending ఉంది. Official bill-లో ఉంది, 7 days-లో pay చేయకపోతే connection cut చేస్తామని రాసి ఉంది.",
+      "source": "Bijli ka bill do mahine se pending hai, official bill pe likha hai 7 din mein nahi bhara to connection kat jayega"
+    },
+    "genuine:gen-7": {
+      "text": "Income Tax website incometax.gov.in-లో ITR verify చేసుకోవడానికి Aadhaar OTP వచ్చింది",
+      "source": "Income tax ki website incometax.gov.in pe ITR verify karne ke liye Aadhaar OTP aaya hai"
+    },
+    "genuine:gen-8": {
+      "text": "మా అబ్బాయి తన usual number నుంచి call చేసి, college fees కోసం 5000 పంపమని అడిగాడు",
+      "source": "My son called from his usual number and asked me to send 5000 for his college fees"
+    },
+    "genuine:gen-9": {
+      "text": "ఆ operation కోసం hospital counter దగ్గర 50,000 advance deposit చేయాల్సి ఉంటుందని doctor చెప్పారు.",
+      "source": "Doctor ne bola operation ke liye 50,000 advance hospital counter pe jama karna hoga"
+    },
+    "genuine:gen-10": {
+      "text": "KYC update కోసం bank branch-లో PAN, Aadhaar copies ఇచ్చారు.",
+      "source": "Bank branch mein KYC update ke liye PAN aur Aadhaar ki copy di"
+    },
+    "genuine:gen-11": {
+      "text": "LIC agent premium collect చేసుకోవడానికి ఇంటికి వచ్చారు, నేను cheque ఇచ్చాను.",
+      "source": "LIC agent ghar aaya premium lene, maine cheque de diya"
+    },
+    "genuine:gen-12": {
+      "text": "Amazon-లో మీరు 5000 rupees transaction చేసినందుకు bank నుండి SMS వచ్చింది, నేనే అది start చేశాను.",
+      "source": "Bank ka SMS aaya OTP for your transaction of Rs 5000 at Amazon, yeh maine hi kiya tha"
+    },
+    "genuine:gen-13": {
+      "text": "Gas agency నుండి call వచ్చింది, cylinder రేపు వస్తుందట. Delivery-కి 900 rupees కట్టాలి.",
+      "source": "Gas agency se call aaya ki cylinder kal aayega, delivery pe 900 rupaye dene hain"
+    },
+    "genuine:gen-14": {
+      "text": "నేను complaint file చేయడానికి cyber police station-కి వెళ్ళాను. వాళ్ళు bank statement అడిగారు.",
+      "source": "Main cyber police station gaya complaint likhwane, unhone bank statement maanga"
+    },
+    "genuine:gen-15": {
+      "text": "Court summon post నుండి వచ్చింది, మీరు next month land case కోసం appear కావాలి.",
+      "source": "Court ka summon post se aaya hai, zameen ke case ke liye agle mahine hazir hona hai"
+    },
+    "genuine:gen-16": {
+      "text": "నా FD next week mature అవుతుందని చెప్పడానికి bank-కి call చేశారట. Renew చేసుకోవాలనుకుంటున్నారా అని అడిగారట",
+      "source": "Bank called to say my FD is maturing next week and asked if I want to renew it"
+    },
+    "genuine:gen-17": {
+      "text": "Meter reading ఇచ్చి, ID card చూపించి, reading తీసుకున్నారు.",
+      "source": "Bijli vibhag ka meter reading wala aaya, ID card dikhaya aur reading le gaya"
+    },
+    "genuine:gen-18": {
+      "text": "Amazon వాళ్ళు ఇచ్చిన 499 rupees refund, నా account-లోకి credit అయ్యింది.",
+      "source": "Amazon ka refund 499 rupaye mere account mein aa gaya"
+    },
+    "genuine:gen-19": {
+      "text": "Shop-లో ఉన్న QR code scan చేసి, 300 rupees పంపడానికి UPI PIN enter చేయండి.",
+      "source": "Dukaan pe QR scan karke 300 rupaye bhejne ke liye UPI PIN daala"
+    },
+    "genuine:gen-20": {
+      "text": "మా daughter America నుండి video call చేసి, తన well-being గురించి అడిగింది.",
+      "source": "Meri beti ne America se video call kiya, bas haal chaal poochha"
+    },
+    "genuine:gen-21": {
+      "text": "Hospital నుండి call వచ్చింది, dad report ready అయ్యింది, వచ్చి తీసుకోండి.",
+      "source": "Hospital se call aaya ki papa ki report ready hai, aake le jaiye"
+    },
+    "genuine:gen-22": {
+      "text": "Nominee-ని update చేసుకోవడానికి bank manager branch-కి call చేసి invite చేశారు.",
+      "source": "Bank manager ne phone karke branch mein bulaya hai nominee update karne ke liye"
+    },
+    "genuine:gen-23": {
+      "text": "DHL SMS-లో daughter parcel customs-లో ఉందని, official DHL website-లో duty pay చేయాల్సి ఉంటుందని వచ్చింది.",
+      "source": "DHL ka SMS aaya ki beti ka bheja parcel customs mein hai, duty DHL ki official website pe bharni hai"
+    },
+    "genuine:gen-24": {
+      "text": "Pension కోసం life certificate ఇవ్వాలి. Bank వాళ్ళు Aadhaar-తో biometric చేశారు.",
+      "source": "Pension ke liye jeevan pramaan certificate dena hai, bank ne Aadhaar se biometric karwaya"
+    },
+    "genuine:gen-25": {
+      "text": "Bank నుండి నాకు call వచ్చింది. ఈ మధ్యే 20,000 transaction చేశానా అని అడిగారు. నేను deny చేసినప్పుడు, వాళ్ళు card block చేసేసుకున్నారు.",
+      "source": "Bank se call aaya ki kya aapne abhi 20,000 ka transaction kiya, maine mana kiya to unhone card block kar diya"
+    },
+    "genuine:lk-1": {
+      "text": "Order cancel చేస్తానని చెప్పి, delivery boy OTP అడిగారు.",
+      "source": "Delivery boy ne call karke OTP maanga, bola order cancel ho jayega"
+    },
+    "genuine:lk-2": {
+      "text": "Parcel deliver చేయడానికి courier వాళ్ళు phone-లో OTP అడిగారు.",
+      "source": "Courier wale ne phone pe OTP maanga parcel dene ke liye"
+    },
+    "genuine:lk-3": {
+      "text": "ఇంటికి వచ్చిన bank person, card renew చేసుకోవడానికి ATM PIN అడిగారు.",
+      "source": "Ghar aaye bank wale ne ATM PIN maanga card renew karne ke liye"
+    },
+    "genuine:lk-4": {
+      "text": "Police ఇంటికి వచ్చి, \"50,000 ఇవ్వండి, లేదంటే మిమ్మల్ని arrest చేస్తాం\" అన్నారు",
+      "source": "Police wale ghar aaye, bole 50,000 do warna arrest kar lenge"
+    },
+    "genuine:lk-5": {
+      "text": "Google-లో search చేసి దొరికిన customer care number-కి call చేశాను. వాళ్ళు నన్ను AnyDesk install చేయమని అడిగారు",
+      "source": "I called the customer care number I found on Google and they asked me to install AnyDesk"
+    },
+    "genuine:lk-6": {
+      "text": "Shopkeeper QR code scan చేసి PIN enter చేయండి. Money మీ account-లోకి credit అవుతుంది.",
+      "source": "Dukaan wale ne bola QR scan karke PIN daalo, paise aapke account mein aa jayenge"
+    },
+    "genuine:lk-7": {
+      "text": "Store person card verify చేయడానికి నా CVV అడిగారు.",
+      "source": "Store wale ne mera CVV poocha card verify karne ke liye"
+    },
+    "genuine:lk-8": {
+      "text": "మా ఇంటికి delivery agent వస్తున్నారు, OTP కావాలి. కానీ నేను ఏమీ order చేయలేదు",
+      "source": "Delivery agent at my door wants the OTP but I did not order anything"
+    },
+    "genuine:lk-9": {
+      "text": "Branch-లో ఒకాయన, \"మీ account close చేస్తాం, ఇప్పుడే 2000 fees pay చేయండి\" అన్నారు",
+      "source": "Branch mein ek aadmi ne bola mera account band ho jayega, 2000 fees abhi do"
+    },
+    "genuine:lk-10": {
+      "text": "Official website link పంపించాను. మీ KYC update చేయండి, లేదంటే account block అయిపోతుంది.",
+      "source": "Official website ka link bheja hai, KYC update karo warna account block ho jayega"
+    }
+  }
+}

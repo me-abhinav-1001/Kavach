@@ -40,6 +40,7 @@ const arg = (name, fallback) => {
 const langs = arg('langs', 'ta,bn,te,mr').split(',');
 const aiProvider = arg('ai', null);
 const delayMs = Number(arg('delay', 1100)); // Sarvam free tier: 60 requests / minute
+const concurrency = Math.max(1, Number(arg('concurrency', 1))); // parallel AI reviews
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 if (!config.sarvam.apiKey) {
@@ -90,27 +91,50 @@ async function buildFixture(lang) {
   return data;
 }
 
-/** Step 2: the live pipeline on each regional sentence. */
+/**
+ * Step 2: the live pipeline on each regional sentence.
+ * The AI's answers are cached too (<lang>.<provider>.json), so a rule change can be re-scored
+ * against the same AI opinions without paying for them again (--refresh-ai to ask again).
+ */
 async function runLanguage(lang, fixture) {
   const backFile = path.join(FIX_DIR, `${lang}.english.json`); // cache of the back-translations
   const back = fs.existsSync(backFile) ? JSON.parse(fs.readFileSync(backFile, 'utf8')) : {};
-  const rows = [];
-  for (const it of items) {
+  const aiFile = reviewer ? path.join(FIX_DIR, `${lang}.${aiProvider}.json`) : null;
+  const aiCache = aiFile && fs.existsSync(aiFile) && !process.argv.includes('--refresh-ai') ? JSON.parse(fs.readFileSync(aiFile, 'utf8')) : {};
+  const todo = items.filter((it) => fixture.items[`${it.set}:${it.id}`]?.text);
+  for (const it of todo) {
     const key = `${it.set}:${it.id}`;
-    const regional = fixture.items[key]?.text;
-    if (!regional) continue;
-    if (!back[key]) {
-      const res = await translateWithRetry(regional, { from: `${lang}-IN`, to: 'en-IN', mode: 'formal' });
-      back[key] = res.ok ? res.text : null;
-      fs.writeFileSync(backFile, `${JSON.stringify(back, null, 2)}\n`);
-      await sleep(delayMs);
-    }
+    if (back[key]) continue;
+    const res = await translateWithRetry(fixture.items[key].text, { from: `${lang}-IN`, to: 'en-IN', mode: 'formal' });
+    back[key] = res.ok ? res.text : null;
+    fs.writeFileSync(backFile, `${JSON.stringify(back, null, 2)}\n`);
+    await sleep(delayMs);
+  }
+  if (reviewer) {
+    const queue = todo.filter((it) => !aiCache[`${it.set}:${it.id}`]?.ok);
+    let done = 0;
+    const worker = async () => {
+      for (let it = queue.shift(); it; it = queue.shift()) {
+        const key = `${it.set}:${it.id}`;
+        const res = await reviewer.review(fixture.items[key].text, `${lang}-IN`);
+        aiCache[key] = res.ok ? { ok: true, data: res.data, meta: { latencyMs: res.meta?.latencyMs ?? null, usage: res.meta?.usage ?? null, model: res.meta?.model ?? reviewer.model } } : { ok: false, reason: res.reason };
+        done += 1;
+        if (done % 10 === 0) fs.writeFileSync(aiFile, `${JSON.stringify(aiCache, null, 2)}\n`);
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, worker));
+    fs.writeFileSync(aiFile, `${JSON.stringify(aiCache, null, 2)}\n`);
+  }
+  const rows = [];
+  for (const it of todo) {
+    const key = `${it.set}:${it.id}`;
+    const regional = fixture.items[key].text;
     const english = back[key] ?? regional; // translation failed: rules see the original script (as the app would)
     const base = analyzeTranscript(english, { language: 'en-IN' });
     let analysis = base;
     let extra = { ruleLevel: base.scam.riskLevel, english, regional };
     if (reviewer) {
-      const res = await reviewer.review(regional, `${lang}-IN`);
+      const res = aiCache[key] ?? { ok: false, reason: 'missing' };
       let aiEffect = `error: ${res.reason}`;
       if (res.ok) ({ analysis, aiEffect } = mergeAiAssessment(base, res.data, res.meta ?? {}, { extraTexts: [regional] }));
       extra = { ...extra, aiLevel: res.ok ? res.data.riskLevel : null, aiEffect, latencyMs: res.meta?.latencyMs ?? null, usage: res.meta?.usage ?? null };

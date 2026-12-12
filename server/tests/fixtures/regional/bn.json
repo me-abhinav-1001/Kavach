@@ -644,6 +644,62 @@
     "genuine:gen-21": {
       "text": "Hospital থেকে call এলো, dad-এর report ready, চলে আসুন আর নিয়ে যান।",
       "source": "Hospital se call aaya ki papa ki report ready hai, aake le jaiye"
+    },
+    "genuine:gen-22": {
+      "text": "Bank manager call করে nominee-কে branch-এ invite করেছেন nominee-কে update দেওয়ার জন্য।",
+      "source": "Bank manager ne phone karke branch mein bulaya hai nominee update karne ke liye"
+    },
+    "genuine:gen-23": {
+      "text": "DHL-এর SMS-এ বলা হয়েছিল, daughter-এর parcel customs-এ আছে। Duty, official DHL website-এ pay করতে হবে।",
+      "source": "DHL ka SMS aaya ki beti ka bheja parcel customs mein hai, duty DHL ki official website pe bharni hai"
+    },
+    "genuine:gen-24": {
+      "text": "Pension-এর জন্য life certificate দিতে হবে। Bank, Aadhaar দিয়ে biometric করেছে।",
+      "source": "Pension ke liye jeevan pramaan certificate dena hai, bank ne Aadhaar se biometric karwaya"
+    },
+    "genuine:gen-25": {
+      "text": "Bank থেকে একটা call এসেছিল, জানতে চাইছিল, recently আমি কি 20,000 টাকার কোনো transaction করেছি কি না। আমি যখন deny করলাম, তখন ওরা card-টা block করে দিয়েছে।",
+      "source": "Bank se call aaya ki kya aapne abhi 20,000 ka transaction kiya, maine mana kiya to unhone card block kar diya"
+    },
+    "genuine:lk-1": {
+      "text": "Delivery boy call করে OTP চেয়েছিল, আর বলেছিল order cancel হয়ে যাবে।",
+      "source": "Delivery boy ne call karke OTP maanga, bola order cancel ho jayega"
+    },
+    "genuine:lk-2": {
+      "text": "Courier-টা parcel deliver করার জন্য phone-এ OTP চেয়েছিল।",
+      "source": "Courier wale ne phone pe OTP maanga parcel dene ke liye"
+    },
+    "genuine:lk-3": {
+      "text": "যে bank person বাড়ি এল, সে card renew করার জন্য ATM PIN চেয়েছিল।",
+      "source": "Ghar aaye bank wale ne ATM PIN maanga card renew karne ke liye"
+    },
+    "genuine:lk-4": {
+      "text": "Police বাড়ি এলো, আর বললো, \"50,000 টাকা না হলে আমরা আপনাকে arrest করবো।\"",
+      "source": "Police wale ghar aaye, bole 50,000 do warna arrest kar lenge"
+    },
+    "genuine:lk-5": {
+      "text": "আমি Google-এ যে customer care number-টা পেয়েছিলাম, সেটাতে call করলাম, আর ওরা আমাকে AnyDesk install করতে বলেছে",
+      "source": "I called the customer care number I found on Google and they asked me to install AnyDesk"
+    },
+    "genuine:lk-6": {
+      "text": "Shopkeeper বলেছিলেন, QR code scan করে PIN enter করতে। তারপর আপনার account-এ টাকা credit হয়ে যাবে।",
+      "source": "Dukaan wale ne bola QR scan karke PIN daalo, paise aapke account mein aa jayenge"
+    },
+    "genuine:lk-7": {
+      "text": "Store-এর লোকটা card verify করার জন্য আমার CVV চেয়েছিল।",
+      "source": "Store wale ne mera CVV poocha card verify karne ke liye"
+    },
+    "genuine:lk-8": {
+      "text": "আমার door-এ delivery agent OTP চাইছে, but আমি কিছু order করিনি",
+      "source": "Delivery agent at my door wants the OTP but I did not order anything"
+    },
+    "genuine:lk-9": {
+      "text": "Branch-এ একজন লোক বলেছিল, \"আপনার account close হয়ে যাবে, এখনই 2000 fees pay করুন।\"",
+      "source": "Branch mein ek aadmi ne bola mera account band ho jayega, 2000 fees abhi do"
+    },
+    "genuine:lk-10": {
+      "text": "Official website-এর link-টা send করা হয়েছে। আপনার KYC update করুন, otherwise account block হয়ে যাবে।",
+      "source": "Official website ka link bheja hai, KYC update karo warna account block ho jayega"
     }
   }
 }

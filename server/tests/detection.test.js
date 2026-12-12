@@ -406,15 +406,17 @@ describe('Plain English phrasings (from the regional-language evaluation)', () =
       'The caller said my debit card might get blocked. He demanded the 16-digit number and the expiry date.',
       'I saw an ad on Instagram that said I can get 50000 in 30 days for 10000.',
       'An SMS said that my net banking account will be blocked tonight if I do not update my KYC.',
+      'The buyer said enter your UPI PIN to send you the money',
+      'They told me not to worry, just share the OTP',
     ];
     const missed = scams.filter((t) => !['HIGH', 'CRITICAL'].includes(level(t)));
     assert.deepEqual(missed, []);
   });
   test('money taken by someone else is a loss; the caller\'s story and future debits are not', () => {
-    for (const t of ['Someone withdrew forty thousand from my SBI account.', 'Someone stole 3000 rupees from PhonePe', 'The debit of 15000 has already occurred']) {
+    for (const t of ['They have fraudulently withdrawn thirty thousand rupees from my account', 'The link transferred my money from my account', 'Someone withdrew forty thousand from my SBI account.', 'Someone stole 3000 rupees from PhonePe', 'The debit of 15000 has already occurred']) {
       assert.equal(intent(t), 'emergency_loss', t);
     }
-    for (const t of ['I have withdrawn 5000 from my account at the ATM', 'They said someone withdrew money from your account', 'A 5000 security deposit will be deducted and the money doubled']) {
+    for (const t of ['I have withdrawn 5000 from my account at the ATM', 'I transferred my money to my FD', 'They said someone withdrew money from your account', 'A 5000 security deposit will be deducted and the money doubled']) {
       assert.equal(intent(t), 'prevention', t);
     }
   });
@@ -424,6 +426,11 @@ describe('Plain English phrasings (from the regional-language evaluation)', () =
       'The police are coming home for passport verification. They are asking for Aadhaar card and address proof.',
       'My daughter asked me to install WhatsApp so we can video call',
       'Never share your OTP with anyone',
+      'The bank has asked not to share the OTP with anyone.',
+      "I've changed my UPI PIN, and now I need to remember the new PIN.",
+      'When I reinstalled the app, my bank asked me to enter a new MPIN',
+      'At the shop, enter the UPI PIN to send the 300',
+      'The police are at home for passport verification and asked for Aadhaar card and address proof.',
     ]) {
       assert.ok(['SAFE', 'CAUTION'].includes(level(t)), `${t} → ${level(t)}`);
     }

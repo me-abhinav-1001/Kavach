@@ -52,9 +52,11 @@ const LOST_AMOUNT_RE = /(?<![a-z])lost\s+(?:(?:rs\.?|inr|₹)\s*\d|\d[\d,.]*\s*(
 // "they stole 3000 rupees from PhonePe", "a debit of 15,000 has already occurred". Not "I withdrew…".
 const THEFT_RE = new RegExp(
   [
-    String.raw`(?<![a-z])(?:someone|somebody|they|he|she|scammers?|fraudsters?|thie(?:f|ves)|hackers?)\s+(?:has\s+|have\s+|had\s+)?(?:withdrew|withdrawn|stole|stolen|took|taken|debited|siphoned|transferred)\s+(?:\S+\s+){0,6}?(?:from(?!\s+(?:your|you|his|her|their)(?![a-z]))|without)(?![a-z])`,
+    String.raw`(?<![a-z])(?:someone|somebody|they|he|she|scammers?|fraudsters?|thie(?:f|ves)|hackers?)\s+(?:has\s+|have\s+|had\s+)?(?:\S+ly\s+)?(?:withdrew|withdrawn|stole|stolen|took|taken|debited|siphoned|transferred)\s+(?:\S+\s+){0,6}?(?:from(?!\s+(?:your|you|his|her|their)(?![a-z]))|without)(?![a-z])`,
     String.raw`(?<![a-z])(?<!(?:^|\s)(?:i|we)\s)(?:has|have|was|were|been)\s+(?:withdrawn|stolen|debited|siphoned)\s+(?:\S+\s+){0,4}?from\s+(?:my|our)(?![a-z])`,
-    String.raw`(?<![a-z])(?:debit|withdrawal)\s+of\s+(?:rs\.?\s*|₹\s*)?\d[\d,.]*\s+(?:\S+\s+){0,2}?(?:has\s+already|already|from\s+my|in\s+my|occurred|happened)(?![a-z])`,
+    String.raw`(?<![a-z])(?:debit|deduction|withdrawal)\s+of\s+(?:rs\.?\s*|₹\s*)?\d[\d,.]*\s+(?:\S+\s+){0,2}?(?:has\s+already|already|from\s+my|in\s+my|occurred|happened|has\s+been\s+done|was\s+done|took\s+place)(?![a-z])`,
+    // "the link transferred my money from my account", "they took all my money"
+    String.raw`(?<![a-z])(?<!(?:^|\s)(?:i|we)\s)(?:transferred|withdrew|stole|took|taken|siphoned)\s+(?:all\s+)?(?:my|our)\s+(?:money|savings|paise|rupees)(?![a-z])`,
     String.raw`(?<![a-z])(?:withdrew|withdrawn|debited|took|taken)\s+(?:\S+\s+){0,5}?without\s+my\s+(?:consent|permission|knowledge)(?![a-z])`,
   ].join('|'),
 );

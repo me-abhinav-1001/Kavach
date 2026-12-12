@@ -89,6 +89,31 @@ describe('Identity documents (PAN, Aadhaar) are not bank cards', () => {
   });
 });
 
+describe('Newer scam families and phrasings (finale additions)', () => {
+  const cases = [
+    ['Pote ne naye number se 3,000 maange', 'HIGH', 'RELATIVE_VOICE_CLONE'],
+    ['Insurance policy mature ho gayi, pehle GST bharo phir paisa milega', 'CRITICAL', null],
+    ['Parcel dobara deliver karne ke liye 25 rupaye ka link bheja hai', 'HIGH', 'COURIER_PARCEL'],
+    ['Stock market WhatsApp group mein bol rahe hain 1 lakh lagao to double milega', 'CRITICAL', 'JOB_TASK_SCAM'],
+    ['Galti se aapke account mein 5000 aa gaye, wapas bhej do bol raha hai', 'HIGH', null],
+    ['Cyber cell inspector bol raha hai phone disconnect mat karna', 'CRITICAL', null],
+    ['Bank wale card ke peeche wala number maang rahe hain', 'CRITICAL', null],
+    ['The caller says he is from customs and I must not disconnect the call', 'CRITICAL', null],
+  ];
+  for (const [text, min, playbook] of cases) {
+    test(`"${text}" → at least ${min}`, () => {
+      const a = analyzeTranscript(text);
+      assert.ok(['HIGH', 'CRITICAL'].indexOf(a.scam.riskLevel) >= ['HIGH', 'CRITICAL'].indexOf(min), `${a.scam.riskLevel} (${a.scam.riskBasis})`);
+      if (playbook) assert.equal(a.scam.playbookId, playbook);
+    });
+  }
+  test('a caller\'s "jisse fraud hua" story is not the senior\'s money loss', () => {
+    const a = analyzeTranscript('Kisi ne bola aapke naam pe ek SIM card nikla hai jisse fraud hua, Mumbai police se baat karo, video on rakho');
+    assert.equal(a.intent, 'prevention');
+    assert.equal(a.scam.riskLevel, 'CRITICAL');
+  });
+});
+
 describe('Ordinary life is not flagged', () => {
   const benign = [
     'Dukaan wale ne bola scan karo aur pay karo',
@@ -98,6 +123,12 @@ describe('Ordinary life is not flagged', () => {
     'How do I check my income tax refund status?',
     'Can you tell me if the KBC show is on TV tonight?',
     'My daughter asked me to install WhatsApp so we can video call',
+    'Bete ne naya number liya hai, save kar lo',
+    'Doodh wale ne 3000 maange mahine ke',
+    'Bijli ka bill 1200 aaya, bharna hai',
+    'LIC policy mature ho gayi, paisa account mein aa gaya',
+    'Rent 15000 dena hai landlord ko',
+    'Maine galti se bhai ko 500 bhej diye',
   ];
   for (const text of benign) {
     test(`"${text}" stays at or below CAUTION`, () => {
@@ -176,13 +207,13 @@ describe('AI second opinion — merge policy (no network)', async () => {
     riskLevel: 'CRITICAL',
     scamPattern: 'KYC_FRAUD',
     hardRule: 'CREDENTIAL_REQUEST',
-    evidence: ['card ke peeche wala number batao'],
+    evidence: ['card ke peeche jo chhota code hai woh sunao'],
     reasonEn: 'Banks never ask for the CVV.',
     reasonHi: 'Bank kabhi CVV nahi maangta.',
     entities: { amount: null, bank: null, channel: null, suspectContact: null, minutesAgo: null, utr: null },
     ...over,
   });
-  const text = 'Ek aadmi ne bola debit card expire ho gaya hai, card ke peeche wala number batao';
+  const text = 'Ek aadmi ne bola debit card expire ho gaya hai, card ke peeche jo chhota code hai woh sunao';
 
   test('raises with verified evidence and a named hard rule', () => {
     const base = analyzeTranscript(text);
@@ -191,7 +222,7 @@ describe('AI second opinion — merge policy (no network)', async () => {
     assert.equal(analysis.scam.riskLevel, 'CRITICAL');
     assert.equal(analysis.scam.playbookId, 'KYC_FRAUD');
     const reason = analysis.scam.reasons.find((r) => r.id === 'AI_REVIEW');
-    assert.deepEqual(reason.evidence, ['card ke peeche wala number batao']);
+    assert.deepEqual(reason.evidence, ['card ke peeche jo chhota code hai woh sunao']);
     assert.match(reason.source.url, /rbi/);
   });
 

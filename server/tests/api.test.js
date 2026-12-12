@@ -373,7 +373,7 @@ describe('Sarvam adapter + circuit breaker', () => {
           meta: { provider: 'claude', model: 'fake-model', latencyMs: 5 },
           data: {
             flow: 'prevention', riskLevel: 'CRITICAL', scamPattern: 'KYC_FRAUD', hardRule: 'CREDENTIAL_REQUEST',
-            evidence: ['card ke peeche wala number batao'], reasonEn: 'Banks never ask for the CVV.', reasonHi: 'Bank kabhi CVV nahi maangta.',
+            evidence: ['card ke peeche jo chhota code hai woh sunao'], reasonEn: 'Banks never ask for the CVV.', reasonHi: 'Bank kabhi CVV nahi maangta.',
             entities: { amount: null, bank: null, channel: null, suspectContact: null, minutesAgo: null, utr: null },
           },
         };
@@ -384,7 +384,7 @@ describe('Sarvam adapter + circuit breaker', () => {
       const health = await api.call('GET', '/api/health');
       assert.deepEqual(health.body.aiReview, { provider: 'claude', model: 'fake-model', fallback: null });
 
-      const raised = await api.call('POST', '/api/analyze', { transcript: 'Bank se call aaya, card ke peeche wala number batao' });
+      const raised = await api.call('POST', '/api/analyze', { transcript: 'Bank se call aaya, card ke peeche jo chhota code hai woh sunao' });
       assert.equal(raised.body.riskLevel, 'CRITICAL');
       assert.equal(raised.body.engineMode, 'claude_review');
       assert.equal(raised.body.aiReview.effect, 'raised');
@@ -397,7 +397,7 @@ describe('Sarvam adapter + circuit breaker', () => {
       assert.equal(fast.body.aiReview.skipped, 'rules already CRITICAL');
 
       fail = true;
-      const degraded = await api.call('POST', '/api/analyze', { transcript: 'Bank se call aaya, card ke peeche wala number batao' });
+      const degraded = await api.call('POST', '/api/analyze', { transcript: 'Bank se call aaya, card ke peeche jo chhota code hai woh sunao' });
       assert.equal(degraded.status, 200);
       assert.equal(degraded.body.engineMode, 'local_fallback');
       assert.match(degraded.body.fallbackNotice, /AI review unavailable \(timed out after 5s\)/);

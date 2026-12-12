@@ -65,6 +65,7 @@ const PREVENTION_PHRASES = [
   'is it safe', 'is this safe', 'asking me', 'they want', 'want me to', 'they are saying', 'telling me', 'received a call', 'got a call',
   'got a message', 'received a message', 'कॉल आया', 'क्या करूं',
 ];
+const REPORTED_FRAUD_RE = /(?<![a-z])(?:jisse|jis\s+se|jisme|jis\s+mein|jiske\s+zariye|usse|isse|uss\s+se|is\s+se)\s+(?:\S+\s+){0,2}fraud\s+(?:hua|ho\s+gaya)(?![a-z])/;
 // Explicit statements that money has NOT gone.
 const NEGATED_LOSS_RE = /(?<![a-z])(?:abhi tak nahi|nahi bheja|nahi bheje|nahi kata|nahi kate|nahi diya|not sent|haven'?t sent|have not sent|did not send|didn'?t send|not paid|haven'?t paid)(?![a-z])/;
 
@@ -82,7 +83,10 @@ const matchAll = (normalized, compiled) => compiled.filter((c) => c.re.test(norm
  * @param {{ riskLevel?: string, playbookId?: string|null, categories?: string[] }} [scamContext] from detectScam()
  */
 export function classifyIntent(normalized, scamContext = {}) {
-  const strong = matchAll(normalized, STRONG_LOSS_RES);
+  // "aapke naam pe SIM nikla jisse fraud hua" is the caller's story, not the senior's loss.
+  const strong = matchAll(normalized, STRONG_LOSS_RES).filter(
+    (p) => !(/^fraud (?:hua|ho gaya)$/.test(p) && REPORTED_FRAUD_RE.test(normalized)),
+  );
   if (LOST_AMOUNT_RE.test(normalized)) strong.push('lost <amount>');
   const weak = matchAll(normalized, WEAK_LOSS_RES);
   const fraudWords = matchAll(normalized, FRAUD_CONTEXT_RES);

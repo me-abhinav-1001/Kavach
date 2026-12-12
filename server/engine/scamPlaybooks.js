@@ -115,7 +115,8 @@ export const PLAYBOOKS = [
     titleHi: 'Nakli Courier Parcel Dhokha',
     ncrpCategory: 'Online Financial Fraud — Fake Courier / Customs Clearance',
     triggers: [
-      ...t(5, 'clearance fee', 'customs fee'),
+      ...t(5, 'clearance fee', 'customs fee', 'parcel ruka', 'parcel ruk gaya', 'parcel on hold', 'parcel hold', 'redelivery', 'dobara deliver'),
+      ...t(3, 'india post', 'address update', 'address incomplete'),
       ...t(3, 'customs duty'),
       ...t(3, 'fedex', 'dhl', 'bluedart', 'blue dart', 'courier', 'कूरियर', 'drugs', 'ड्रग्स'),
       ...t(2, 'parcel', 'पार्सल', 'customs', 'passport', 'package'),
@@ -137,7 +138,8 @@ export const PLAYBOOKS = [
     ncrpCategory: 'Online Financial Fraud — Impersonation of Relative (AI Voice Clone)',
     triggers: [
       ...t(4, 'bete ki awaaz', 'beti ki awaaz', 'same awaaz', 'voice same', 'awaaz bilkul', 'voice clone'),
-      ...t(3, 'accident', 'hospital', 'aapka beta', 'aapki beti', 'your son', 'your daughter', 'police station mein', 'naya number', 'new number', 'dost ke upi', 'friend ke account', 'dost ke account', 'operation'),
+      ...t(3, 'accident', 'hospital', 'aapka beta', 'aapki beti', 'your son', 'your daughter', 'police station mein', 'naya number', 'new number', 'dost ke upi', 'friend ke account', 'dost ke account', 'operation', 'naye number', 'naye number se'),
+      ...t(2, 'pote', 'pota', 'poti', 'naati', 'nati', 'bhatija', 'bhatiji', 'bhanja', 'bhanji', 'grandson', 'granddaughter'),
       ...t(2, 'awaaz', 'voice', 'urgent paise', 'turant paise', 'jaldi paise', 'kisi ko mat batana', "don't tell", 'pakda gaya', 'musibat'),
       ...t(1, 'unknown number', 'anjaan number', 'urgent'),
     ],
@@ -157,7 +159,7 @@ export const PLAYBOOKS = [
     ncrpCategory: 'Online Financial Fraud — Online Job / Task-Based / Investment Fraud',
     triggers: [
       ...t(5, 'prepaid task', 'task complete', 'youtube like', 'video like', 'like karo', 'paisa double', 'paise double', 'double money'),
-      ...t(3, 'telegram', 'task', 'part time job', 'part-time job', 'work from home', 'ghar baithe', 'roz kamao', 'earn daily', 'trading group', 'stock tips', 'high return'),
+      ...t(3, 'telegram', 'task', 'part time job', 'part-time job', 'work from home', 'ghar baithe', 'roz kamao', 'earn daily', 'trading group', 'stock tips', 'high return', 'double milega', 'stock market group', 'share market group', 'investment group', 'ipo allotment', 'guaranteed profit'),
       ...t(2, 'investment', 'commission', 'double', 'profit', 'deposit'),
       ...t(1, 'job', 'naukri', 'kamai'),
     ],
@@ -179,7 +181,7 @@ export const PLAYBOOKS = [
       ...t(5, 'kbc lottery', 'kbc winner', 'kbc prize', 'kaun banega crorepati lottery', 'lucky draw', 'scratch card', 'lottery', 'लॉटरी'),
       ...t(3, 'kbc', 'kaun banega crorepati'),
       ...t(3, 'prize', 'inaam', 'इनाम', 'processing fee', 'registration fee', 'cashback', 'jeet gaye', 'jeeta hai', 'you have won', 'you won'),
-      ...t(2, 'jeete', 'won', 'gift', 'tax bharo', 'tax pay'),
+      ...t(2, 'jeete', 'won', 'gift', 'tax bharo', 'tax pay', 'gst bharo', 'policy mature', 'maturity amount', 'bonus milega'),
       ...t(1, 'offer', 'free'),
     ],
     warning: {

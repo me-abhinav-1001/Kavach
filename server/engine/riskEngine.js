@@ -65,6 +65,8 @@ const OTHER_AUTHORITY = [
   'bijli office', 'electricity officer', 'electricity board', 'fedex', 'dhl', 'bluedart', 'blue dart', 'courier company',
   'army officer', 'fauji', 'hr manager', 'recruiter', 'aapka beta', 'aapki beti', 'your son', 'your daughter',
   'bete ki awaaz', 'beti ki awaaz', 'pote ki awaaz', 'beta bol raha',
+  'pension office', 'pension department', 'pension vibhag', 'treasury office', 'epfo office', 'india post', 'post office se call',
+  'insurance company', 'lic office', 'lic agent', 'delivery company', 'parcel company',
   // Generic impersonation markers — the claim itself is the signal.
   /(?<![a-z])(?:claiming to be|claims to be|pretending to be|posing as|calling from|i am from|i'm from|this is from)(?![a-z])/,
   /(?<![a-z])main\s+(?:\S+\s+){1,3}(?:se|ka|ki)\s+(?:hoon|hun|hu)(?![a-z])/,
@@ -84,6 +86,9 @@ export const CATEGORIES = {
       'connection kat', 'bijli kat', 'light kat', 'aaj raat', 'tonight', 'turant', 'immediately', 'urgent', 'urgently',
       'jaldi', 'abhi ke abhi', 'do ghante mein', '24 ghante', 'last chance', 'expire', 'expired', 'penalty', 'jurmana',
       'fine lagega', 'accident', 'hospital', 'operation', 'emergency', 'sim band', 'number band', 'pakda gaya', 'musibat',
+      'galti se aapke account', 'galti se aa gaye', 'galti se aa gaya', 'galti se bhej diye', 'galti se bhej diya', 'galti se transfer',
+      'wrong transfer', 'sent by mistake', 'by mistake sent', 'mistakenly sent', 'mistakenly transferred', 'transferred by mistake',
+      'parcel ruka', 'parcel ruk gaya', 'parcel hold', 'parcel on hold', 'parcel return ho', 'pension ruk', 'pension band',
       'band ho jayega', 'band ho jaayega', 'band ho jayegi', 'block ho jayega', 'block ho jayegi', 'band kar denge',
       /(?<![a-z])(?:will|would|shall)\s+be\s+(?:blocked|cut|disconnected|suspended|closed|deactivated|frozen|cancelled|terminated|seized|arrested)(?![a-z])/,
       /(?<![a-z])(?:is|has been|have been|got|was)\s+(?:blocked|suspended|deactivated|frozen|seized)(?![a-z])/,
@@ -98,11 +103,13 @@ export const CATEGORIES = {
       'dont tell anyone', 'ghar walon ko mat', 'family ko mat', 'parivaar ko mat', 'call mat kaatna', 'call cut mat',
       'phone mat kaatna', 'phone mat rakhna', 'stay on call', 'stay on the call', 'camera on', 'video on rakho',
       'camera band mat', 'confidential', 'secret rakhna', 'keep it secret', 'keep this a secret', 'keep this secret',
-      'not to tell', 'gupt', 'akele rehna', 'room band',
+      'not to tell', 'gupt', 'akele rehna', 'room band', 'disconnect mat', 'disconnect nahi karna', "don't disconnect",
+      'do not disconnect', 'dont disconnect', 'call mat kaato', 'line par bane raho', 'line pe raho',
       /(?<![a-z])(?:mummy|papa|mumma|maa|bete|beti|bahu|husband|wife|pati|patni|family|ghar|kisi)\s+(?:ko|se)\s+(?:mat|na|nahi)\s+(?:batana|bataiye|batao|bolna|kehna)(?![a-z])/,
       /(?<![a-z])(?:don'?t|do not|not to)\s+(?:tell|inform)\s+(?:anyone|anybody|your|his|her|my)(?![a-z])/,
       /(?<![a-z])(?:stay|remain|be)\s+on\s+(?:the\s+)?(?:call|video|camera|skype|zoom)(?![a-z])/,
       /(?<![a-z])phone\s+mat\s+(?:kaatna|katna|kaato|rakhna)(?![a-z])/,
+      /(?<![a-z])(?:must|should|cannot|can't|must\s+not|not\s+to|do\s+not|don'?t)\s+(?:not\s+)?(?:disconnect|hang\s+up|cut\s+the\s+call|end\s+the\s+call)(?![a-z])/,
     ],
   },
   EXTRACTION: {
@@ -114,7 +121,8 @@ export const CATEGORIES = {
     phrases: [
       'unknown number', 'anjaan number', 'naye number', 'new number', 'whatsapp call', 'whatsapp video', 'video call',
       'international number', 'plus 92', '+92', 'link bheja', 'sms link', 'this link', 'is link', 'telegram',
-      'personal number', 'naya number', 'skype', 'zoom call', 'click here',
+      'personal number', 'naya number', 'skype', 'zoom call', 'click here', 'instagram pe ad', 'facebook pe ad', 'ad dekha',
+      'met on facebook', 'met on instagram', 'facebook pe mila', 'facebook par mila', 'facebook pe mili', 'dating app',
       /(?<![a-z])is\s+number\s+(?:pe|par|se)\s+(?:\S+\s+){0,2}call(?![a-z])/,
       /(?<![a-z])call\s+(?:back\s+)?(?:on\s+)?(?:this|the\s+given)\s+number(?![a-z])/,
       /(?<![a-z])call\s+(?:mr|mrs|ms|sir|officer)?\s*\S+\s+on\s+\d{10}(?![0-9])/,
@@ -128,7 +136,15 @@ export const CATEGORIES = {
       'paise double', 'double money', 'high return', 'guaranteed return', 'part time job', 'work from home',
       'ghar baithe', 'roz kamao', 'earn daily', 'youtube like', 'like karo', 'prepaid task', 'investment plan',
       'trading tips', 'stock tips', 'loan approved', 'loan approve', 'pre approved loan', 'free gift', 'gift bheja',
-      'sent you a gift', 'sent me a gift', 'gift sent', 'kbc lottery', 'kbc winner', 'kbc prize', 'kbc se call',
+      'sent you a gift', 'sent me a gift', 'gift sent', 'policy mature', 'policy maturity', 'maturity amount', 'maturity ka paisa',
+      'bonus milega', 'insurance bonus', 'double milega', 'double ho jayega', 'double kar denge', 'dugna', 'teen guna',
+      'guaranteed profit', 'pakka profit', 'trading group', 'stock market group', 'share market group', 'investment group',
+      'ipo allotment', 'ipo milega', 'share market tips', 'policy has matured', 'policy matured', 'has matured', 'gifts for me',
+      'gift for me', 'gifts for you', 'gift for you', 'stuck at the airport', 'stuck at airport', 'stuck at delhi airport',
+      'stuck at mumbai airport',
+      // "10000 lagao, 30 din mein 50000 milega" — invest X, get Y.
+      new RegExp(`${AMOUNT}(?:\\s+${W}){0,6}?\\s+${AMOUNT}\\s+(?:milega|milenge|milta|return|wapas)(?![a-z])`),
+      /(?<![a-z])(?:double|triple|dugna|dugne|teen\s+guna|10\s+guna)\s+(?:milega|milenge|ho\s+jayega|ho\s+jayenge|kar\s+denge|return)(?![a-z])/, 'kbc lottery', 'kbc winner', 'kbc prize', 'kbc se call',
       'youtube video like', 'video like karne', 'har like', 'per like', 'lucky winner', 'selected for a prize',
     ],
   },
@@ -144,14 +160,23 @@ const MONEY_DEMAND = [
   'verification amount', 'jurmana bharo', 'jurmana bhariye', 'jurmana bharna', 'fine pay karo', 'paise chahiye',
   'paison ki zaroorat', 'needs money', 'need money urgently', 'wapas mil jayega',
   'wapas kar denge', 'refund kar denge', 'paise maang', 'paise mang', 'paisa maang', 'maang rahe', 'maang raha',
-  'pay a fee', 'pay the fee', 'pay fine', 'pay a fine', 'fine bharo', 'transfer for verification',
+  'pay a fee', 'pay the fee', 'pay fine', 'pay a fine', 'fine bharo', 'transfer for verification', 'payment link',
+  'clearance money', 'release the money', 'to release',
+  new RegExp(`(?<![a-z])(?:need|needs|needed|want|wants|asking\\s+for|asked\\s+for|demanding)\\s+(?:me\\s+to\\s+pay\\s+)?${AMOUNT}`),
+  'wapas bhej do', 'wapas bhejo', 'wapas kar do', 'return kar do', 'send it back', 'send back the money',
+  new RegExp(`${AMOUNT}(?:\\s+(?:rupaye|rupay|rupees|rs))?\\s+(?:maange|maanga|maangi|mange|manga|mangi|maang\\s+rah[aei]|mang\\s+rah[aei]|demand\\s+ki\\w*|asked\\s+for)(?![a-z])`),
+  new RegExp(`${AMOUNT}(?:\\s+(?:rupaye|rupay|rupees|rs))?\\s+(?:lagao|lagaiye|laga\\s+do|invest\\s+karo|invest\\s+kijiye|invest\\s+kar\\s+do)(?![a-z])`),
+  // Small fees too ("25 rupaye ka link" — the India Post re-delivery SMS scam).
+  /(?<![a-z0-9])(?:₹\s?)?\d[\d,]*\s*(?:rupaye|rupay|rupees|rs|₹)?\s+(?:ka|ki|wala)\s+(?:payment\s+)?link(?![a-z])/,
+  /(?<![a-z])(?:gst|tds|tax|stamp\s+duty|service\s+charge|fee|fees|charges?)\s+(?:pehle\s+)?(?:bharo|bhariye|bharna|bharni|bharne|jama\s+karo|pay\s+karo|do|dena|deni|dijiye|bhejo|bhej\s+do|bhejiye|send|transfer\s+karo)(?![a-z])/,
+  /(?<![a-z])(?:pay|paying)\s+(?:the\s+|a\s+)?(?:gst|tds|tax|fee|fees|charges?)(?![a-z])/,
   new RegExp(`${AMOUNT}(?:\\s+${W}){0,3}?\\s+(?:chahiye|chahie|bhejo|bhej\\s+do|bhej\\s+dijiye|transfer\\s+karo|transfer\\s+kar\\s+do|de\\s+do|jama\\s+kar\\w*|pay\\s+karo|bharo|bharne|bharna|deposit)(?![a-z])`),
   /(?<![a-z])(?:need|needs|must|have to|asked me to)\s+(?:to\s+)?(?:pay|transfer|send|deposit)(?![a-z])/,
   // Hindi "do" (give) right after an amount or a fee: "50,000 do", "2000 fees abhi do" — but not "do baar" (twice).
   new RegExp(`${AMOUNT}(?:\\s+(?:rupaye|rupay|rupees|rs|fees?|fine))?(?:\\s+(?:abhi|jaldi|turant))?\\s+do(?![a-z])(?!\\s+(?:baar|bar|din|ghante|ghanta|mahine|saal|hafte|log|logon))`),
   /(?<![a-z])(?:fee|fees|fine|jurmana|charges?)\s+(?:abhi\s+|jaldi\s+|turant\s+)?do(?![a-z])(?!\s+(?:baar|bar|din))/,
 ];
-const FEE_WORDS = ['fee', 'fees', 'tax', 'taxes', 'charge', 'charges', 'deposit', 'advance', 'processing', 'registration', 'clearance', 'jama', 'shulk'];
+const FEE_WORDS = ['fee', 'fees', 'tax', 'taxes', 'gst', 'tds', 'stamp duty', 'charge', 'charges', 'deposit', 'advance', 'processing', 'registration', 'clearance', 'jama', 'shulk'];
 const SAFE_ACCOUNT = ['safe account', 'rbi account', 'secure account', 'government account', 'sarkari account', 'verification account', 'escrow account'];
 const LINK_ACTION = [
   'link par click', 'link pe click', 'link pe jaake', 'link par jaake', 'click karo', 'click kijiye', 'click the link',
@@ -173,7 +198,7 @@ const REMOTE_ACCESS = [
 // Being SENT a QR or TOLD to scan / approve is a signal; paying at a shop with a QR is not.
 // Being SENT a QR or a collect request is a signal. "Scan karo aur pay karo" at a shop is not —
 // scanning only matters when it is tied to RECEIVING money (see PIN_TO_RECEIVE).
-const QR_COLLECT = ['qr bheja', 'qr code bheja', 'qr bhej', 'qr code bhej', 'sent a qr', 'sent me a qr', 'collect request', 'payment request', 'request accept', 'approve karo', 'approve kar do'];
+const QR_COLLECT = ['qr bheja', 'qr code bheja', 'qr bhej', 'qr code bhej', 'sent a qr', 'sent me a qr', 'collect request', 'payment request', 'request accept', 'approve karo', 'approve kar do', 'svikaar karo', 'sweekar karo', 'accept karo', 'accept kar lo'];
 const QR_ANY = ['qr code', 'qr', 'scan', 'scan karo', 'scan kijiye', 'scan karke', ...QR_COLLECT];
 const PIN_WORDS = ['upi pin', 'pin'];
 const RECEIVE_CONTEXT = [
@@ -181,6 +206,7 @@ const RECEIVE_CONTEXT = [
   'to receive', 'credit ho', 'credited', 'paise lene', 'payment lene', 'refund', 'cashback', 'to get money',
   'to get the money', 'account mein aayenge', 'paise milenge',
   // The other side "sending" you money (the army-buyer / 1-rupee trick) is also a receive context.
+  'bech raha', 'bech rahi', 'bech rahe', 'bechna hai', 'selling my', 'i am selling', "i'm selling", 'kharidar', 'kharidaar', 'khareedar',
   'bhejta hoon', 'bhejta hun', 'bhej raha hoon', 'bhej raha hun', 'bhejenge', 'i will send', 'i am sending', 'will send you',
 ];
 const DIGITAL_ARREST = ['digital arrest', 'digitally arrested', 'digital giraftari'];
@@ -208,7 +234,13 @@ const C = {
   pin: compile(PIN_WORDS),
   receive: compile(RECEIVE_CONTEXT),
   digitalArrest: compile(DIGITAL_ARREST),
-  merchant: compile(['dukaan', 'dukan', 'shop', 'shopkeeper', 'kirana', 'sabzi', 'sabji', 'petrol pump', 'medical store', 'chemist', 'restaurant', 'canteen', 'counter', 'cashier', 'bill counter', 'mall']),
+  // Ordinary payees: a payment request from them, with no other warning sign, is everyday life.
+  merchant: compile([
+    'dukaan', 'dukan', 'shop', 'shopkeeper', 'kirana', 'sabzi', 'sabji', 'petrol pump', 'medical store', 'chemist', 'restaurant',
+    'canteen', 'counter', 'cashier', 'bill counter', 'mall', 'doodh wale', 'doodh wala', 'dudh wale', 'dhobi', 'kaamwali',
+    'kamwali', 'maali', 'mali', 'driver', 'kiraya', 'kiraye', 'rent', 'maintenance', 'school fees', 'school ki fees', 'tuition',
+    'bijli ka bill', 'bijli bill aaya', 'bill aaya', 'pani ka bill', 'gas ka bill', 'cylinder wale', 'newspaper wale', 'akhbar wale',
+  ]),
 };
 
 // ---------------------------------------------------------------------------
@@ -266,6 +298,8 @@ const any = (text, compiled) => matchSpans(text, compiled).length > 0;
 const CREDENTIALS = compile([
   'otp', 'o t p', 'upi pin', 'atm pin', 'mpin', 'pin', 'cvv', 'password', 'passcode', 'card number', 'card ka number',
   'card details', 'login id', '16 digit number', '16 digit', 'expiry date', 'expiry', 'net banking id', 'aadhaar otp',
+  'peeche wala number', 'piche wala number', 'peeche ka number', 'piche ka number', 'peeche likha number', '3 digit number',
+  'teen ank', 'number on the back', 'back of the card', 'back of your card',
 ]);
 // Identity documents. Not secrets like an OTP (banks do ask for PAN for KYC), but a stranger
 // asking for them on a call or message is a warning sign: they are used for loan fraud, SIM swaps

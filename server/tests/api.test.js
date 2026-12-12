@@ -538,6 +538,14 @@ describe('One clarifying question when unsure', () => {
       const c2 = await api.call('POST', '/api/analyze', { sessionId: c.body.sessionId, transcript: 'No', clarify: 'demand_no', displayLanguage: 'en' });
       assert.equal(c2.body.riskLevel, 'CAUTION'); // stays: an answer never lowers a warning
       assert.equal((await api.call('POST', '/api/analyze', { transcript: 'x', clarify: 'contact_they' })).status, 400);
+
+      // A bank caller gets the same question; the answer alone (no words) is accepted too.
+      const d = await api.call('POST', '/api/analyze', { transcript: 'Someone called saying they are from my bank', displayLanguage: 'en' });
+      assert.equal(d.body.riskLevel, 'CAUTION');
+      assert.equal(d.body.clarify, 'demand');
+      const d2 = await api.call('POST', '/api/analyze', { sessionId: d.body.sessionId, clarify: 'demand_yes', displayLanguage: 'en' });
+      assert.equal(d2.status, 200);
+      assert.equal(d2.body.riskLevel, 'CRITICAL');
     } finally {
       await api.close();
     }

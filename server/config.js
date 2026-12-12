@@ -12,8 +12,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT_DIR = path.resolve(__dirname, '..');
 
 // Load a local .env if one exists (Node >= 20.12). Absence is normal, never fatal.
+// Never under `node --test` (NODE_TEST_CONTEXT): tests run in Zero-Key mode so they cannot
+// send a real SMS, call a paid AI, or depend on whoever's keys happen to be on the machine.
 try {
-  if (typeof process.loadEnvFile === 'function') process.loadEnvFile(path.join(ROOT_DIR, '.env'));
+  if (typeof process.loadEnvFile === 'function' && !process.env.NODE_TEST_CONTEXT) process.loadEnvFile(path.join(ROOT_DIR, '.env'));
 } catch {
   /* no .env file — Zero-Key Local Mode */
 }

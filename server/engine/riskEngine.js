@@ -64,6 +64,15 @@ const OFFICIAL_AUTHORITY = [
   'high court', 'court', 'judge', 'magistrate', 'income tax officer', 'income tax department', 'government officer',
   'sarkari officer', 'inspector', 'daroga', 'thana', 'police station', 'ips officer', 'ministry',
 ];
+// Someone ELSE calls or messages and claims to be the bank ("someone called saying they are from
+// my bank", "SBI se bol raha hoon"). Alone this is a pause (CAUTION + one clarifying question),
+// unlike "I went to the bank", which is ordinary life.
+const CLAIMED_BANK_CALLER = [
+  /(?<![a-z])(?:someone|somebody|a\s+(?:man|woman|lady|person|guy|caller)|an?\s+unknown\s+(?:number|person|caller)|they|he|she|caller)\s+(?:\S+\s+){0,2}?(?:called|rang|messaged|texted|phoned)(?:\s+\S+){0,6}?\s+(?:saying|said|claiming|claimed|told\s+me|telling\s+me)(?:\s+\S+){0,5}?\s+(?:from\s+)?(?:(?:my|your|the)\s+)?(?:bank|sbi|hdfc|icici|axis|kotak|pnb|canara|rbi|reserve\s+bank|bank\s+of\s+baroda|customer\s+care)(?![a-z])/,
+  /(?<![a-z])(?:bank|sbi|hdfc|icici|axis|kotak|pnb|canara|rbi)(?:\s+bank)?\s+se\s+bol\s+rah[aei](?![a-z])/,
+  /(?<![a-z])(?:bank|sbi|hdfc|icici|axis|kotak|pnb|canara)(?:\s+bank)?\s+(?:se|ka|ki\s+taraf\s+se)\s+(?:call|phone|fone)\s+aaya(?![a-z])/,
+];
+
 const OTHER_AUTHORITY = [
   'bank manager', 'bank se call', 'bank se phone', 'bank se message', 'bank wale', 'bank ka call', 'bank official',
   'bank officer', 'customer care', 'customer support', 'kyc department', 'electricity department', 'bijli vibhag',
@@ -72,6 +81,7 @@ const OTHER_AUTHORITY = [
   'bete ki awaaz', 'beti ki awaaz', 'pote ki awaaz', 'beta bol raha',
   'pension office', 'pension department', 'pension vibhag', 'treasury office', 'epfo office', 'india post', 'post office se call',
   'insurance company', 'lic office', 'lic agent', 'delivery company', 'parcel company',
+  ...CLAIMED_BANK_CALLER,
   // Generic impersonation markers — the claim itself is the signal.
   /(?<![a-z])(?:claiming to be|claims to be|pretending to be|posing as|calling from|i am from|i'm from|this is from)(?![a-z])/,
   /(?<![a-z])main\s+(?:\S+\s+){1,3}(?:se|ka|ki)\s+(?:hoon|hun|hu)(?![a-z])/,
@@ -146,6 +156,7 @@ export const CATEGORIES = {
       /(?<![a-z])call(?:\s+\S+){0,3}\s+(?:to|at|on)\s+(?:this|that|the\s+given|the\s+following)\s+number(?![a-z])/,
       /(?<![a-z])(?:call|called|contact|whatsapp)(?:\s+\S+){0,3}\s+(?:at|on)\s+(?:\+?91[\s-]?)?[6-9]\d{9}(?![0-9])/,
       /(?<![a-z])call\s+(?:this|the|that)\s+number\s+(?:immediately|now|urgently|right\s+away|asap)(?![a-z])/,
+      /(?<![a-z])(?:call|contact|whatsapp|message)\s+(?:us\s+)?(?:\+?91[\s-]?)?[6-9]\d{9}(?![0-9])/,
       'whatsapp group', 'telegram group', 'instagram ad', 'facebook ad',
       /(?<![a-z])ad\s+on\s+(?:instagram|facebook|youtube)(?![a-z])/,
       /(?<![a-z])call\s+(?:mr|mrs|ms|sir|officer)?\s*\S+\s+on\s+\d{10}(?![0-9])/,
@@ -269,6 +280,7 @@ const compile = (phrases) =>
 const COMPILED = Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [k, compile(v.phrases)]));
 const C = {
   official: compile(OFFICIAL_AUTHORITY),
+  claimedBank: compile(CLAIMED_BANK_CALLER),
   money: compile(MONEY_DEMAND),
   fee: compile(FEE_WORDS),
   safeAccount: compile(SAFE_ACCOUNT),
@@ -575,6 +587,7 @@ export function assessRisk(normalized) {
     genuine,
     links,
     official: any(normalized, C.official),
+    claimedBank: any(normalized, C.claimedBank),
     onlyAdvice: credentials.length > 0 && credentials.every((c) => c.kind === 'advice'),
   };
 
@@ -606,7 +619,7 @@ export function assessRisk(normalized) {
   } else if (present.length === 1 && present[0] === 'EXTRACTION' && !strongExtraction && any(normalized, C.merchant)) {
     level = 'SAFE';
     basis = 'payment request in an ordinary shop / bill context';
-  } else if (present.length === 1 && (['EXTRACTION', 'ISOLATION'].includes(present[0]) || ctx.official)) {
+  } else if (present.length === 1 && (['EXTRACTION', 'ISOLATION'].includes(present[0]) || ctx.official || (present[0] === 'AUTHORITY' && ctx.claimedBank))) {
     // A single sign is worth a pause only when it is a behaviour (a demand, secrecy) or a
     // police/CBI-type official. A lone mention of a hospital, a video call or a bank is ordinary life.
     level = 'CAUTION';

@@ -225,7 +225,7 @@ The live link runs **the same Docker image** as `docker compose up`, using [`ren
 
 ```bash
 npm run install:all      # server + client deps
-npm test                 # 211 tests: parser, self-correction, risk rules, link checker, genuine context, clarifying question, recovery steps, Live Guard, screenshots, scope guard, sign-in + family alerts, WhatsApp, drills, languages, voice relay, hedged AI review, API, evaluation gates
+npm test                 # 213 tests: parser, self-correction, risk rules, link checker, genuine context, clarifying question, recovery steps, Live Guard, screenshots, scope guard, sign-in + family alerts, WhatsApp, drills, languages, voice relay, hedged AI review, API, evaluation gates
 npm run eval:detection   # detection accuracy report (add --set heldout | fresh | genuine | all for the other labelled sets)
 npm run build && npm start   # → http://localhost:3000
 # or hot reload:  npm run dev:server   +   npm run dev:client  (Vite on :5173, proxies /api)

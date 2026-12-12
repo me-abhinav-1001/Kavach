@@ -208,7 +208,7 @@ export function createApp(deps = {}) {
       const skipFollowUp = body.skipFollowUp === true;
       const language = normalizeLanguage(body.language);
       const sessionId = typeof body.sessionId === 'string' && body.sessionId ? body.sessionId : undefined;
-      if (!transcript && !forceFlow && !skipFollowUp) {
+      if (!transcript && !forceFlow && !skipFollowUp && !CLARIFY_ANSWERS[body.clarify]) {
         return { status: 400, body: { error: 'transcript is required' } };
       }
 

@@ -389,6 +389,24 @@ describe('Link checker', async () => {
   });
 });
 
+// Found in the final end-to-end check (WhatsApp forward, typed vague call).
+describe('Final check: SMS with a bare callback number, and a caller claiming to be the bank', () => {
+  const level = (t) => analyzeTranscript(t, { language: 'en-IN' }).scam.riskLevel;
+  test('"call <number>" in a threatening SMS is a warning sign', () => {
+    assert.equal(level('Your electricity will be cut tonight at 9.30pm, call 9876543210 immediately to update bill'), 'HIGH');
+    assert.equal(level('Please call 9876543210 to book the plumber'), 'SAFE');
+    assert.equal(level('My son said call 9876543210 if you need anything'), 'SAFE');
+  });
+  test('someone else claiming to be the bank is a pause (CAUTION), going to the bank is not', () => {
+    for (const t of ['Someone called saying they are from my bank', 'Someone called claiming to be from SBI', 'Bank se call aaya tha', 'Ek aadmi ka call aaya, bola SBI se bol raha hoon']) {
+      assert.equal(level(t), 'CAUTION', t);
+    }
+    for (const t of ['I went to the bank today to update my passbook', 'I called my bank customer care to block my card', 'My son called saying he reached the bank']) {
+      assert.equal(level(t), 'SAFE', t);
+    }
+  });
+});
+
 // Plain English phrasings — how speech-to-text and Indian-language → English translation
 // actually render these scams (found by the Tamil / Bengali evaluation, see docs/DETECTION.md).
 describe('Plain English phrasings (from the regional-language evaluation)', () => {

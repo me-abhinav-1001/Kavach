@@ -11,6 +11,7 @@ import FreezePacket from './components/FreezePacket.jsx';
 import ActionBar from './components/ActionBar.jsx';
 import { RecoveryCard } from './components/Recovery.jsx';
 import { MessageCheckPanel, MessageEntry } from './components/MessageCheck.jsx';
+import { DrillEntry, DrillPanel } from './components/Drills.jsx';
 import { readSharedItem } from './lib/share.js';
 import SettingsDrawer from './components/SettingsDrawer.jsx';
 import { useVoiceIO } from './hooks/useVoiceIO.js';
@@ -66,7 +67,8 @@ export default function App() {
   const [guardView, setGuardView] = useState(null);
   const [takeover, setTakeover] = useState(null);
   const [clarifyUnsure, setClarifyUnsure] = useState(false);
-  const [messageView, setMessageView] = useState(null); // { initial } while "Check a message" is open // { title } — full-screen "HANG UP NOW" // { level, heard: [{id, text, english, level}] } while Live Guard is open
+  const [messageView, setMessageView] = useState(null);
+  const [drillOpen, setDrillOpen] = useState(false); // { initial } while "Check a message" is open // { title } — full-screen "HANG UP NOW" // { level, heard: [{id, text, english, level}] } while Live Guard is open
   const voiceRef = useRef(voice);
   voiceRef.current = voice;
   const latestResult = useRef(null);
@@ -410,7 +412,9 @@ export default function App() {
           />
         )}
 
-        {!result && !guardView && !messageView && (
+        {drillOpen && !result && <DrillPanel voice={voice} onClose={() => setDrillOpen(false)} />}
+
+        {!result && !guardView && !messageView && !drillOpen && (
           <div className="stagger grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
             <VoiceConsole {...consoleProps} />
             <div className="stagger space-y-5">
@@ -418,6 +422,7 @@ export default function App() {
               <MessageEntry onOpen={() => setMessageView({ initial: null })} busy={busy || voice.listening} />
               {!appState.setupComplete && <SetupCard onAddContact={() => setDrawer({ open: true, startWithAdd: true })} onLoadDemo={actions.loadDemo} />}
               <QuickActions onSuspicious={onMicPress} onMoneyLost={moneyLost} busy={busy || voice.listening} />
+              <DrillEntry onOpen={() => setDrillOpen(true)} busy={busy || voice.listening} />
               <HowItWorks />
             </div>
           </div>
@@ -458,7 +463,7 @@ export default function App() {
           {result?.displayFallback && <p className="text-center text-sm text-ink-muted">{result.displayFallback}</p>}
         </div>
 
-        {!result && !guardView && !messageView && <TrustStrip />}
+        {!result && !guardView && !messageView && !drillOpen && <TrustStrip />}
 
         <DemoPresets onRun={runPreset} busy={busy || voice.listening} canContinue={Boolean(followUp)} />
 

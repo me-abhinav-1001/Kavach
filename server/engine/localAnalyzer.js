@@ -48,6 +48,16 @@ const STRONG_LOSS_PHRASES = [
 ];
 // "I lost 25,000 rupees", "we have lost ₹40,000", "my mother lost 12k" — "lost" followed by an amount.
 const LOST_AMOUNT_RE = /(?<![a-z])lost\s+(?:(?:rs\.?|inr|₹)\s*\d|\d[\d,.]*\s*(?:k\b|lakh|thousand|rupees|rs\b)|\d{1,3},\d|\d{4,})/;
+// Someone else took it, or the debit already happened: "someone withdrew 40,000 from my SBI account",
+// "they stole 3000 rupees from PhonePe", "a debit of 15,000 has already occurred". Not "I withdrew…".
+const THEFT_RE = new RegExp(
+  [
+    String.raw`(?<![a-z])(?:someone|somebody|they|he|she|scammers?|fraudsters?|thie(?:f|ves)|hackers?)\s+(?:has\s+|have\s+|had\s+)?(?:withdrew|withdrawn|stole|stolen|took|taken|debited|siphoned|transferred)\s+(?:\S+\s+){0,6}?(?:from(?!\s+(?:your|you|his|her|their)(?![a-z]))|without)(?![a-z])`,
+    String.raw`(?<![a-z])(?<!(?:^|\s)(?:i|we)\s)(?:has|have|was|were|been)\s+(?:withdrawn|stolen|debited|siphoned)\s+(?:\S+\s+){0,4}?from\s+(?:my|our)(?![a-z])`,
+    String.raw`(?<![a-z])(?:debit|withdrawal)\s+of\s+(?:rs\.?\s*|₹\s*)?\d[\d,.]*\s+(?:\S+\s+){0,2}?(?:has\s+already|already|from\s+my|in\s+my|occurred|happened)(?![a-z])`,
+    String.raw`(?<![a-z])(?:withdrew|withdrawn|debited|took|taken)\s+(?:\S+\s+){0,5}?without\s+my\s+(?:consent|permission|knowledge)(?![a-z])`,
+  ].join('|'),
+);
 const WEAK_LOSS_PHRASES = [
   'bhej diya', 'bhej diye', 'bhej di', 'transfer kar diya', 'transfer kar diye', 'transfer ho gaya', 'transfer ho gaye',
   'pay kar diya', 'payment kar diya', 'de diya', 'de diye', 'transferred', 'i sent', 'i paid', 'already sent', 'already paid',
@@ -82,12 +92,17 @@ const matchAll = (normalized, compiled) => compiled.filter((c) => c.re.test(norm
  * @param {string} normalized
  * @param {{ riskLevel?: string, playbookId?: string|null, categories?: string[] }} [scamContext] from detectScam()
  */
-export function classifyIntent(normalized, scamContext = {}) {
+// Debits that have not happened yet ("a deposit will be deducted", "to be transferred") are not a loss.
+const FUTURE_DEBIT_RE = /(?<![a-z])(?:will|would|shall|to|going\s+to|may|might)\s+(?:be|get)\s+(?:deducted|debited|transferred|withdrawn)(?![a-z])/g;
+
+export function classifyIntent(text, scamContext = {}) {
+  const normalized = text.replace(FUTURE_DEBIT_RE, ' ');
   // "aapke naam pe SIM nikla jisse fraud hua" is the caller's story, not the senior's loss.
   const strong = matchAll(normalized, STRONG_LOSS_RES).filter(
     (p) => !(/^fraud (?:hua|ho gaya)$/.test(p) && REPORTED_FRAUD_RE.test(normalized)),
   );
   if (LOST_AMOUNT_RE.test(normalized)) strong.push('lost <amount>');
+  if (THEFT_RE.test(normalized)) strong.push('taken from the account');
   const weak = matchAll(normalized, WEAK_LOSS_RES);
   const fraudWords = matchAll(normalized, FRAUD_CONTEXT_RES);
   const prevention = matchAll(normalized, PREVENTION_RES);

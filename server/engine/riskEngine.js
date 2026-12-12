@@ -76,6 +76,9 @@ const OTHER_AUTHORITY = [
   /(?<![a-z])(?:claiming to be|claims to be|pretending to be|posing as|calling from|i am from|i'm from|this is from)(?![a-z])/,
   /(?<![a-z])main\s+(?:\S+\s+){1,3}(?:se|ka|ki)\s+(?:hoon|hun|hu)(?![a-z])/,
   /(?<![a-z])khud\s+ko\s+(?:\S+\s+){1,3}bata\w*/,
+  /(?<![a-z])(?:fir|case)\s+(?:has|have|had)\s+been\s+(?:lodged|registered|filed)(?![a-z])/,
+  /(?<![a-z])(?:fir|case)\s+(?:\S+\s+){0,3}against\s+(?:you|your|me|my|him|her)(?![a-z])/,
+  /(?<![a-z])(?:fir|case)\s+(?:\S+\s+){0,3}(?:registered|lodged|filed)\s+in\s+(?:your|my)\s+name(?![a-z])/,
 ];
 
 export const CATEGORIES = {
@@ -99,6 +102,12 @@ export const CATEGORIES = {
       /(?<![a-z])(?:is|has been|have been|got|was)\s+(?:blocked|suspended|deactivated|frozen|seized)(?![a-z])/,
       /(?<![a-z])(?:band|block|suspend|kat|cut|deactivate|freeze|seal)\s+(?:ho|kar)\s+(?:jaye?ga|jaye?gi|jaa?enge|jaa?ega|jaa?egi|denge|dega|degi)(?![a-z])/,
       /(?<![a-z])(?:suspend|block|band|cancel)\s+(?:hoga|hogi|honge)(?![a-z])/,
+      'heart attack', 'police custody', 'in custody', 'terror funding', 'terror financing', 'terrorist funding', 'narcotics', 'power cut',
+      /(?<![a-z])(?:will|would|shall|going\s+to)\s+(?:be\s+)?(?:shut|turned|switched|cut)\s+off(?![a-z])/,
+      /(?<![a-z])(?:will|would|shall|going\s+to)\s+(?:turn|switch|shut|cut)\s+off(?![a-z])/,
+      /(?<![a-z])(?:might|may|will|would|could)\s+get\s+(?:blocked|cut|disconnected|suspended|closed|deactivated|frozen)(?![a-z])/,
+      /(?<![a-z])going\s+to\s+(?:close|block|cut|disconnect|suspend|freeze|deactivate|seize|arrest)(?![a-z])/,
+      /(?<![a-z])(?:get|have)\s+(?:the\s+|your\s+|my\s+)?(?:connection|power|electricity|account|card|sim)\s+(?:restored|reconnected|unblocked|reactivated)(?![a-z])/,
     ],
   },
   ISOLATION: {
@@ -111,7 +120,10 @@ export const CATEGORIES = {
       'not to tell', 'gupt', 'akele rehna', 'room band', 'disconnect mat', 'disconnect nahi karna', "don't disconnect",
       'do not disconnect', 'dont disconnect', 'call mat kaato', 'line par bane raho', 'line pe raho',
       /(?<![a-z])(?:mummy|papa|mumma|maa|bete|beti|bahu|husband|wife|pati|patni|family|ghar|kisi)\s+(?:ko|se)\s+(?:mat|na|nahi)\s+(?:batana|bataiye|batao|bolna|kehna)(?![a-z])/,
-      /(?<![a-z])(?:don'?t|do not|not to)\s+(?:tell|inform)\s+(?:anyone|anybody|your|his|her|my)(?![a-z])/,
+      /(?<![a-z])(?<!did\s)(?<!didn'?t\s)(?:don'?t|do not|not to|not)\s+(?:tell|inform)\s+(?:anyone|anybody|your|his|her|my|mom|dad|mummy|papa)(?![a-z])/,
+      /(?<![a-z])not\s+(?:to\s+)?(?:be\s+)?disclosed?(?![a-z])/,
+      /(?<![a-z])keep\s+(?:the\s+|your\s+)?(?:video|camera)(?![a-z])/,
+      /(?<![a-z])(?:keep|kept)\s+(?:\S+\s+){0,2}secret(?![a-z])|(?<![a-z])secret\s+(?:\S+\s+){0,3}kept(?![a-z])/,
       /(?<![a-z])(?:stay|remain|be)\s+on\s+(?:the\s+)?(?:call|video|camera|skype|zoom)(?![a-z])/,
       /(?<![a-z])phone\s+mat\s+(?:kaatna|katna|kaato|rakhna)(?![a-z])/,
       /(?<![a-z])(?:must|should|cannot|can't|must\s+not|not\s+to|do\s+not|don'?t)\s+(?:not\s+)?(?:disconnect|hang\s+up|cut\s+the\s+call|end\s+the\s+call)(?![a-z])/,
@@ -131,6 +143,11 @@ export const CATEGORIES = {
       'met on facebook', 'met on instagram', 'facebook pe mila', 'facebook par mila', 'facebook pe mili', 'dating app',
       /(?<![a-z])is\s+number\s+(?:pe|par|se)\s+(?:\S+\s+){0,2}call(?![a-z])/,
       /(?<![a-z])call\s+(?:back\s+)?(?:on\s+)?(?:this|the\s+given)\s+number(?![a-z])/,
+      /(?<![a-z])call(?:\s+\S+){0,3}\s+(?:to|at|on)\s+(?:this|that|the\s+given|the\s+following)\s+number(?![a-z])/,
+      /(?<![a-z])(?:call|called|contact|whatsapp)(?:\s+\S+){0,3}\s+(?:at|on)\s+(?:\+?91[\s-]?)?[6-9]\d{9}(?![0-9])/,
+      /(?<![a-z])call\s+(?:this|the|that)\s+number\s+(?:immediately|now|urgently|right\s+away|asap)(?![a-z])/,
+      'whatsapp group', 'telegram group', 'instagram ad', 'facebook ad',
+      /(?<![a-z])ad\s+on\s+(?:instagram|facebook|youtube)(?![a-z])/,
       /(?<![a-z])call\s+(?:mr|mrs|ms|sir|officer)?\s*\S+\s+on\s+\d{10}(?![0-9])/,
     ],
   },
@@ -152,6 +169,15 @@ export const CATEGORIES = {
       new RegExp(`${AMOUNT}(?:\\s+${W}){0,6}?\\s+${AMOUNT}\\s+(?:milega|milenge|milta|return|wapas)(?![a-z])`),
       /(?<![a-z])(?:double|triple|dugna|dugne|teen\s+guna|10\s+guna)\s+(?:milega|milenge|ho\s+jayega|ho\s+jayenge|kar\s+denge|return)(?![a-z])/, 'kbc lottery', 'kbc winner', 'kbc prize', 'kbc se call',
       'youtube video like', 'video like karne', 'har like', 'per like', 'lucky winner', 'selected for a prize',
+      /(?<![a-z])double\s+(?:your|their|his|her|my|our|one'?s|the)\s+money(?![a-z])/,
+      /(?<![a-z])(?:approved|sanctioned)\s+(?:a\s+|your\s+|the\s+)?loan(?![a-z])|(?<![a-z])loan\s+(?:of\s+\S+\s+(?:\S+\s+)?)?(?:has\s+been\s+|is\s+)?(?:approved|sanctioned)(?![a-z])/,
+      /(?<![a-z])approved\s+for\s+(?:a\s+)?loan(?![a-z])/, 'premium task', 'every like', 'each like',
+      /(?<![a-z])like\s+(?:\S+\s+)?(?:youtube\s+)?videos?(?![a-z])/,
+      /(?<![a-z])sent\s+(?:you|me|her|him|them|us)\s+(?:a\s+)?gifts?(?![a-z])/,
+      new RegExp(`(?<![a-z])get\\s+(?:rs\\.?\\s*)?${AMOUNT}(?:\\s+${W}){0,4}?\\s+for\\s+(?:rs\\.?\\s*)?${AMOUNT}`),
+      /(?<![a-z])refund\s+(?:is\s+|of\s+\S+\s+(?:is\s+)?)?pending(?![a-z])/,
+      new RegExp(`(?<![a-z])(?:get|earn|receive|credited\\s+with|return\\s+of)\\s+(?:rs\\.?\\s*)?${AMOUNT}(?:\\s+${W}){0,6}?\\s+(?:if|when|by)\\s+(?:i|you|we)\\s+invest(?![a-z])`),
+      new RegExp(`(?<![a-z])invest\\s+(?:rs\\.?\\s*)?${AMOUNT}(?:\\s+${W}){0,6}?\\s+(?:get|earn|receive|credited|return)(?![a-z])`),
     ],
   },
 };
@@ -167,7 +193,16 @@ const MONEY_DEMAND = [
   'paison ki zaroorat', 'needs money', 'need money urgently', 'wapas mil jayega',
   'wapas kar denge', 'refund kar denge', 'paise maang', 'paise mang', 'paisa maang', 'maang rahe', 'maang raha',
   'pay a fee', 'pay the fee', 'pay fine', 'pay a fine', 'fine bharo', 'transfer for verification', 'payment link',
-  'clearance money', 'release the money', 'to release',
+  'clearance money', 'release the money', 'to release', 'pay the fine', 'fee payment', 'fees payment', 'processing charge', 'please deposit',
+  /(?<![a-z])send\s+(?:\S+\s+){0,3}?(?:a\s+|the\s+)?(?:fee|fees|charges?|fine)(?![a-z])/,
+  /(?<![a-z])(?:owe|owes)\s+(?:you|them|us|him|her)(?![a-z])/,
+  /(?<![a-z])(?:if\s+you\s+(?:don'?t|do\s+not)|unless\s+you)\s+pay(?![a-z])/,
+  /(?<![a-z])send\s+(?:us\s+|me\s+|him\s+|them\s+)?(?:some\s+|the\s+|more\s+)?(?:money|cash|amount)(?![a-z])/,
+  /(?<![a-z])demand(?:ed|ing|s)?\s+(?:some\s+|the\s+)?money(?![a-z])/,
+  /(?<![a-z])deposit\s+(?:the\s+|some\s+)?(?:money|amount|cash)(?![a-z])/,
+  /(?<![a-z])send\s+(?:\S+\s+){0,3}(?:to|on)\s+(?:my|his|her|this|that)\s+(?:friend'?s?|upi|account)(?![a-z])/,
+  /(?<![a-z])transfer(?:red)?\s+(?:\S+\s+){0,3}to\s+(?:a\s+|another\s+|this\s+)?new\s+account(?![a-z])/,
+  /(?<![a-z])pay(?:ment)?\s+(?:\S+\s+){0,4}to\s+(?:get|restore|reconnect|unblock|release|avoid)(?![a-z])/,
   new RegExp(`(?<![a-z])(?:need|needs|needed|want|wants|asking\\s+for|asked\\s+for|demanding)\\s+(?:me\\s+to\\s+pay\\s+)?${AMOUNT}`),
   'wapas bhej do', 'wapas bhejo', 'wapas kar do', 'return kar do', 'send it back', 'send back the money',
   new RegExp(`${AMOUNT}(?:\\s+(?:rupaye|rupay|rupees|rs))?\\s+(?:maange|maanga|maangi|mange|manga|mangi|maang\\s+rah[aei]|mang\\s+rah[aei]|demand\\s+ki\\w*|asked\\s+for)(?![a-z])`),
@@ -175,7 +210,7 @@ const MONEY_DEMAND = [
   // Small fees too ("25 rupaye ka link" — the India Post re-delivery SMS scam).
   /(?<![a-z0-9])(?:₹\s?)?\d[\d,]*\s*(?:rupaye|rupay|rupees|rs|₹)?\s+(?:ka|ki|wala)\s+(?:payment\s+)?link(?![a-z])/,
   /(?<![a-z])(?:gst|tds|tax|stamp\s+duty|service\s+charge|fee|fees|charges?)\s+(?:pehle\s+)?(?:bharo|bhariye|bharna|bharni|bharne|jama\s+karo|pay\s+karo|do|dena|deni|dijiye|bhejo|bhej\s+do|bhejiye|send|transfer\s+karo)(?![a-z])/,
-  /(?<![a-z])(?:pay|paying)\s+(?:the\s+|a\s+)?(?:gst|tds|tax|fee|fees|charges?)(?![a-z])/,
+  /(?<![a-z])(?:pay|paying)\s+(?:the\s+|a\s+)?(?:\S+\s+)?(?:gst|tds|tax|fee|fees|charges?|duty)(?![a-z])/,
   new RegExp(`${AMOUNT}(?:\\s+${W}){0,3}?\\s+(?:chahiye|chahie|bhejo|bhej\\s+do|bhej\\s+dijiye|transfer\\s+karo|transfer\\s+kar\\s+do|de\\s+do|jama\\s+kar\\w*|pay\\s+karo|bharo|bharne|bharna|deposit)(?![a-z])`),
   /(?<![a-z])(?:need|needs|must|have to|asked me to)\s+(?:to\s+)?(?:pay|transfer|send|deposit)(?![a-z])/,
   // Hindi "do" (give) right after an amount or a fee: "50,000 do", "2000 fees abhi do" — but not "do baar" (twice).
@@ -191,9 +226,12 @@ const LINK_ACTION = [
   /(?<![a-z])(?:install|download)\s+(?:an|the|this|that|ek|yeh|ye|is)?\s*app(?![a-z])/,
   /(?<![a-z])app\s+(?:called|named|ka\s+naam)(?![a-z])/,
   /(?<![a-z])click\s+(?:here|on\s+this|this)(?![a-z])/,
+  /(?<![a-z])click(?:ing)?\s+(?:on\s+)?(?:the|this|a)\s+link(?![a-z])/,
+  /(?<![a-z])(?:asked|told|wants?|asking|telling)\s+(?:me|you|him|her|us)\s+to\s+(?:install|download)\s+(?:it|this|that)(?![a-z])/,
 ];
 // Weaker actions: count as a demand, but not as a strong one on their own
 // ("pote ne WhatsApp install karke diya" is normal).
+const KYC_ACTION = [/(?<![a-z])(?:update|verify|complete|redo)\s+(?:my\s+|your\s+|the\s+)?(?:kyc|e-?kyc)(?![a-z])/];
 const WEAK_ACTION = ['install karke', 'download karke', 'install kar lo', 'download kar lo', 'install kar do', 'download kar do'];
 const REMOTE_ACCESS = [
   'anydesk', 'any desk', 'teamviewer', 'team viewer', 'quicksupport', 'quick support', 'rustdesk', 'rust desk', 'airdroid',
@@ -204,7 +242,8 @@ const REMOTE_ACCESS = [
 // Being SENT a QR or TOLD to scan / approve is a signal; paying at a shop with a QR is not.
 // Being SENT a QR or a collect request is a signal. "Scan karo aur pay karo" at a shop is not —
 // scanning only matters when it is tied to RECEIVING money (see PIN_TO_RECEIVE).
-const QR_COLLECT = ['qr bheja', 'qr code bheja', 'qr bhej', 'qr code bhej', 'sent a qr', 'sent me a qr', 'collect request', 'payment request', 'request accept', 'approve karo', 'approve kar do', 'svikaar karo', 'sweekar karo', 'accept karo', 'accept kar lo'];
+const QR_COLLECT = ['qr bheja', 'qr code bheja', 'qr bhej', 'qr code bhej', 'sent a qr', 'sent me a qr', 'collect request', 'payment request', 'request accept', 'approve karo', 'approve kar do', 'svikaar karo', 'sweekar karo', 'accept karo', 'accept kar lo',
+  /(?<![a-z])(?:approve|accept)\s+(?:the\s+|a\s+|this\s+|that\s+)?(?:\S+\s+)?(?:collect\s+)?request(?![a-z])/];
 const QR_ANY = ['qr code', 'qr', 'scan', 'scan karo', 'scan kijiye', 'scan karke', ...QR_COLLECT];
 const PIN_WORDS = ['upi pin', 'pin'];
 const RECEIVE_CONTEXT = [
@@ -213,11 +252,11 @@ const RECEIVE_CONTEXT = [
   'to get the money', 'account mein aayenge', 'paise milenge',
   // The other side "sending" you money (the army-buyer / 1-rupee trick) is also a receive context.
   'bech raha', 'bech rahi', 'bech rahe', 'bechna hai', 'selling my', 'i am selling', "i'm selling", 'kharidar', 'kharidaar', 'khareedar',
-  'bhejta hoon', 'bhejta hun', 'bhej raha hoon', 'bhej raha hun', 'bhejenge', 'i will send', 'i am sending', 'will send you',
+  'to claim', 'bhejta hoon', 'bhejta hun', 'bhej raha hoon', 'bhej raha hun', 'bhejenge', 'i will send', 'i am sending', 'will send you',
 ];
 const DIGITAL_ARREST = ['digital arrest', 'digitally arrested', 'digital giraftari'];
 
-CATEGORIES.EXTRACTION.phrases = [...MONEY_DEMAND, ...SAFE_ACCOUNT, ...LINK_ACTION, ...WEAK_ACTION, ...REMOTE_ACCESS, ...QR_COLLECT];
+CATEGORIES.EXTRACTION.phrases = [...MONEY_DEMAND, ...KYC_ACTION, ...SAFE_ACCOUNT, ...LINK_ACTION, ...WEAK_ACTION, ...REMOTE_ACCESS, ...QR_COLLECT];
 
 // ---------------------------------------------------------------------------
 // Matching helpers
@@ -263,13 +302,18 @@ const GENUINE = {
     'counter pe', 'counter par', 'at the counter', 'at the store', 'at the shop', 'in the shop',
     'branch mein', 'branch me', 'branch pe', 'branch par', 'at the branch', 'in the branch',
     'ghar aaye', 'ghar aaya', 'ghar aayi', 'ghar pe aaye', 'ghar par aaye', 'came home', 'came to my house', 'came to my home',
+    'doorstep', 'front door', 'shopkeeper', 'coming home', 'come home',
+    /(?<![a-z])(?:came|coming|come)\s+to\s+(?:my|our|your)\s+(?:house|home)(?![a-z])/,
+    /(?<![a-z])delivery\s+(?:boy|person|guy|agent|man|executive|partner|wala|wale)(?![a-z])/,
+    /(?<![a-z])(?:in|at)\s+the\s+(?:\S+\s+)?(?:store|shop|branch|counter)(?![a-z])/,
     'id card dikhaya', 'id dikhaya', 'showed his id', 'showed her id', 'showed an id', 'showed id',
     'police station gaya', 'police station gayi', 'thane gaya', 'thane gayi', 'went to the police station',
     /(?<![a-z])(?:parcel|order|saman|samaan|cylinder|delivery)\s+(?:dene|deliver karne)\s+ke\s+liye(?![a-z])/,
     /(?<![a-z])to\s+(?:deliver|hand over)\s+(?:the|my)\s+(?:parcel|order|package)(?![a-z])/,
   ]),
   official: compile([
-    'official website', 'official site', 'official app', 'post se aaya', 'post se aayi', 'by post', 'registered post', 'speed post',
+    'official website', 'official site', 'official app',
+    /(?<![a-z])official\s+\S+\s+(?:website|site|app)(?![a-z])/, 'post se aaya', 'post se aayi', 'by post', 'registered post', 'speed post',
     'number printed on my card', 'number on the back of my card', 'card ke peeche likhe number', 'card ke piche likhe number',
   ]),
   // Contact or action the senior started themselves (with an official cue, see above).
@@ -278,7 +322,7 @@ const GENUINE = {
   remote: compile([/(?<![a-z])(?:call|calls|called|calling|phone|fone|sms|message|msg|whatsapp|text|email|e mail)(?![a-z])/]),
   // Never genuine, whatever else was said.
   cancel: compile([
-    'did not order', "didn't order", 'never ordered', 'kuch order nahi', 'order nahi kiya', 'kuch nahi mangaya', 'nahi mangaya',
+    'did not order', "didn't order", 'did not place', "didn't place", 'never ordered', 'kuch order nahi', 'order nahi kiya', 'kuch nahi mangaya', 'nahi mangaya',
     'video call', 'google pe', 'google se', 'from google', 'searched online', 'sms wala number', 'message wala number', 'number in the sms', 'number in the message',
   ]),
 };
@@ -320,10 +364,10 @@ const REQUEST_VERBS = new Set(
   [
     'batao', 'bataiye', 'bataao', 'bolo', 'bhejo', 'daalo', 'dalo', 'daaliye', 'dijiye', 'maang', 'mang', 'maange', 'mange',
     'maangi', 'maanga', 'manga', 'poocha', 'puchha', 'pucha', 'poochha', 'puchh', 'poochh', 'ask', 'asks', 'asking', 'asked',
-    'wants', 'want', 'need', 'needs', 'chahiye', 'tell', 'give', 'send', 'sunao', 'read', 'padho', 'enter', 'type',
+    'wants', 'want', 'need', 'needs', 'chahiye', 'tell', 'give', 'send', 'sunao', 'read', 'padho', 'enter', 'type', 'provide', 'share', 'demanded', 'demanding', 'demands', 'requested',
   ].map(foldWord),
 );
-const REQUEST_PAIRS = [['bata', 'do'], ['bol', 'do'], ['bhej', 'do'], ['daal', 'do'], ['dal', 'do'], ['de', 'do'], ['share', 'karo'], ['share', 'kar'], ['share', 'kijiye'], ['share', 'the'], ['share', 'your'], ['share', 'my']].map((p) => p.map(foldWord));
+const REQUEST_PAIRS = [['bata', 'do'], ['bol', 'do'], ['bhej', 'do'], ['daal', 'do'], ['dal', 'do'], ['de', 'do'], ['share', 'karo'], ['share', 'kar'], ['share', 'kijiye'], ['share', 'the'], ['share', 'your'], ['share', 'my'], ['to', 'request']].map((p) => p.map(foldWord));
 // Compared on the RAW word: folding would turn "naya" (new) into "na" (not).
 const NEGATIONS = new Set(['mat', 'nahi', 'nahin', 'nahee', 'na', 'never', 'dont', "don't", 'not', 'kabhi']);
 // Subjects only — "mera / my PIN" is possessive and says nothing about who is asking.
@@ -349,6 +393,7 @@ export function classifyCredentialMentions(text, list = CREDENTIALS) {
     const window = raw.map((w) => (w ? foldWord(w) : null));
     const after = rawAfter.map(foldWord);
     let kind = null;
+    const selfService = /(?:^| )(?:set|change|reset|create|generate|choose)(?: (?:a|my|your|the|new))*$/.test(` ${rawBefore.join(' ')}`);
 
     const isNegatedAt = (idx) => [raw[idx - 1], raw[idx - 2]].some((w) => w && NEGATIONS.has(w));
     // "I need my PIN" / "mujhe naya PIN chahiye" is the user talking, not someone asking.
@@ -366,6 +411,8 @@ export function classifyCredentialMentions(text, list = CREDENTIALS) {
       if ((q >= 0 && after[q + 1] === 'kya') || /should i\s*(?:share|give|tell|enter|send)/.test(text.slice(Math.max(0, span.start - 30), span.start))) kind = 'question';
     }
     if (!kind && raw.some((w) => w && NEGATIONS.has(w))) kind = 'advice';
+    // "asked me to set / change my MPIN" (in the bank's own app) is not handing it over.
+    if (kind === 'request' && selfService && !after.slice(0, 4).some((w) => ['batao', 'bataiye', 'tell', 'send', 'share', 'give', 'bhejo', 'sunao'].includes(w))) kind = 'mention';
     results.push({ ...span, kind: kind ?? 'mention' });
   }
   return results;

@@ -388,3 +388,44 @@ describe('Link checker', async () => {
     assert.ok(['SAFE', 'CAUTION'].includes(real.scam.riskLevel), real.scam.riskLevel);
   });
 });
+
+// Plain English phrasings — how speech-to-text and Indian-language → English translation
+// actually render these scams (found by the Tamil / Bengali evaluation, see docs/DETECTION.md).
+describe('Plain English phrasings (from the regional-language evaluation)', () => {
+  const level = (t) => analyzeTranscript(t, { language: 'en-IN' }).scam.riskLevel;
+  const intent = (t) => analyzeTranscript(t, { language: 'en-IN' }).intent;
+  test('scams reach HIGH or CRITICAL', () => {
+    const scams = [
+      'The bank manager says the card will be disconnected. Please provide your CVV and card number.',
+      'Message from the electricity board: the power will be shut off tonight. Call us back at this number.',
+      'The customer care person asked me to approve the request for a refund.',
+      'Someone told me that your son is in police custody and will be released as soon as you send some money.',
+      'An FIR has been lodged against you. If you want to avoid that please deposit the money.',
+      'The loan app says I have been approved for a loan of five lakhs. Just send us the processing charge of 3000.',
+      'The SMS says your income tax refund is pending, claim it by clicking on the link.',
+      'The caller said my debit card might get blocked. He demanded the 16-digit number and the expiry date.',
+      'I saw an ad on Instagram that said I can get 50000 in 30 days for 10000.',
+      'An SMS said that my net banking account will be blocked tonight if I do not update my KYC.',
+    ];
+    const missed = scams.filter((t) => !['HIGH', 'CRITICAL'].includes(level(t)));
+    assert.deepEqual(missed, []);
+  });
+  test('money taken by someone else is a loss; the caller\'s story and future debits are not', () => {
+    for (const t of ['Someone withdrew forty thousand from my SBI account.', 'Someone stole 3000 rupees from PhonePe', 'The debit of 15000 has already occurred']) {
+      assert.equal(intent(t), 'emergency_loss', t);
+    }
+    for (const t of ['I have withdrawn 5000 from my account at the ATM', 'They said someone withdrew money from your account', 'A 5000 security deposit will be deducted and the money doubled']) {
+      assert.equal(intent(t), 'prevention', t);
+    }
+  });
+  test('ordinary life stays calm', () => {
+    for (const t of [
+      'My bank app asked me to change my MPIN after I reinstalled it',
+      'The police are coming home for passport verification. They are asking for Aadhaar card and address proof.',
+      'My daughter asked me to install WhatsApp so we can video call',
+      'Never share your OTP with anyone',
+    ]) {
+      assert.ok(['SAFE', 'CAUTION'].includes(level(t)), `${t} → ${level(t)}`);
+    }
+  });
+});

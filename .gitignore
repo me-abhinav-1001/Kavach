@@ -17,3 +17,4 @@ server/data/*.tmp
 *.log
 .vscode/
 .idea/
+.neon

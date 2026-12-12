@@ -17,13 +17,28 @@ import pg from 'pg';
 const TABLE = 'kavach_store';
 const ROW_ID = 'main';
 
+/**
+ * Connection options. TLS is decided here rather than by the URL's `sslmode` (whose meaning
+ * changes in the next pg major): local databases and `sslmode=disable` → no TLS; Neon (valid
+ * public certificates) → TLS with certificate verification; other hosts → TLS without
+ * verification, as many managed Postgres hosts use their own CA.
+ */
+export function pgOptions(databaseUrl) {
+  let url;
+  try {
+    url = new URL(databaseUrl);
+  } catch {
+    return { connectionString: databaseUrl };
+  }
+  const mode = url.searchParams.get('sslmode');
+  url.searchParams.delete('sslmode');
+  const local = ['localhost', '127.0.0.1', '::1'].includes(url.hostname) || !url.hostname.includes('.');
+  const ssl = local || mode === 'disable' ? false : /\.neon\.tech$/.test(url.hostname) || mode === 'verify-full' ? { rejectUnauthorized: true } : { rejectUnauthorized: false };
+  return { connectionString: url.toString(), ssl };
+}
+
 export async function createPgMirror({ databaseUrl, debounceMs = 2000, logger = console }) {
-  const pool = new pg.Pool({
-    connectionString: databaseUrl,
-    max: 2,
-    ssl: /sslmode=disable|localhost|127\.0\.0\.1/.test(databaseUrl) ? false : { rejectUnauthorized: false },
-    connectionTimeoutMillis: 8000,
-  });
+  const pool = new pg.Pool({ ...pgOptions(databaseUrl), max: 2, connectionTimeoutMillis: 8000 });
   await pool.query(`CREATE TABLE IF NOT EXISTS ${TABLE} (id TEXT PRIMARY KEY, data JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
 
   let pending = null;

@@ -96,6 +96,21 @@ export async function localizeTurn(turn, display, translator) {
     };
   }
 
+  // Link check: each link's verdict and reasons in the senior's language.
+  if (turn.links?.links?.length) {
+    out.links = {
+      ...turn.links,
+      links: await Promise.all(
+        turn.links.links.map(async (l) => ({
+          ...l,
+          reasons: await Promise.all(
+            l.reasons.map(async (r) => ({ ...r, text: display === 'en' ? r.en : display === 'hi-Latn' || display === 'hi' ? r.hi : (await live(r.en)) ?? r.en })),
+          ),
+        })),
+      ),
+    };
+  }
+
   // "I already did X" recovery steps (fixed, reviewed text)
   if (Array.isArray(turn.recoveryIds) && turn.recoveryIds.length) {
     out.recovery = await renderRecoveryPlans(turn.recoveryIds, display, render);

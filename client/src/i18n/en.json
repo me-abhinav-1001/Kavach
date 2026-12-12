@@ -204,5 +204,10 @@
   "trust.rules": "7 RBI / I4C rules",
   "trust.noKeys": "Works with no cloud keys",
   "trust.helpline": "1930 in one tap",
-  "trust.private": "Nothing recorded"
+  "trust.private": "Nothing recorded",
+  "links.title": "Links in this message",
+  "links.DANGEROUS": "Fake link",
+  "links.SUSPICIOUS": "Suspicious link",
+  "links.OFFICIAL": "Official address",
+  "links.UNKNOWN": "Unknown site — be careful"
 }

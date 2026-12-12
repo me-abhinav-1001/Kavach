@@ -21,6 +21,7 @@
  * The engine never claims "safe": the lowest level means "no known warning signs".
  */
 import { foldWord, phraseRegex } from './hinglishParser.js';
+import { checkLinks } from './linkChecker.js';
 
 export const LEVELS = ['SAFE', 'CAUTION', 'HIGH', 'CRITICAL'];
 export const levelRank = (level) => LEVELS.indexOf(level);
@@ -38,6 +39,10 @@ export const SOURCES = {
   I4C_DIGITAL_ARREST: {
     label: 'I4C / Ministry of Home Affairs: no agency arrests anyone on a video call or asks for money to "verify" them',
     url: 'https://en.wikipedia.org/wiki/Digital_arrest_scam',
+  },
+  RBI_PHISHING: {
+    label: 'RBI BE(A)WARE booklet: phishing links that imitate bank and government websites, and app (APK) downloads sent by SMS / WhatsApp',
+    url: 'https://website.rbi.org.in/documents/87730/39016390/BEAWARE07032022.pdf',
   },
   RBI_BEAWARE: {
     label: 'RBI BE(A)WARE booklet: screen-sharing / remote-access app frauds, lottery and prize frauds',
@@ -422,6 +427,13 @@ export const HARD_RULES = [
     test: (t, ctx) => ctx.cats.ISOLATION && (ctx.cats.EXTRACTION || ctx.credentials.some((c) => c.kind === 'request' || c.kind === 'question')),
   },
   {
+    id: 'FAKE_LINK',
+    title: { hi: 'Nakli link: bank / sarkari naam wala nakli address, ya app (.apk) download', en: 'A fake link: a bank or government name on a fake address, or an app (.apk) download' },
+    why: { hi: 'Aise link par OTP, PIN ya card daalte hi paise chori ho jaate hain.', en: 'Typing an OTP, PIN or card number into such a page hands your money to the fraudster.' },
+    source: SOURCES.RBI_PHISHING,
+    test: (t, ctx) => ctx.links?.worst === 'DANGEROUS',
+  },
+  {
     id: 'PAY_TO_RECEIVE',
     title: { hi: 'Inaam / refund / naukri ke liye pehle fees maangi', en: 'Asked to pay a fee first to get a prize, refund, loan or job' },
     why: { hi: 'Asli inaam ya refund ke liye pehle paise kabhi nahi dene padte.', en: 'A genuine prize or refund never requires you to pay first.' },
@@ -491,11 +503,19 @@ export function assessRisk(normalized) {
     cats.EXTRACTION = true;
     signals.push({ category: 'EXTRACTION', phrase: `${idRequest.phrase} (${idRequest.kind})`, match: idRequest.match });
   }
-  const genuine = detectGenuineContext(normalized, cats, credentials);
+  // Links in the message: a suspicious one is a warning sign; a dangerous one is a hard rule (FAKE_LINK).
+  const links = checkLinks(normalized);
+  const badLink = links.links.find((l) => l.verdict === 'DANGEROUS' || l.verdict === 'SUSPICIOUS');
+  if (badLink) {
+    cats.CHANNEL = true;
+    signals.push({ category: 'CHANNEL', phrase: `link: ${badLink.verdict.toLowerCase()}`, match: badLink.host ?? badLink.url });
+  }
+  const genuine = links.worst === 'DANGEROUS' ? null : detectGenuineContext(normalized, cats, credentials);
   const ctx = {
     cats,
     credentials,
     genuine,
+    links,
     official: any(normalized, C.official),
     onlyAdvice: credentials.length > 0 && credentials.every((c) => c.kind === 'advice'),
   };
@@ -563,5 +583,5 @@ export function assessRisk(normalized) {
   if (genuine && level === 'CAUTION' && !rulesFired.length) {
     reasons.push({ id: 'GENUINE_CONTEXT', hi: 'Asli lagta hai: saamne se, ya official tareeke se', en: 'Sounds genuine: in person, or through an official channel', evidence: genuine.evidence });
   }
-  return { level, basis, categories: present, signals, rulesFired, credentials, reasons, genuine };
+  return { level, basis, categories: present, signals, rulesFired, credentials, reasons, genuine, links: links.links.length ? links : null };
 }

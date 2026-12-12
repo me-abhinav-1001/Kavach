@@ -170,6 +170,7 @@ export function detectScam(normalized) {
     matchedSignals: [...new Set([...(top?.matched ?? []), ...risk.signals.map((sg) => sg.phrase)])],
     runnersUp: ranked.slice(playbook ? 1 : 0, 3).map((r) => ({ id: r.id, score: r.score })),
     genuine: risk.genuine ?? null,
+    links: risk.links ?? null,
   };
 }
 

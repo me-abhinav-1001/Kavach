@@ -2,6 +2,7 @@ import { AlertTriangle, Ban, IndianRupee, RotateCcw, ShieldAlert, ShieldCheck, S
 import FamilyAlerts from './FamilyAlerts.jsx';
 import WhyPanel from './WhyPanel.jsx';
 import { RecoveryChips } from './Recovery.jsx';
+import LinkReport from './LinkReport.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { cx } from '../lib/ui.js';
 
@@ -58,6 +59,7 @@ export default function VerdictCard({ result, onReplay, speaking, onEscalate, on
               ))}
             </ul>
           </section>
+          <LinkReport links={result.links} />
           {result.riskLevel !== 'SAFE' && onRecover && (
             <RecoveryChips onPick={onRecover} picked={result.recovery?.plans?.map((p) => p.id)} busy={busy} />
           )}

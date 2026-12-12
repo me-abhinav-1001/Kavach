@@ -127,6 +127,7 @@ export class SessionManager {
       if (levelRank(scam.riskLevel) > levelRank(prev.riskLevel)) {
         Object.assign(next, { id: scam.id, title: scam.title, titleHi: scam.titleHi, riskLevel: scam.riskLevel, riskBasis: scam.riskBasis });
       }
+      if (scam.links) next.links = scam.links;
       if (scam.playbookId && (!prev.playbookId || scam.playbookScore > prev.playbookScore)) {
         Object.assign(next, { playbookId: scam.playbookId, playbookScore: scam.playbookScore });
       }
@@ -295,6 +296,7 @@ export class SessionManager {
       riskLevel: scam.riskLevel,
       riskBasis: scam.riskBasis,
       reasons: scam.reasons ?? [],
+      links: scam.links ?? null,
       scamPattern: scam.id,
       scamTitle: scam.title,
       scamTitleHi: scam.titleHi,

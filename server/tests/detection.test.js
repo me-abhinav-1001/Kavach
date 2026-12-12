@@ -29,6 +29,7 @@ describe('Hard rules (each backed by an official source)', () => {
     ['SAFE_ACCOUNT', 'unhone kaha saare paise RBI safe account mein daal do'],
     ['SECRECY_WITH_DEMAND', 'kisi ko mat batana aur abhi 20,000 paise bhejo'],
     ['PAY_TO_RECEIVE', 'aapne lottery jeeti hai, bas processing fee bharo'],
+    ['FAKE_LINK', 'SMS aaya: aapka YONO account band, PAN update karein http://sbi-kyc-update.in/login'],
   ];
   for (const [rule, text] of cases) {
     test(`${rule} → CRITICAL`, () => {
@@ -358,5 +359,32 @@ describe('Recovery steps ("I already did X")', () => {
         for (const n of `${e.en} ${e['hi-Latn']} ${e.hi}`.match(/\d{4,}/g) ?? []) assert.ok(['1930', '1947'].includes(n), `${key}: ${n}`);
       }
     }
+  });
+});
+
+describe('Link checker', async () => {
+  const { checkLink, checkLinks, extractLinks } = await import('../engine/linkChecker.js');
+  const items = fixture('detection-links');
+  test(`labelled links: scams flagged, official recognised, ordinary sites never "fake" (${items.length} links)`, () => {
+    const fails = [];
+    for (const it of items) {
+      const v = checkLink(it.url).verdict;
+      const ok = it.label === 'scam' ? ['SUSPICIOUS', 'DANGEROUS'].includes(v) : it.label === 'official' ? v === 'OFFICIAL' : v !== 'DANGEROUS';
+      if (!ok) fails.push(`${it.label} ${it.url} → ${v}`);
+    }
+    assert.deepEqual(fails, []);
+  });
+  test('finds links in messy text and never calls a link "safe"', () => {
+    assert.deepEqual(extractLinks('Pay now: bit.ly/abc, or visit https://sbi-kyc.in/x.'), ['bit.ly/abc', 'https://sbi-kyc.in/x']);
+    const verdicts = items.map((it) => checkLink(it.url).verdict);
+    assert.ok(!verdicts.includes('SAFE'));
+    assert.equal(checkLinks('no links here').worst, null);
+  });
+  test('a fake link in a message is CRITICAL with the FAKE_LINK warning; an official one alone is not', () => {
+    const fake = analyzeTranscript('Dear customer, your account is blocked. Update KYC: https://hdfcbank-netbanking-kyc.online');
+    assert.equal(fake.scam.riskLevel, 'CRITICAL');
+    assert.ok(fake.scam.rulesFired.includes('FAKE_LINK'));
+    const real = analyzeTranscript('Bank ka message aaya, statement dekhne ke liye https://www.hdfcbank.com');
+    assert.ok(['SAFE', 'CAUTION'].includes(real.scam.riskLevel), real.scam.riskLevel);
   });
 });

@@ -262,6 +262,20 @@ export const RULE_PATTERNS = {
       en: ['Do NOT keep it secret — tell your family now', 'Do NOT send money or share an OTP', 'Do NOT stay on the call'],
     },
   },
+  FAKE_LINK: {
+    id: 'FAKE_LINK',
+    title: 'Fake Link (Phishing) Scam',
+    titleHi: 'Nakli Link Dhokha',
+    ncrpCategory: 'Online Financial Fraud — Phishing Link / Malicious App (APK)',
+    warning: {
+      hi: 'Rukiye! Yeh link nakli hai. Bank ya sarkari daftar ka naam dikhakar yeh aapka OTP, PIN ya card number churane ke liye banaya gaya hai. Link mat kholiye, kuch mat bhariye, aur koi app install mat kijiye.',
+      en: 'Stop! This link is fake. It uses a bank or government name to steal your OTP, PIN or card number. Do not open it, do not fill anything in, and do not install any app.',
+    },
+    doNotRules: {
+      hi: ['Message mein aaye link ko mat kholiye', 'Kisi page par OTP, PIN ya card number mat bhariye', 'Bank ka kaam sirf uske official app ya branch se kijiye'],
+      en: ['Do NOT open links that come in messages', 'Do NOT enter an OTP, PIN or card number on any page', "Use only your bank's official app or branch"],
+    },
+  },
   PAY_TO_RECEIVE: {
     id: 'PAY_TO_RECEIVE',
     title: 'Advance-Fee Fraud (Pay to Receive)',
@@ -284,7 +298,7 @@ export const RULE_TO_PLAYBOOK = { PIN_TO_RECEIVE: 'UPI_COLLECT_QR', REMOTE_ACCES
 export function patternForRules(ruleIds = []) {
   // Most specific first: "RBI safe account" should get the safe-account warning, not the
   // general digital-arrest one, even though both rules fire.
-  const PRIORITY = ['PIN_TO_RECEIVE', 'REMOTE_ACCESS', 'SAFE_ACCOUNT', 'CREDENTIAL_REQUEST', 'PAY_TO_RECEIVE', 'DIGITAL_ARREST', 'SECRECY_WITH_DEMAND'];
+  const PRIORITY = ['PIN_TO_RECEIVE', 'REMOTE_ACCESS', 'FAKE_LINK', 'SAFE_ACCOUNT', 'CREDENTIAL_REQUEST', 'PAY_TO_RECEIVE', 'DIGITAL_ARREST', 'SECRECY_WITH_DEMAND'];
   const ordered = [...new Set(ruleIds.filter(Boolean))].sort((a, b) => PRIORITY.indexOf(a) - PRIORITY.indexOf(b));
   for (const id of ordered) {
     if (RULE_TO_PLAYBOOK[id]) return getPlaybook(RULE_TO_PLAYBOOK[id]);

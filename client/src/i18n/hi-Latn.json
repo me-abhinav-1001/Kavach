@@ -204,5 +204,10 @@
   "trust.rules": "RBI / I4C ke 7 niyam",
   "trust.noKeys": "Bina cloud key ke bhi chalta hai",
   "trust.helpline": "1930 ek tap mein",
-  "trust.private": "Kuch record nahi hota"
+  "trust.private": "Kuch record nahi hota",
+  "links.title": "Is message ke link",
+  "links.DANGEROUS": "Nakli link",
+  "links.SUSPICIOUS": "Shaq wala link",
+  "links.OFFICIAL": "Asli address",
+  "links.UNKNOWN": "Anjaan site — saavdhaan"
 }

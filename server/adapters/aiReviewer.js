@@ -51,6 +51,7 @@ Hard rules (official guidance says these are always fraud). Set hardRule to the 
 - REMOTE_ACCESS: asked to install AnyDesk, TeamViewer, QuickSupport, RustDesk, an APK, or to share the screen.
 - SAFE_ACCOUNT: asked to move money to a "safe", "secure", "RBI" or "government" account.
 - SECRECY_WITH_DEMAND: told to keep it secret or stay on the call while being asked for money or an OTP.
+- FAKE_LINK: a link that puts a bank / government / company name on an address that is not theirs, a lookalike spelling (amaz0n, hdfcbnak), or an .apk app download.
 - PAY_TO_RECEIVE: asked to pay a fee, tax, GST, charge or deposit first in order to receive a prize, refund, gift, loan, job, policy payout or parcel.
 
 Scam patterns: DIGITAL_ARREST, KYC_FRAUD (fake bank KYC/account block), ELECTRICITY_SCAM (fake power cut), UPI_COLLECT_QR (QR/collect "receive money" trap, OLX/army buyer), APK_SCREEN_SHARE (remote access apps), COURIER_PARCEL (fake courier/customs fee), RELATIVE_VOICE_CLONE (relative in trouble, new number, AI voice), JOB_TASK_SCAM (task/like jobs, investment doubling), LOTTERY_CASHBACK (prize/lottery/cashback fee), TAX_REFUND_FRAUD (fake income-tax refund). Use OTHER for a different fraud and NONE when there is none.

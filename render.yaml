@@ -17,6 +17,20 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
+      # Optional — durable storage (Neon Postgres; pooled URL). Without it: JSON file only.
+      - key: DATABASE_URL
+        sync: false
+      # Optional — real SMS sign-in codes + WhatsApp bot (Twilio). Without them: demo codes on screen.
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_VERIFY_SID
+        sync: false
+      - key: TWILIO_WHATSAPP_FROM   # whatsapp:+14155238886 for the Twilio sandbox
+        sync: false
+      - key: PUBLIC_URL             # https://<service>.onrender.com — WhatsApp signature check + invite links
+        sync: false
       # Public-link protection (server/security/limits.js)
       - key: CLOUD_DAILY_LIMIT  # paid cloud calls per day for all visitors; then local mode until tomorrow
         value: "3000"

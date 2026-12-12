@@ -3,6 +3,7 @@ import { CheckCircle2, Cpu, ExternalLink, History, Pencil, Star, Trash2, UserPlu
 import { isMachineTranslated, useI18n } from '../i18n/index.jsx';
 import { cx, formatINR, formatISTShort } from '../lib/ui.js';
 import { ComfortControls } from './ComfortControls.jsx';
+import { AccountSection } from './Account.jsx';
 
 const STATUS_STYLE = {
   blocked: 'bg-emerald-50 text-emeraldx ring-emerald-200',
@@ -104,6 +105,12 @@ export default function SettingsDrawer({ open, onClose, appState, health, action
             <X aria-hidden className="h-6 w-6" />
           </button>
         </div>
+
+        {/* Optional sign-in: family dashboard, same data on any device */}
+        <section className="space-y-3 border-b border-slate-200 bg-gradient-to-br from-indigo-50/80 to-emerald-50/60 px-5 py-5">
+          <h3 className="text-xl font-bold">{t('account.title')}</h3>
+          <AccountSection />
+        </section>
 
         {/* SOS contacts */}
         <section className="space-y-3 px-5 py-5">

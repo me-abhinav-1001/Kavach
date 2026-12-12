@@ -16,7 +16,7 @@ import SettingsDrawer from './components/SettingsDrawer.jsx';
 import { useVoiceIO } from './hooks/useVoiceIO.js';
 import { useLiveGuard } from './hooks/useLiveGuard.js';
 import { GuardEntry, HangUpTakeover, LiveGuardPanel, playAlarm } from './components/LiveGuard.jsx';
-import { api } from './lib/api.js';
+import { api, onAuthChange } from './lib/api.js';
 
 /**
  * The conversation currently on screen, so a refresh brings it back. A refresh (or back /
@@ -181,6 +181,9 @@ export default function App() {
       })
       .catch(() => rememberCase(null)); // gone (e.g. data removed) → start fresh
   }, []);
+
+  // Signing in or out switches to the account's (or this device's) space: reload what is shown.
+  useEffect(() => onAuthChange(() => refreshState()), [refreshState]);
 
   // Share → Kavach from WhatsApp / Messages (installed app): open the message check with it.
   useEffect(() => {

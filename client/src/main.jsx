@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
+import FamilyDashboard from './components/FamilyDashboard.jsx';
 import { I18nProvider } from './i18n/index.jsx';
 import './index.css';
 import { applyTextScale } from './lib/prefs.js';
@@ -14,7 +15,7 @@ if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (na
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <I18nProvider>
-      <App />
+      {window.location.pathname.startsWith('/family') ? <FamilyDashboard /> : <App />}
     </I18nProvider>
   </React.StrictMode>,
 );

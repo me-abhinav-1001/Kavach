@@ -20,8 +20,34 @@ export function deviceKey() {
   }
 }
 
+/** Optional sign-in: the token (and who is signed in), kept on this device. */
+const AUTH_KEY = 'kavach.auth';
+const authListeners = new Set();
+export function getAuth() {
+  try {
+    return JSON.parse(localStorage.getItem(AUTH_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+export function setAuth(value) {
+  try {
+    if (value) localStorage.setItem(AUTH_KEY, JSON.stringify(value));
+    else localStorage.removeItem(AUTH_KEY);
+  } catch {
+    /* private mode */
+  }
+  authListeners.forEach((fn) => fn(value));
+}
+export const onAuthChange = (fn) => {
+  authListeners.add(fn);
+  return () => authListeners.delete(fn);
+};
+
 async function request(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
   const init = { method, headers: { 'X-Kavach-Device': deviceKey() }, signal: AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined };
+  const token = getAuth()?.token;
+  if (token) init.headers.Authorization = `Bearer ${token}`;
   if (body instanceof FormData) init.body = body;
   else if (body !== undefined) {
     init.headers['Content-Type'] = 'application/json';
@@ -32,6 +58,8 @@ async function request(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
   if (!res.ok) {
     const err = new Error(data.error || `Request failed (${res.status})`);
     err.status = res.status;
+    err.data = data;
+    if (res.status === 401 && token) setAuth(null); // signed out elsewhere / expired
     throw err;
   }
   return data;
@@ -48,6 +76,14 @@ export const api = {
   loadDemoData: () => request('/api/demo-data', { method: 'POST' }),
   reset: () => request('/api/reset', { method: 'POST' }),
   analyze: (payload) => request('/api/analyze', { method: 'POST', body: payload, timeoutMs: 25000 }),
+  authStart: (phone) => request('/api/auth/start', { method: 'POST', body: { phone } }),
+  authVerify: (phone, code, name) => request('/api/auth/verify', { method: 'POST', body: { phone, code, name } }),
+  authMe: () => request('/api/auth/me'),
+  logout: () => request('/api/auth/logout', { method: 'POST', body: {} }),
+  familyInvite: () => request('/api/family/invite', { method: 'POST', body: {} }),
+  familyAccept: (code) => request('/api/family/accept', { method: 'POST', body: { code } }),
+  familyDashboard: () => request('/api/family/dashboard'),
+  familyUnlink: (userId) => request(`/api/family/link/${encodeURIComponent(userId)}`, { method: 'DELETE' }),
   readScreenshot: (form) => request('/api/read-screenshot', { method: 'POST', body: form, timeoutMs: 30000 }),
   guard: (payload) => request('/api/guard', { method: 'POST', body: payload, timeoutMs: 8000 }),
   recovery: (payload) => request('/api/recovery', { method: 'POST', body: payload }),

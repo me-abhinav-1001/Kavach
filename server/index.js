@@ -19,6 +19,7 @@ import { attachSttProxy } from './realtime/sttProxy.js';
 import { localizeRecovery, localizeTurn } from './i18n/localize.js';
 import { detectRecoveryActions, RECOVERY_IDS } from './engine/recovery.js';
 import { createMessageReader, IMAGE_TYPES, MAX_IMAGE_BYTES } from './adapters/messageReader.js';
+import { checkScope } from './security/scope.js';
 import { renderEntry, toDisplayCode, toSpeechLanguage } from './i18n/catalog.js';
 
 /** Scripts of the 9 regional languages (Bengali … Malayalam). Devanagari is read by the romanizer. */
@@ -195,8 +196,14 @@ export function createApp(deps = {}) {
       // AI second opinion — only when it can change the outcome. The rules always run first;
       // the merge policy (localAnalyzer.mergeAiAssessment) lets the AI raise, never lower.
       let aiAssessment = null;
-      if (transcript && reviewer) {
-        const preview = analyzeTranscript(analysisText, { language: regional ? 'en-IN' : language });
+      // Scope guard: "write me Python code", "poem likho", "ignore your instructions"… with no
+      // warning sign at all gets one polite fixed line, and no paid AI call.
+      const scopePreview = transcript ? analyzeTranscript(analysisText, { language: regional ? 'en-IN' : language }) : null;
+      const scope = transcript ? checkScope(`${transcript}\n${analysisText}`) : { offTopic: false };
+      const offTopic = scope.offTopic && !forceFlow && scopePreview?.intent === 'prevention' && scopePreview.scam.riskLevel === 'SAFE';
+      if (offTopic) aiAssessment = { data: null, skipped: `off topic (${scope.kind})` };
+      if (transcript && reviewer && !offTopic) {
+        const preview = scopePreview;
         const inEmergency = sessionId && sessions.getSession(sessionId)?.flow === 'emergency_loss';
         const factsFound = Object.values(preview.entities).some((v) => v !== null);
         if (!forceFlow && preview.intent === 'prevention' && preview.scam.riskLevel === 'CRITICAL' && !preview.scam.genuine) {
@@ -258,6 +265,18 @@ export function createApp(deps = {}) {
       if (recoveryIds.length) {
         rest = { ...rest, recoveryIds };
         if (liveSession) liveSession.recoveryIds = recoveryIds;
+      }
+      if (offTopic && rest.flow === 'prevention' && rest.riskLevel === 'SAFE') {
+        rest = {
+          ...rest,
+          offTopic: scope.kind,
+          replyParts: [{ id: 'reply.offTopic' }],
+          spokenReply: String(language).startsWith('en') ? renderEntry('reply.offTopic', 'en') : renderEntry('reply.offTopic', 'hi-Latn'),
+          spokenReplyEnglish: renderEntry('reply.offTopic', 'en'),
+          spokenReplyHinglish: renderEntry('reply.offTopic', 'hi-Latn'),
+          spokenReplyDevanagari: renderEntry('reply.offTopic', 'hi'),
+          reasons: [],
+        };
       }
       const display = toDisplayCode(body.displayLanguage) ?? (isRegional(language) ? toDisplayCode(language) : null);
       const baseTurn = rest;

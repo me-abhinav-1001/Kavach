@@ -259,6 +259,12 @@ function buildCatalog() {
   };
   // Recovery steps — "I already did X, now what?" (server/engine/recovery.js). Only contacts a
   // scammer cannot fake: the senior's own card / bank app, 1930, cybercrime.gov.in, UIDAI, Sanchar Saathi.
+  // Scope guard: Kavach only helps with calls, messages and money fraud.
+  c['reply.offTopic'] = {
+    en: 'I can only help with suspicious calls, messages and money fraud. Tell me what the caller or the message said, or tap 1930 if money has gone.',
+    'hi-Latn': 'Main sirf shaq wale call, message aur paison ke dhokhe mein madad karti hoon. Bataiye call karne wale ne ya message mein kya kaha, ya paisa gaya ho toh 1930 dabaiye.',
+    hi: 'मैं सिर्फ़ शक वाले कॉल, मैसेज और पैसों के धोखे में मदद करती हूँ। बताइए कॉल करने वाले ने या मैसेज में क्या कहा, या पैसा गया हो तो 1930 दबाइए।',
+  };
   // Live Guard: what Kavach says out loud during a call on speakerphone.
   c['guard.alert'] = {
     en: 'Stop! Hang up the phone now. This is a {title}. Do not give any money, OTP or PIN.',

@@ -224,5 +224,6 @@
   "msg.tooLarge": "This picture is too large (max 5 MB).",
   "msg.back": "Back",
   "msg.shareTip": "Tip: once Kavach is on your home screen, use Share in WhatsApp or Messages and choose Kavach.",
-  "result.messageChecked": "Message checked"
+  "result.messageChecked": "Message checked",
+  "verdict.offTopic": "I only help with scams and fraud"
 }

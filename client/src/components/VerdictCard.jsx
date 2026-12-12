@@ -17,7 +17,7 @@ const STYLES = {
 /** Flow A — the verdict: what to do first, then what not to do, then why. */
 export default function VerdictCard({ result, onReplay, speaking, onEscalate, onReset, onRecover, busy }) {
   const { t } = useI18n();
-  const style = STYLES[result.riskLevel] ?? STYLES.HIGH;
+  const style = result.offTopic ? STYLES.CAUTION : STYLES[result.riskLevel] ?? STYLES.HIGH;
   const { Icon } = style;
   const named = ['HIGH', 'CRITICAL'].includes(result.riskLevel);
 
@@ -30,7 +30,7 @@ export default function VerdictCard({ result, onReplay, speaking, onEscalate, on
           </span>
           <div>
             <h2 id="verdict-heading" className="text-3xl font-extrabold leading-tight">
-              {t(`verdict.${result.riskLevel}`)}
+              {result.offTopic ? t('verdict.offTopic') : t(`verdict.${result.riskLevel}`)}
             </h2>
             {named && <p className="mt-1 text-xl font-semibold opacity-95">{result.scamTitleLocal ?? result.scamTitle}</p>}
           </div>

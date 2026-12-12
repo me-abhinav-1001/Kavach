@@ -224,5 +224,6 @@
   "msg.tooLarge": "Yeh photo bahut badi hai (zyada se zyada 5 MB).",
   "msg.back": "Peeche",
   "msg.shareTip": "Salaah: Kavach home screen par ho toh WhatsApp ya Messages mein Share dabakar Kavach chuniye.",
-  "result.messageChecked": "Jaancha gaya message"
+  "result.messageChecked": "Jaancha gaya message",
+  "verdict.offTopic": "Main sirf dhokhe mein madad karti hoon"
 }

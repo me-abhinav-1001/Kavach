@@ -201,7 +201,15 @@
     "recovery.ID_SHARED.title": "મેં આધાર કે પૅન આપી દીધો",
     "recovery.ID_SHARED.1": "એમ-આધાર ઍપ કે myaadhaar.uidai.gov.in પર તમારું આધાર બાયોમેટ્રિક લૉક કરો. યુઆઈડીએઆઈની હેલ્પલાઇન 1947 છે.",
     "recovery.ID_SHARED.2": "હવે પછી જે પણ ઓટીપી આવે, તે કોઈને ન આપો — ઠગ આધાર કે પૅનથી તમારા નામે લોન કે નવું સિમ લેવાનો પ્રયાસ કરે છે.",
-    "recovery.ID_SHARED.3": "પરિવારને કહો કે સંચાર સાથી પર જુએ કે તમારા નામે કયા કયા મોબાઇલ નંબર છે, અને અજાણ્યા નંબરની ફરિયાદ કરે."
+    "recovery.ID_SHARED.3": "પરિવારને કહો કે સંચાર સાથી પર જુએ કે તમારા નામે કયા કયા મોબાઇલ નંબર છે, અને અજાણ્યા નંબરની ફરિયાદ કરે.",
+    "warning.FAKE_LINK": "થોભો! આ લિંક નકલી છે. બેંક કે સરકારી ઑફિસનું નામ બતાવીને એ તમારો ઓટીપી, પિન કે કાર્ડ નંબર ચોરવા માટે બનાવી છે. લિંક ન ખોલો, કંઈ ન ભરો, અને કોઈ ઍપ ઇન્સ્ટોલ ન કરો.",
+    "doNot.FAKE_LINK.0": "મેસેજમાં આવેલી લિંક ન ખોલો",
+    "doNot.FAKE_LINK.1": "કોઈ પેજ પર ઓટીપી, પિન કે કાર્ડ નંબર ન ભરો",
+    "doNot.FAKE_LINK.2": "બેંકનું કામ ફક્ત એની સત્તાવાર ઍપ કે બ્રાન્ચમાંથી કરો",
+    "title.FAKE_LINK": "નકલી લિંક છેતરપિંડી",
+    "rule.FAKE_LINK.title": "નકલી લિંક: બેંક કે સરકારી નામવાળું નકલી સરનામું, કે ઍપ (એપીકે ફાઇલ) ડાઉનલોડ",
+    "rule.FAKE_LINK.why": "આવા પેજ પર ઓટીપી, પિન કે કાર્ડ નંબર નાખતાં જ તમારા પૈસા ઠગના હાથમાં જાય છે.",
+    "reply.offTopic": "હું ફક્ત શંકાસ્પદ કૉલ, મેસેજ અને પૈસાની છેતરપિંડીમાં મદદ કરી શકું છું. કૉલ કરનારે કે મેસેજમાં શું કહ્યું એ મને કહો, અથવા પૈસા ગયા હોય તો 1930 દબાવો."
   },
   "sources": {
     "warning.DIGITAL_ARREST": "Stop! This is a 100% fake call. Police, CBI or any government officer never arrests anyone on a video call or asks for money. There is no such thing as a \"digital arrest\". Hang up now and tell your family.",
@@ -398,6 +406,14 @@
     "recovery.ID_SHARED.title": "I shared my Aadhaar or PAN",
     "recovery.ID_SHARED.1": "Lock your Aadhaar biometrics in the mAadhaar app or on myaadhaar.uidai.gov.in. The UIDAI helpline is 1947.",
     "recovery.ID_SHARED.2": "Do not share any OTP that arrives next — scammers use Aadhaar or PAN to try a loan or a new SIM in your name.",
-    "recovery.ID_SHARED.3": "Ask your family to check on Sanchar Saathi which mobile numbers are registered in your name, and report any you don’t know."
+    "recovery.ID_SHARED.3": "Ask your family to check on Sanchar Saathi which mobile numbers are registered in your name, and report any you don’t know.",
+    "warning.FAKE_LINK": "Stop! This link is fake. It uses a bank or government name to steal your OTP, PIN or card number. Do not open it, do not fill anything in, and do not install any app.",
+    "doNot.FAKE_LINK.0": "Do NOT open links that come in messages",
+    "doNot.FAKE_LINK.1": "Do NOT enter an OTP, PIN or card number on any page",
+    "doNot.FAKE_LINK.2": "Use only your bank's official app or branch",
+    "title.FAKE_LINK": "Fake Link (Phishing) Scam",
+    "rule.FAKE_LINK.title": "A fake link: a bank or government name on a fake address, or an app (.apk) download",
+    "rule.FAKE_LINK.why": "Typing an OTP, PIN or card number into such a page hands your money to the fraudster.",
+    "reply.offTopic": "I can only help with suspicious calls, messages and money fraud. Tell me what the caller or the message said, or tap 1930 if money has gone."
   }
 }

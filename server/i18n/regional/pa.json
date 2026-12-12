@@ -201,7 +201,15 @@
     "recovery.ID_SHARED.title": "ਮੈਂ ਆਧਾਰ ਜਾਂ ਪੈਨ ਦੱਸ ਦਿੱਤਾ",
     "recovery.ID_SHARED.1": "ਐਮ-ਆਧਾਰ ਐਪ ਜਾਂ myaadhaar.uidai.gov.in 'ਤੇ ਆਪਣਾ ਆਧਾਰ ਬਾਇਓਮੈਟ੍ਰਿਕ ਲੌਕ ਕਰੋ। ਯੂਆਈਡੀਏਆਈ ਦੀ ਹੈਲਪਲਾਈਨ 1947 ਹੈ।",
     "recovery.ID_SHARED.2": "ਇਸ ਤੋਂ ਬਾਅਦ ਜੋ ਵੀ ਓਟੀਪੀ ਆਵੇ, ਨਾ ਦੱਸੋ — ਠੱਗ ਆਧਾਰ ਜਾਂ ਪੈਨ ਨਾਲ ਤੁਹਾਡੇ ਨਾਂ 'ਤੇ ਲੋਨ ਜਾਂ ਨਵਾਂ ਸਿਮ ਲੈਣ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰਦੇ ਹਨ।",
-    "recovery.ID_SHARED.3": "ਪਰਿਵਾਰ ਨੂੰ ਕਹੋ ਕਿ ਸੰਚਾਰ ਸਾਥੀ 'ਤੇ ਦੇਖਣ ਕਿ ਤੁਹਾਡੇ ਨਾਂ 'ਤੇ ਕਿਹੜੇ-ਕਿਹੜੇ ਮੋਬਾਈਲ ਨੰਬਰ ਹਨ, ਅਤੇ ਅਣਜਾਣ ਨੰਬਰ ਦੀ ਸ਼ਿਕਾਇਤ ਕਰਨ।"
+    "recovery.ID_SHARED.3": "ਪਰਿਵਾਰ ਨੂੰ ਕਹੋ ਕਿ ਸੰਚਾਰ ਸਾਥੀ 'ਤੇ ਦੇਖਣ ਕਿ ਤੁਹਾਡੇ ਨਾਂ 'ਤੇ ਕਿਹੜੇ-ਕਿਹੜੇ ਮੋਬਾਈਲ ਨੰਬਰ ਹਨ, ਅਤੇ ਅਣਜਾਣ ਨੰਬਰ ਦੀ ਸ਼ਿਕਾਇਤ ਕਰਨ।",
+    "warning.FAKE_LINK": "ਰੁਕੋ ਜੀ! ਇਹ ਲਿੰਕ ਨਕਲੀ ਹੈ। ਇਹ ਬੈਂਕ ਜਾਂ ਸਰਕਾਰੀ ਦਫ਼ਤਰ ਦਾ ਨਾਂ ਵਰਤ ਕੇ ਤੁਹਾਡਾ ਓਟੀਪੀ, ਪਿੰਨ ਜਾਂ ਕਾਰਡ ਨੰਬਰ ਚੋਰੀ ਕਰਨ ਲਈ ਬਣਾਇਆ ਗਿਆ ਹੈ। ਲਿੰਕ ਨਾ ਖੋਲ੍ਹੋ, ਕੁਝ ਵੀ ਨਾ ਭਰੋ, ਅਤੇ ਕੋਈ ਐਪ ਇੰਸਟਾਲ ਨਾ ਕਰੋ।",
+    "doNot.FAKE_LINK.0": "ਮੈਸੇਜ ਵਿੱਚ ਆਏ ਲਿੰਕ ਨਾ ਖੋਲ੍ਹੋ",
+    "doNot.FAKE_LINK.1": "ਕਿਸੇ ਵੀ ਪੇਜ 'ਤੇ ਓਟੀਪੀ, ਪਿੰਨ ਜਾਂ ਕਾਰਡ ਨੰਬਰ ਨਾ ਭਰੋ",
+    "doNot.FAKE_LINK.2": "ਬੈਂਕ ਦਾ ਕੰਮ ਸਿਰਫ਼ ਉਸ ਦੀ ਅਸਲੀ ਐਪ ਜਾਂ ਬ੍ਰਾਂਚ ਤੋਂ ਕਰੋ",
+    "title.FAKE_LINK": "ਨਕਲੀ ਲਿੰਕ ਵਾਲਾ ਧੋਖਾ",
+    "rule.FAKE_LINK.title": "ਨਕਲੀ ਲਿੰਕ: ਬੈਂਕ ਜਾਂ ਸਰਕਾਰੀ ਨਾਂ ਵਾਲਾ ਨਕਲੀ ਪਤਾ, ਜਾਂ ਐਪ (ਏਪੀਕੇ ਫ਼ਾਈਲ) ਡਾਊਨਲੋਡ",
+    "rule.FAKE_LINK.why": "ਅਜਿਹੇ ਪੇਜ 'ਤੇ ਓਟੀਪੀ, ਪਿੰਨ ਜਾਂ ਕਾਰਡ ਨੰਬਰ ਭਰਦੇ ਹੀ ਤੁਹਾਡੇ ਪੈਸੇ ਠੱਗ ਕੋਲ ਚਲੇ ਜਾਂਦੇ ਹਨ।",
+    "reply.offTopic": "ਮੈਂ ਸਿਰਫ਼ ਸ਼ੱਕ ਵਾਲੀਆਂ ਕਾਲਾਂ, ਮੈਸੇਜਾਂ ਅਤੇ ਪੈਸਿਆਂ ਦੇ ਧੋਖੇ ਵਿੱਚ ਮਦਦ ਕਰ ਸਕਦੀ ਹਾਂ। ਦੱਸੋ ਜੀ, ਕਾਲ ਕਰਨ ਵਾਲੇ ਨੇ ਜਾਂ ਮੈਸੇਜ ਵਿੱਚ ਕੀ ਕਿਹਾ ਗਿਆ। ਜੇ ਪੈਸੇ ਚਲੇ ਗਏ ਹਨ, ਤਾਂ 1930 ਦਬਾਓ।"
   },
   "sources": {
     "warning.DIGITAL_ARREST": "Stop! This is a 100% fake call. Police, CBI or any government officer never arrests anyone on a video call or asks for money. There is no such thing as a \"digital arrest\". Hang up now and tell your family.",
@@ -398,6 +406,14 @@
     "recovery.ID_SHARED.title": "I shared my Aadhaar or PAN",
     "recovery.ID_SHARED.1": "Lock your Aadhaar biometrics in the mAadhaar app or on myaadhaar.uidai.gov.in. The UIDAI helpline is 1947.",
     "recovery.ID_SHARED.2": "Do not share any OTP that arrives next — scammers use Aadhaar or PAN to try a loan or a new SIM in your name.",
-    "recovery.ID_SHARED.3": "Ask your family to check on Sanchar Saathi which mobile numbers are registered in your name, and report any you don’t know."
+    "recovery.ID_SHARED.3": "Ask your family to check on Sanchar Saathi which mobile numbers are registered in your name, and report any you don’t know.",
+    "warning.FAKE_LINK": "Stop! This link is fake. It uses a bank or government name to steal your OTP, PIN or card number. Do not open it, do not fill anything in, and do not install any app.",
+    "doNot.FAKE_LINK.0": "Do NOT open links that come in messages",
+    "doNot.FAKE_LINK.1": "Do NOT enter an OTP, PIN or card number on any page",
+    "doNot.FAKE_LINK.2": "Use only your bank's official app or branch",
+    "title.FAKE_LINK": "Fake Link (Phishing) Scam",
+    "rule.FAKE_LINK.title": "A fake link: a bank or government name on a fake address, or an app (.apk) download",
+    "rule.FAKE_LINK.why": "Typing an OTP, PIN or card number into such a page hands your money to the fraudster.",
+    "reply.offTopic": "I can only help with suspicious calls, messages and money fraud. Tell me what the caller or the message said, or tap 1930 if money has gone."
   }
 }

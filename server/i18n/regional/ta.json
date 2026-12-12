@@ -201,7 +201,15 @@
     "recovery.ID_SHARED.title": "ஆதார் அல்லது பான் சொல்லிவிட்டேன்",
     "recovery.ID_SHARED.1": "எம்ஆதார் ஆப்பில் அல்லது myaadhaar.uidai.gov.in-ல் உங்க ஆதார் பயோமெட்ரிக்கை லாக் பண்ணுங்க. யுஐடிஏஐ உதவி எண் 1947.",
     "recovery.ID_SHARED.2": "இனி வரும் எந்த ஓடிபியையும் சொல்லாதீங்க — மோசடிக்காரர்கள் ஆதார், பான் வைத்து உங்க பெயரில் கடனோ புது சிம்மோ வாங்க முயற்சி செய்வாங்க.",
-    "recovery.ID_SHARED.3": "உங்க பெயரில் எந்தெந்த மொபைல் நம்பர்கள் இருக்கு என்று சஞ்சார் சாத்தியில் பார்க்கச் சொல்லி குடும்பத்தினரிடம் கேளுங்க. தெரியாத நம்பர் இருந்தா புகார் கொடுங்க."
+    "recovery.ID_SHARED.3": "உங்க பெயரில் எந்தெந்த மொபைல் நம்பர்கள் இருக்கு என்று சஞ்சார் சாத்தியில் பார்க்கச் சொல்லி குடும்பத்தினரிடம் கேளுங்க. தெரியாத நம்பர் இருந்தா புகார் கொடுங்க.",
+    "warning.FAKE_LINK": "நில்லுங்க! இந்த லிங்க் போலியானது. பேங்க் அல்லது அரசாங்கத்தின் பெயரைக் காட்டி, உங்க ஓடிபி, பின், கார்டு நம்பரை திருடுவதற்காகவே இது செய்யப்பட்டது. இதை திறக்காதீங்க, எதையும் நிரப்பாதீங்க, எந்த ஆப்பையும் இன்ஸ்டால் பண்ணாதீங்க.",
+    "doNot.FAKE_LINK.0": "மெசேஜில் வரும் லிங்கை திறக்காதீங்க",
+    "doNot.FAKE_LINK.1": "எந்த பக்கத்திலும் ஓடிபி, பின், கார்டு நம்பர் போடாதீங்க",
+    "doNot.FAKE_LINK.2": "பேங்க் வேலையை அதிகாரப்பூர்வ ஆப்பிலோ கிளையிலோ மட்டும் செய்யுங்க",
+    "title.FAKE_LINK": "போலி லிங்க் மோசடி",
+    "rule.FAKE_LINK.title": "போலி லிங்க்: பேங்க் / அரசாங்கப் பெயரில் போலி முகவரி, அல்லது ஆப் (ஏபிகே ஃபைல்) டவுன்லோட்",
+    "rule.FAKE_LINK.why": "இப்படிப்பட்ட பக்கத்தில் ஓடிபி, பின், கார்டு நம்பர் போட்டா, உங்க பணம் மோசடிக்காரனிடம் போய்விடும்.",
+    "reply.offTopic": "சந்தேகமான கால், மெசேஜ், பண மோசடி விஷயங்களில் மட்டும்தான் என்னால் உதவ முடியும். கால் பண்ணியவர் அல்லது மெசேஜில் என்ன சொன்னாங்க என்று சொல்லுங்க. பணம் போயிருந்தா 1930-ஐ அழுத்துங்க."
   },
   "sources": {
     "warning.DIGITAL_ARREST": "Stop! This is a 100% fake call. Police, CBI or any government officer never arrests anyone on a video call or asks for money. There is no such thing as a \"digital arrest\". Hang up now and tell your family.",
@@ -398,6 +406,14 @@
     "recovery.ID_SHARED.title": "I shared my Aadhaar or PAN",
     "recovery.ID_SHARED.1": "Lock your Aadhaar biometrics in the mAadhaar app or on myaadhaar.uidai.gov.in. The UIDAI helpline is 1947.",
     "recovery.ID_SHARED.2": "Do not share any OTP that arrives next — scammers use Aadhaar or PAN to try a loan or a new SIM in your name.",
-    "recovery.ID_SHARED.3": "Ask your family to check on Sanchar Saathi which mobile numbers are registered in your name, and report any you don’t know."
+    "recovery.ID_SHARED.3": "Ask your family to check on Sanchar Saathi which mobile numbers are registered in your name, and report any you don’t know.",
+    "warning.FAKE_LINK": "Stop! This link is fake. It uses a bank or government name to steal your OTP, PIN or card number. Do not open it, do not fill anything in, and do not install any app.",
+    "doNot.FAKE_LINK.0": "Do NOT open links that come in messages",
+    "doNot.FAKE_LINK.1": "Do NOT enter an OTP, PIN or card number on any page",
+    "doNot.FAKE_LINK.2": "Use only your bank's official app or branch",
+    "title.FAKE_LINK": "Fake Link (Phishing) Scam",
+    "rule.FAKE_LINK.title": "A fake link: a bank or government name on a fake address, or an app (.apk) download",
+    "rule.FAKE_LINK.why": "Typing an OTP, PIN or card number into such a page hands your money to the fraudster.",
+    "reply.offTopic": "I can only help with suspicious calls, messages and money fraud. Tell me what the caller or the message said, or tap 1930 if money has gone."
   }
 }

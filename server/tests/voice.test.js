@@ -193,3 +193,45 @@ describe('Regional-language turn through /api/analyze', () => {
     }
   });
 });
+
+describe('Hedged AI review (Claude first, Sarvam if slow)', async () => {
+  const { combineReviewers } = await import('../adapters/aiReviewer.js');
+  const fake = (provider, ms, ok = true) => {
+    const calls = { n: 0 };
+    return {
+      calls,
+      provider,
+      model: `${provider}-model`,
+      review: () => {
+        calls.n += 1;
+        return new Promise((r) => setTimeout(() => r(ok ? { ok: true, data: { by: provider }, meta: { provider } } : { ok: false, reason: `${provider} down` }), ms));
+      },
+    };
+  };
+  const opts = { hedgeMs: 40, preferPrimaryMs: 80 };
+  test('fast primary answers alone; the fallback is never called', async () => {
+    const a = fake('claude', 10);
+    const b = fake('sarvam', 5);
+    const res = await combineReviewers(a, b, opts).review('x');
+    assert.equal(res.data.by, 'claude');
+    assert.equal(b.calls.n, 0);
+  });
+  test('slow primary: the fallback starts at the hedge and wins after the preference window', async () => {
+    const t0 = Date.now();
+    const res = await combineReviewers(fake('claude', 400), fake('sarvam', 10), opts).review('x');
+    assert.equal(res.data.by, 'sarvam');
+    assert.match(res.meta.fallbackFrom, /claude/);
+    assert.ok(Date.now() - t0 < 200, `took ${Date.now() - t0} ms`);
+  });
+  test('primary arriving inside the preference window still wins over a ready fallback', async () => {
+    const res = await combineReviewers(fake('claude', 60), fake('sarvam', 5), opts).review('x');
+    assert.equal(res.data.by, 'claude');
+  });
+  test('primary failing early starts the fallback at once; both failing reports the primary', async () => {
+    const res = await combineReviewers(fake('claude', 5, false), fake('sarvam', 5), opts).review('x');
+    assert.equal(res.data.by, 'sarvam');
+    const both = await combineReviewers(fake('claude', 5, false), fake('sarvam', 5, false), opts).review('x');
+    assert.equal(both.ok, false);
+    assert.equal(both.reason, 'claude down');
+  });
+});

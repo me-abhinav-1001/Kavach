@@ -176,18 +176,66 @@ export function createAiReviewer(cfg) {
   if (cfg.provider === 'claude') return claude;
   if (cfg.provider === 'sarvam') return sarvam;
   if (cfg.provider === 'none') return null;
-  if (claude && sarvam) {
-    return {
-      provider: 'claude',
-      model: claude.model,
-      fallback: { provider: 'sarvam', model: sarvam.model },
-      async review(transcript, language) {
-        const first = await claude.review(transcript, language);
-        if (first.ok) return first;
-        const second = await sarvam.review(transcript, language);
-        return second.ok ? { ...second, meta: { ...second.meta, fallbackFrom: `claude (${first.reason})` } } : first;
-      },
-    };
-  }
+  if (claude && sarvam) return combineReviewers(claude, sarvam);
   return claude ?? sarvam;
+}
+
+export const HEDGE_MS = 2500; // Claude not back yet → start Sarvam in parallel
+export const PREFER_PRIMARY_MS = 4000; // until then, wait for Claude even if Sarvam is ready
+
+/**
+ * Hedged review: the primary (Claude — no false alarms in our evaluation) answers most cases.
+ * If it is slow, the fallback (Sarvam-105B, ~1 s) starts at HEDGE_MS; once PREFER_PRIMARY_MS has
+ * passed, whichever valid answer exists wins. If the primary fails early, the fallback starts at
+ * once. Worst case ≈ PREFER_PRIMARY_MS instead of two full timeouts back to back.
+ */
+export function combineReviewers(primary, fallback, { hedgeMs = HEDGE_MS, preferPrimaryMs = PREFER_PRIMARY_MS } = {}) {
+  return {
+    provider: primary.provider,
+    model: primary.model,
+    fallback: { provider: fallback.provider, model: fallback.model },
+    review(transcript, language) {
+      return new Promise((resolve) => {
+        let done = false;
+        let primaryRes = null;
+        let fallbackRes = null;
+        let fallbackStarted = false;
+        let preferWindowOver = false;
+        const timers = [];
+        const finish = (res) => {
+          if (done) return;
+          done = true;
+          timers.forEach(clearTimeout);
+          resolve(res);
+        };
+        const fromFallback = (res) => ({ ...res, meta: { ...res.meta, fallbackFrom: `${primary.provider} (${primaryRes?.reason ?? 'slow'})` } });
+        const decide = () => {
+          if (primaryRes?.ok) return finish(primaryRes);
+          if (fallbackRes?.ok && (preferWindowOver || primaryRes)) return finish(fromFallback(fallbackRes));
+          if (primaryRes && fallbackRes) return finish(primaryRes); // both failed: report the primary's reason
+          return undefined;
+        };
+        const startFallback = () => {
+          if (fallbackStarted || done) return;
+          fallbackStarted = true;
+          fallback.review(transcript, language).then((r) => {
+            fallbackRes = r;
+            decide();
+          });
+        };
+        primary.review(transcript, language).then((r) => {
+          primaryRes = r;
+          if (!r.ok) startFallback();
+          decide();
+        });
+        timers.push(setTimeout(startFallback, hedgeMs));
+        timers.push(
+          setTimeout(() => {
+            preferWindowOver = true;
+            decide();
+          }, preferPrimaryMs),
+        );
+      });
+    },
+  };
 }

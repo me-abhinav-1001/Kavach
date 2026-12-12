@@ -1,0 +1,21 @@
+{
+  "name": "Kavach — Scam Shield & 1930 Helper",
+  "short_name": "Kavach",
+  "description": "Voice-first scam shield and 1930 Golden-Hour helper for Indian senior citizens.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFDF9",
+  "theme_color": "#B91C1C",
+  "lang": "hi",
+  "categories": ["utilities", "security"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "1930 Cyber Helpline", "short_name": "Call 1930", "url": "/?call=1930", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

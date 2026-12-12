@@ -12,6 +12,8 @@ import ActionBar from './components/ActionBar.jsx';
 import { RecoveryCard } from './components/Recovery.jsx';
 import SettingsDrawer from './components/SettingsDrawer.jsx';
 import { useVoiceIO } from './hooks/useVoiceIO.js';
+import { useLiveGuard } from './hooks/useLiveGuard.js';
+import { GuardEntry, LiveGuardPanel, playAlarm } from './components/LiveGuard.jsx';
 import { api } from './lib/api.js';
 
 /**
@@ -58,6 +60,8 @@ export default function App() {
   const resultRef = useRef(null);
 
   const voice = useVoiceIO({ cloudMode: health?.mode === 'sarvam_cloud', t });
+  const guard = useLiveGuard({ cloudMode: health?.mode === 'sarvam_cloud' });
+  const [guardView, setGuardView] = useState(null); // { level, heard: [{id, text, english, level}] } while Live Guard is open
   const voiceRef = useRef(voice);
   voiceRef.current = voice;
   const latestResult = useRef(null);
@@ -218,6 +222,81 @@ export default function App() {
   const dontKnow = () => analyze({ transcript: tFor('en', 'followup.dontKnow'), shownText: t('followup.dontKnow'), language: 'en-IN', continueSession: true });
   const replay = () => result && speakReply(result);
 
+  // ---------------------------------------------------------------------------
+  // Live Guard: listen to the caller on speakerphone, warn the moment a scam shows.
+  // ---------------------------------------------------------------------------
+  const guardRef = useRef({ heard: [], level: 'SAFE', alerted: 'SAFE', ending: false });
+  const RANK = { SAFE: 0, CAUTION: 1, HIGH: 2, CRITICAL: 3 };
+  const onGuardSentence = async (text, meta) => {
+    const g = guardRef.current;
+    if (g.ending) return;
+    const entry = { id: `${Date.now()}-${g.heard.length}`, text, english: text, level: 'SAFE' };
+    g.heard = [...g.heard, entry];
+    setGuardView({ level: g.level, heard: g.heard });
+    let res;
+    try {
+      res = await api.guard({ sentence: text, previous: g.heard.slice(0, -1).slice(-5).map((h) => h.english), language: meta?.language, displayLanguage: i18nRef.current.display });
+    } catch {
+      return; // a missed check is retried with the next sentence (the window carries it)
+    }
+    entry.english = res.english;
+    entry.level = res.level;
+    if (RANK[res.level] > RANK[g.level]) g.level = res.level;
+    setGuardView({ level: g.level, heard: [...g.heard] });
+    if (!res.alert || RANK[res.level] <= RANK[g.alerted]) return;
+    g.alerted = res.level;
+    playAlarm();
+    guard.mutedRef.current = true; // don't hear our own warning
+    const critical = res.level === 'CRITICAL';
+    if (critical) {
+      g.ending = true;
+      demoTimers.current.forEach(clearTimeout);
+      guard.stop();
+    }
+    await voiceRef.current.speak(res.alert.text, res.alert.lang, { fallbackText: res.alert.fallbackText });
+    guard.mutedRef.current = false;
+    if (critical) {
+      // The full verdict (AI second opinion, family WhatsApp, recovery steps) on everything heard.
+      const heardText = g.heard.map((h) => h.text).join('. ');
+      setGuardView(null);
+      analyzeRef.current({ transcript: heardText, language: meta?.language, newSession: true });
+    }
+  };
+  const startGuard = () => {
+    voice.stopSpeaking();
+    voice.stopListening();
+    guardRef.current = { heard: [], level: 'SAFE', alerted: 'SAFE', ending: false };
+    setResult(null);
+    setGuardView({ level: 'SAFE', heard: [] });
+    guard.start(i18n.speech, (text, meta) => onGuardSentence(text, meta));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  /** A scripted "Mumbai Police" call, one sentence every few seconds, through the same checks. */
+  const GUARD_DEMO = [
+    'Namaste, main Mumbai Police cyber cell se Inspector Sharma bol raha hoon.',
+    'Aapke Aadhaar card se ek parcel book hua hai jismein drugs mile hain.',
+    'Aapke naam par arrest warrant hai. Yeh call disconnect mat kijiye aur kisi ko mat bataiye.',
+    'Verification ke liye 50,000 rupaye is account mein transfer kariye.',
+  ];
+  const demoTimers = useRef([]);
+  const startGuardDemo = () => {
+    voice.stopSpeaking();
+    guardRef.current = { heard: [], level: 'SAFE', alerted: 'SAFE', ending: false, demo: true };
+    setResult(null);
+    setGuardView({ level: 'SAFE', heard: [] });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    demoTimers.current.forEach(clearTimeout);
+    demoTimers.current = GUARD_DEMO.map((line, i) => setTimeout(() => onGuardSentence(line, { language: 'hi-IN' }), 1500 + i * 3500));
+  };
+  const stopGuard = () => {
+    demoTimers.current.forEach(clearTimeout);
+    guard.stop();
+    const g = guardRef.current;
+    setGuardView(null);
+    // Something worth a look was heard: show the full verdict on it.
+    if (g.heard.length && RANK[g.level] >= RANK.CAUTION) analyzeRef.current({ transcript: g.heard.map((h) => h.text).join('. '), newSession: true });
+  };
+
   /** "I already shared the OTP": fixed recovery steps in the senior's language, spoken aloud. */
   const recover = async (action) => {
     setBusy(true);
@@ -285,10 +364,13 @@ export default function App() {
           </p>
         )}
 
-        {!result && (
+        {guardView && <LiveGuardPanel guard={guard} level={guardView.level} heard={guardView.heard} onStop={stopGuard} />}
+
+        {!result && !guardView && (
           <div className="stagger grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
             <VoiceConsole {...consoleProps} />
             <div className="stagger space-y-5">
+              <GuardEntry onStart={startGuard} onDemo={startGuardDemo} busy={busy || voice.listening} />
               {!appState.setupComplete && <SetupCard onAddContact={() => setDrawer({ open: true, startWithAdd: true })} onLoadDemo={actions.loadDemo} />}
               <QuickActions onSuspicious={onMicPress} onMoneyLost={moneyLost} busy={busy || voice.listening} />
               <HowItWorks />

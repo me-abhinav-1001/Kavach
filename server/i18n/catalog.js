@@ -257,6 +257,17 @@ function buildCatalog() {
   };
   // Recovery steps — "I already did X, now what?" (server/engine/recovery.js). Only contacts a
   // scammer cannot fake: the senior's own card / bank app, 1930, cybercrime.gov.in, UIDAI, Sanchar Saathi.
+  // Live Guard: what Kavach says out loud during a call on speakerphone.
+  c['guard.alert'] = {
+    en: 'Stop! Hang up the phone now. This is a {title}. Do not give any money, OTP or PIN.',
+    'hi-Latn': 'Rukiye! Abhi phone kaat dijiye. Yeh {title} hai. Koi paisa, OTP ya PIN mat dijiye.',
+    hi: 'रुकिए! अभी फ़ोन काट दीजिए। यह {title} है। कोई पैसा, ओटीपी या पिन मत दीजिए।',
+  };
+  c['guard.careful'] = {
+    en: 'Careful. This call has warning signs. Do not share anything, and do not send money.',
+    'hi-Latn': 'Saavdhaan. Is call mein dhokhe ke nishaan hain. Kuch mat bataiye, aur paise mat bhejiye.',
+    hi: 'सावधान। इस कॉल में धोखे के निशान हैं। कुछ मत बताइए, और पैसे मत भेजिए।',
+  };
   c['recovery.intro'] = { en: 'Don’t worry. Do these things right now:', 'hi-Latn': 'Ghabraiye mat. Abhi yeh kaam kijiye:', hi: 'घबराइए मत। अभी यह काम कीजिए:' };
   c['recovery.moneyGone'] = {
     en: 'If any money has already left your account, call 1930 at once.',

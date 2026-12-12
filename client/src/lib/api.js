@@ -48,6 +48,7 @@ export const api = {
   loadDemoData: () => request('/api/demo-data', { method: 'POST' }),
   reset: () => request('/api/reset', { method: 'POST' }),
   analyze: (payload) => request('/api/analyze', { method: 'POST', body: payload, timeoutMs: 25000 }),
+  guard: (payload) => request('/api/guard', { method: 'POST', body: payload, timeoutMs: 8000 }),
   recovery: (payload) => request('/api/recovery', { method: 'POST', body: payload }),
   tts: (text, language) => request('/api/tts', { method: 'POST', body: { text, language }, timeoutMs: 12000 }),
 };

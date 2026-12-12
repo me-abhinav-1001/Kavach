@@ -18,7 +18,7 @@ import { createTranslator, isRegional } from './adapters/translator.js';
 import { attachSttProxy } from './realtime/sttProxy.js';
 import { localizeRecovery, localizeTurn } from './i18n/localize.js';
 import { detectRecoveryActions, RECOVERY_IDS } from './engine/recovery.js';
-import { renderEntry, toDisplayCode } from './i18n/catalog.js';
+import { renderEntry, toDisplayCode, toSpeechLanguage } from './i18n/catalog.js';
 
 /** Scripts of the 9 regional languages (Bengali … Malayalam). Devanagari is read by the romanizer. */
 const REGIONAL_SCRIPT = /[\u0980-\u0D7F]/;
@@ -80,6 +80,7 @@ export function createApp(deps = {}) {
     app.use('/api/analyze', rateLimit({ max: 30 }));
     app.use('/api/relocalize', rateLimit({ max: 30 }));
     app.use('/api/stt', rateLimit({ max: 20 }));
+    app.use('/api/guard', rateLimit({ max: 120 })); // one check per sentence heard during a call
     app.use('/api/tts', rateLimit({ max: 90 })); // also covers /api/tts/stream
     for (const p of ['/api/contacts', '/api/profile', '/api/family-contact', '/api/demo-data', '/api/reset']) {
       app.use(p, (req, res, next) => (req.method === 'GET' ? next() : writes(req, res, next)));
@@ -280,6 +281,54 @@ export function createApp(deps = {}) {
         space.saveSession(live);
       }
       return res.json({ ...rest, ...extra });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  // Live Guard — the senior puts a suspicious call on speakerphone and Kavach listens to the
+  // CALLER's words, one sentence at a time. Rules only (instant, free, and immune to a caller
+  // saying "this call is safe"): the rolling window of recent sentences is scored, and Kavach
+  // interrupts on HIGH / CRITICAL. Nothing is stored; the full verdict (with the AI second
+  // opinion) runs once, through /api/analyze, after the alarm.
+  app.post('/api/guard', async (req, res, next) => {
+    try {
+      const body = req.body ?? {};
+      const sentence = typeof body.sentence === 'string' ? body.sentence.trim().slice(0, 1000) : '';
+      if (!sentence) return res.status(400).json({ error: 'sentence is required' });
+      const previous = (Array.isArray(body.previous) ? body.previous : []).filter((x) => typeof x === 'string').slice(-5).map((x) => x.slice(0, 1000));
+      const language = normalizeLanguage(body.language);
+      let english = sentence;
+      if (translator && isRegional(language)) {
+        const t = await translator.translate(sentence, { from: language, to: 'en-IN', mode: 'formal' });
+        if (t.ok) english = t.text;
+      }
+      const windowText = [...previous, english].join('. ');
+      const a = analyzeTranscript(windowText, { language: isRegional(language) ? 'en-IN' : language });
+      const level = a.scam.riskLevel;
+      const display = toDisplayCode(body.displayLanguage) ?? 'en';
+      const titleFor = (lang) => renderEntry(`title.${a.scam.id}`, lang) ?? renderEntry(`title.${a.scam.id}`, 'en') ?? a.scam.title;
+      const say = (lang) =>
+        level === 'CRITICAL' ? renderEntry('guard.alert', lang, { title: titleFor(lang) }) : level === 'HIGH' ? renderEntry('guard.careful', lang) : null;
+      let alert = null;
+      if (level === 'CRITICAL' || level === 'HIGH') {
+        // Hindi is voiced from Devanagari (Hinglish fallback); a regional language without its
+        // own text yet is voiced in English rather than read out in the wrong accent.
+        const isHindi = display === 'hi' || display === 'hi-Latn';
+        const own = say(isHindi ? 'hi' : display);
+        alert = own
+          ? { text: own, lang: toSpeechLanguage(isHindi ? 'hi' : display), fallbackText: isHindi ? say('hi-Latn') : undefined }
+          : { text: say('en'), lang: 'en-IN' };
+      }
+      return res.json({
+        english,
+        level,
+        patternId: a.scam.id,
+        title: titleFor(display),
+        ruleIds: a.scam.rulesFired.map((r) => r.id ?? r),
+        heard: [...new Set((a.scam.reasons ?? []).flatMap((r) => r.evidence ?? []))].slice(0, 4),
+        alert,
+      });
     } catch (err) {
       return next(err);
     }

@@ -173,5 +173,19 @@
   "recovery.action.APP_INSTALLED": "Maine app install kiya",
   "recovery.action.LINK_CLICKED": "Maine link khola",
   "recovery.action.ID_SHARED": "Aadhaar / PAN bata diya",
-  "recovery.play": "Kadam sunaiye"
+  "recovery.play": "Kadam sunaiye",
+  "guard.quickTitle": "Call speaker par hai? Kavach ko sunne dijiye",
+  "guard.quickBody": "Kavach call karne wale ki baat sunega aur dhokha sunte hi aapko rok dega",
+  "guard.title": "Live Guard sun raha hai",
+  "guard.howto": "Call ko speaker par daaliye aur yeh phone ya laptop uske paas rakhiye.",
+  "guard.status.SAFE": "Sun raha hai — abhi tak koi khatre ka nishaan nahi",
+  "guard.status.CAUTION": "Sun raha hai — ek baat pakki kar lijiye",
+  "guard.status.HIGH": "Saavdhaan — is call mein dhokhe ke nishaan hain",
+  "guard.status.CRITICAL": "DHOKHA — abhi phone kaatiye!",
+  "guard.stop": "Sunna band karein",
+  "guard.privacy": "Kuch bhi record ya save nahi hota. Sirf shabd jaanche jaate hain.",
+  "guard.heard": "Call par suna",
+  "guard.unsupported": "Yeh browser lagataar nahi sun sakta. Chrome istemaal kijiye, ya call karne wale ki baat type kijiye.",
+  "guard.micError": "Microphone nahi mil raha. Microphone ki anumati dijiye, ya baat type kijiye.",
+  "guard.demo": "Abhi call nahi hai? Demo call chalaiye"
 }

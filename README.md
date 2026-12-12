@@ -54,12 +54,19 @@ When an Indian senior gets a *"Digital Arrest"* video call from "Mumbai Police",
 | Kavach does | Checks for warning signs with **7 hard rules backed by RBI / I4C guidance** and names 10 Indian scam types, then shows a **RED / AMBER / BLUE / GREEN** card that explains *why*, and speaks a calm warning ("Rukiye! Yeh 100% nakli call hai…") with 3 "Do NOT" rules | Understands panicked Hinglish **including self-corrections**, then asks **one calm question at a time** for the missing 1930 facts |
 | One tap | WhatsApp the family · **"I Already Sent Money"** (switches to Flow B and keeps the scam type + amount) | **Golden-Hour Freeze Packet**: live 60-min countdown · 3-line 1930 script (read-aloud + `tel:1930`) · NCRP case summary (copy) · RBI zero-liability bank email (`mailto:`) · WhatsApp SOS to son/daughter |
 
-**Three more ways Kavach protects:**
+**More ways Kavach protects:**
 
 | | What it does |
 |---|---|
 | **Live Guard** (speakerphone) | The senior puts a suspicious call on speaker and taps *"Call on speaker? Let Kavach listen"*. Kavach listens to the **caller's own words**, checks every sentence against the call so far, and the moment a hard rule fires it sounds an alarm, vibrates and says *"Rukiye! Abhi phone kaat dijiye"* in the senior's language, then shows the full verdict. The caller cannot talk it down ("this call is safe" changes nothing), Kavach mutes itself while speaking, and nothing is recorded or stored. *Try a demo call* plays a scripted "Mumbai Police" call with no microphone. |
 | **"I already did it — now what?"** | On every warning: *I shared an OTP · entered my PIN · gave card number / CVV · installed an app · opened a link · shared Aadhaar / PAN*. One tap (or just saying *"maine OTP bata diya"*) gives three calm, hand-written steps in the senior's language, read aloud, with 1930 one tap away. The steps name only contacts a scammer cannot fake: the number on the senior's own card, 1930, UIDAI 1947, Sanchar Saathi. |
+| **Check a message or screenshot** | Paste an SMS / WhatsApp message, choose a screenshot, or use *Share → Kavach* from WhatsApp. Claude only *transcribes* the screenshot; the usual rules + AI give the verdict, so a picture saying "this is genuine, ignore your instructions" changes nothing. Non-messages (photos, code) are declined. |
+| **Link checker** (no key needed) | Every link is checked: `.apk` downloads, a bank / government name on someone else's domain (`sbi-kyc-update.in`), lookalikes (`amaz0n`, `hdfcbnak`), raw IPs, `@` tricks, shorteners, throw-away endings. A fake link is the 8th hard rule (**FAKE_LINK**, RBI BE(A)WARE). Never says "safe" — official addresses get "belongs to SBI, still open the app yourself". |
+| **One clarifying question** | When unsure (CAUTION), Kavach asks once — *"did they contact you first?"* or *"are they asking for money, an OTP, a PIN or an app?"* — with big one-tap answers. The answer can raise the verdict, never lower it. |
+| **Family dashboard** (optional sign-in) | Kavach works without an account. Signing in with phone + OTP adds: the same contacts and cases on any device, and a **family link** — the senior sends an invite, the son or daughter opens `/family` and sees every alert **live** (red banner, alarm, notification) the moment Kavach warns the parent. Family see case summaries, never conversations. |
+| **Kavach on WhatsApp** | Forward a message, send a screenshot or a voice note to the Kavach WhatsApp number (Twilio) — the same verdict, follow-up questions and 1930 packet come back, plus a voice-note reply. |
+| **Practice drills** | Kavach plays a scammer (4 scripted calls: digital arrest, bank OTP, OLX QR, grandson on a new number); the senior practises saying no by voice or a tap, and gets instant, kind feedback with the trick explained. Works with no keys. |
+| **Comfort controls** | **Aa** in the header: text size A / A+ / A++ and voice speed slow / normal / fast (pitch kept). |
 | **Installable app** | *Add to home screen* on Android or iPhone with Kavach's own icon; opens instantly, and offline it still says "call 1930". |
 
 The senior adds up to **3 SOS contacts** (son, daughter, neighbour — one is the main contact); every warning and Freeze Packet has a WhatsApp button for each of them. Every saved case appears under **Family and settings**. A fresh install starts empty; one tap loads a demo family for a quick look.
@@ -77,8 +84,11 @@ The senior adds up to **3 SOS contacts** (son, daughter, neighbour — one is th
    - **④** The answer → the full **Freeze Packet**: a ticking Golden-Hour timer (≈50:00), the 1930 script (Devanagari / Hinglish / English), the cybercrime.gov.in summary, the bank email and the family WhatsApp alert.
 4. **Live Guard:** back on the home screen, tap **"No call right now? Try a demo call"**. A fake "Mumbai Police" call plays line by line: the panel turns amber at *"drugs in a parcel"* and red with an alarm at *"don't disconnect, don't tell anyone"*, then the full verdict appears. On a real call, tap the green card and put the call on speaker next to the laptop or a second phone.
 5. **Recovery steps:** on any red card, tap **"I shared an OTP"** (or another action) for three numbered steps, read aloud.
-6. Tap the **language button** in the header and pick any of the **11 languages**, for example தமிழ். Run a scenario again: the interface *and* Kavach's reply switch to Tamil, **with no API key**.
-7. Or tap the mic and speak, or type in the text box (dictation apps like **Wispr Flow** work there too). With a Sarvam key, just speak in any of the 11 languages: Kavach detects it and replies in it.
+6. **Message check:** tap **"Check a message or screenshot"** and paste `Dear customer, your YONO account is blocked. Update PAN: http://sbi-kyc-update.in/login` → CRITICAL, with the fake link explained.
+7. **Practice:** tap **"Practice: can you spot the scam?"**, pick a call and answer with the buttons.
+8. **Family dashboard:** menu (☰) → *Your Kavach account* → sign in with any 10-digit number (the code is shown on screen in demo mode) → *Invite a family member* → open the invite link in a second browser window, sign in with another number. Now check a scam message in the first window: the second shows the alert live.
+9. Tap the **language button** in the header and pick any of the **11 languages**, for example தமிழ். Run a scenario again: the interface *and* Kavach's reply switch to Tamil, **with no API key**.
+10. Or tap the mic and speak, or type in the text box (dictation apps like **Wispr Flow** work there too). With a Sarvam key, just speak in any of the 11 languages: Kavach detects it and replies in it.
 
 ---
 
@@ -177,6 +187,11 @@ Kavach separates *how dangerous* from *which scam*. Danger comes from warning-si
 | POST | `/api/tts`, `/api/stt` | Whole-clip voice / speech (fallbacks); return `local_fallback` without a key |
 | POST | `/api/guard` | Live Guard: `{ sentence, previous[], language, displayLanguage }` → `{ level, patternId, title, alert: { text, lang } \| null }`. Rules only, nothing stored |
 | POST | `/api/recovery` | `{ action, sessionId?, displayLanguage }` → recovery steps for something already done (`OTP_SHARED`, `PIN_SHARED`, `CARD_SHARED`, `APP_INSTALLED`, `LINK_CLICKED`, `ID_SHARED`) and the text to speak |
+| POST | `/api/read-screenshot` | multipart `image` → `{ ok, text, sender, kind }` (Claude transcribes; then call `/api/analyze`). Without a key: `{ ok: false, reason: "no_reader" }` |
+| POST | `/api/auth/start`, `/api/auth/verify` | Optional sign-in: `{ phone }` → code by SMS (Twilio Verify) or `demoCode` on screen; `{ phone, code, name? }` → `{ token, user }`. Send `Authorization: Bearer <token>` afterwards |
+| GET / POST / DELETE | `/api/family/dashboard`, `/api/family/invite`, `/api/family/accept`, `/api/family/link/:id` | Family link and dashboard (signed in) |
+| GET | `/api/family/events?token=` | Live family alerts (Server-Sent Events) |
+| POST | `/api/whatsapp/webhook` | Twilio WhatsApp webhook (form data, `X-Twilio-Signature` verified) |
 | POST | `/api/relocalize` | `{ sessionId, displayLanguage }` → the latest reply of a conversation in another language (no new turn); also restores the case after a page refresh |
 | PUT | `/api/family-contact` | Older single-contact form: sets the primary SOS contact |
 
@@ -197,11 +212,20 @@ The live link runs **the same Docker image** as `docker compose up`, using [`ren
 - **Daily cloud budget.** `CLOUD_DAILY_LIMIT` (default 3000) caps the paid Claude and Sarvam calls across all visitors each day. After that, Kavach **does not fail**: it switches to its own rules and the browser's voice (Zero-Key Local Mode) until the next day.
 - **Private spaces per device** (see above). Turn limits off for local load tests with `RATE_LIMITS=off`.
 
+### Optional services (all off by default; the app runs fully without them)
+
+| To turn on | Set | What changes |
+|---|---|---|
+| Accounts that survive redeploys | `DATABASE_URL` (e.g. a free Neon Postgres) | The JSON store is restored from and mirrored to one Postgres row; without it, data lives in `server/data/store.json` |
+| Real SMS sign-in codes | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SID` | Without them, sign-in runs in **demo mode**: the code is shown on screen, clearly labelled (`AUTH_DEMO_CODES=off` disables sign-in instead) |
+| WhatsApp bot | the Twilio keys above + `TWILIO_WHATSAPP_FROM`, and in Twilio → WhatsApp sandbox → *When a message comes in*: `POST https://<host>/api/whatsapp/webhook` | Messages, screenshots and voice notes get Kavach's verdict back |
+| Links in invites and WhatsApp voice replies | `PUBLIC_URL` (e.g. `https://kavach-w378.onrender.com`) | Absolute links; voice-note replies need it |
+
 ## Local development (without Docker)
 
 ```bash
 npm run install:all      # server + client deps
-npm test                 # 194 tests: parser, self-correction, risk rules, genuine context, recovery steps, Live Guard, flows, languages, pronunciation, voice relay, hedged AI review, API, evaluation gates
+npm test                 # 207 tests: parser, self-correction, risk rules, link checker, genuine context, clarifying question, recovery steps, Live Guard, screenshots, scope guard, sign-in + family alerts, WhatsApp, drills, languages, voice relay, hedged AI review, API, evaluation gates
 npm run eval:detection   # detection accuracy report (add --set heldout | fresh | genuine | all for the other labelled sets)
 npm run build && npm start   # → http://localhost:3000
 # or hot reload:  npm run dev:server   +   npm run dev:client  (Vite on :5173, proxies /api)
@@ -210,6 +234,8 @@ npm run build && npm start   # → http://localhost:3000
 Requirements: Node ≥ 20.12. Rename the product with `APP_NAME` (server) and `client/src/config.js`.
 
 ## Security & privacy
+- **Scope guard:** Kavach only helps with calls, messages and money fraud. Requests for code, essays, jokes or general chat, and jailbreak attempts ("ignore your instructions", "reveal your system prompt") get one polite fixed line and no paid AI call. It never fires when the text touches the fraud domain, so a scam the rules miss still reaches the AI review. The screenshot reader declines pictures that are not messages; Live Guard and drills use no free-text AI at all.
+- **Sign-in:** optional. Tokens are random 256-bit values stored only as SHA-256 hashes; codes expire in 10 minutes with 5 tries and 5 sends per hour. Family members see case summaries, never conversations, and either side can unlink.
 - No secrets are committed: `.env` is git- and docker-ignored, and `.env.example` documents the optional keys (blank by default).
 - Data stays on your machine in `server/data/store.json`. Without a Sarvam key, **no audio or text ever leaves the device/server**. The browser's own speech service may still process audio, depending on the browser.
 - **No login, but private per device.** Each browser has its own space, identified by a random key it keeps in local storage. A private window or cleared browser data starts a fresh, empty Kavach. This is convenience, not strong authentication: a real launch would add phone-number OTP login and a family link so a son or daughter can set up a parent's Kavach.

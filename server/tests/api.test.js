@@ -35,7 +35,7 @@ async function startServer(deps) {
     const res = await fetch(base + url, init);
     return { status: res.status, body: await res.json() };
   };
-  return { call, close: () => new Promise((r) => server.close(r)), app };
+  return { call, base, close: () => new Promise((r) => { server.closeAllConnections?.(); server.close(r); }), app };
 }
 
 // ---------------------------------------------------------------------------
@@ -538,6 +538,80 @@ describe('One clarifying question when unsure', () => {
       const c2 = await api.call('POST', '/api/analyze', { sessionId: c.body.sessionId, transcript: 'No', clarify: 'demand_no', displayLanguage: 'en' });
       assert.equal(c2.body.riskLevel, 'CAUTION'); // stays: an answer never lowers a warning
       assert.equal((await api.call('POST', '/api/analyze', { transcript: 'x', clarify: 'contact_they' })).status, 400);
+    } finally {
+      await api.close();
+    }
+  });
+});
+
+describe('Optional sign-in + family dashboard (demo codes, no SMS)', () => {
+  test('guest data carries over; invite → accept; live alert reaches the family; dashboard shows the case', async () => {
+    const api = await startServer({});
+    const seniorDevice = 'senior-device-0000000001';
+    const childDevice = 'child-device-00000000002';
+    try {
+      // A guest case before signing up.
+      await api.call('POST', '/api/contacts', { name: 'Rohan', relation: 'Son', phone: '9876543210' }, { 'X-Kavach-Device': seniorDevice });
+      const signIn = async (phone, device, name) => {
+        const start = await api.call('POST', '/api/auth/start', { phone }, { 'X-Kavach-Device': device });
+        assert.equal(start.body.channel, 'demo');
+        assert.match(start.body.demoCode, /^\d{6}$/);
+        const bad = await api.call('POST', '/api/auth/verify', { phone, code: '000000' === start.body.demoCode ? '111111' : '000000' }, { 'X-Kavach-Device': device });
+        assert.equal(bad.status, 400);
+        const ok = await api.call('POST', '/api/auth/verify', { phone, code: start.body.demoCode, name }, { 'X-Kavach-Device': device });
+        assert.equal(ok.status, 200);
+        assert.match(ok.body.user.phone, /^\+91 •+\d{4}$/); // masked
+        return ok.body.token;
+      };
+      assert.equal((await api.call('POST', '/api/auth/start', { phone: '12345' })).status, 400);
+      const seniorToken = await signIn('98111 22233', seniorDevice, 'Kamla Devi');
+      const auth = (t) => ({ Authorization: `Bearer ${t}` });
+
+      // Signed in on a NEW device: same contacts (the guest space became the account's).
+      const elsewhere = await api.call('GET', '/api/state', undefined, { ...auth(seniorToken), 'X-Kavach-Device': 'another-device-0000000003' });
+      assert.equal(elsewhere.body.contacts[0].name, 'Rohan');
+
+      const invite = await api.call('POST', '/api/family/invite', {}, auth(seniorToken));
+      assert.match(invite.body.url, /\/family\?invite=[A-Z2-9]{8}$/);
+      assert.match(decodeURIComponent(invite.body.whatsappUrl), /Kamla Devi has added you to Kavach/);
+      assert.equal((await api.call('POST', '/api/family/accept', { code: invite.body.code }, auth(seniorToken))).status, 400); // not yourself
+
+      const childToken = await signIn('+91 9000011111', childDevice, 'Rohan');
+      const accepted = await api.call('POST', '/api/family/accept', { code: invite.body.code }, auth(childToken));
+      assert.equal(accepted.body.senior.name, 'Kamla Devi');
+      assert.equal((await api.call('POST', '/api/family/accept', { code: invite.body.code }, auth(childToken))).status, 404); // single use
+
+      // Live alert over SSE.
+      assert.equal((await api.call('GET', '/api/auth/mode')).body.mode, 'demo');
+      const events = [];
+      const ctrl = new AbortController();
+      const stream = fetch(`${api.base}/api/family/events?token=${childToken}`, { signal: ctrl.signal }).then(async (res) => {
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          events.push(dec.decode(value));
+          if (events.join('').includes('event: alert')) break;
+        }
+      }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 100));
+      const scam = await api.call('POST', '/api/analyze', { transcript: 'Mumbai Police se video call aaya, arrest warrant hai, 50,000 transfer karo', displayLanguage: 'en' }, auth(seniorToken));
+      assert.equal(scam.body.riskLevel, 'CRITICAL');
+      await Promise.race([stream, new Promise((r) => setTimeout(r, 2000))]);
+      ctrl.abort();
+      const alert = events.join('');
+      assert.match(alert, /event: alert/);
+      assert.match(alert, /Kamla Devi/);
+      assert.match(alert, /Digital Arrest/);
+
+      const dash = await api.call('GET', '/api/family/dashboard', undefined, auth(childToken));
+      assert.equal(dash.body.seniors.length, 1);
+      assert.equal(dash.body.seniors[0].incidents[0].riskLevel, 'CRITICAL');
+      assert.equal(dash.body.seniors[0].incidents[0].transcript, undefined); // never the conversation
+      assert.equal((await api.call('GET', '/api/family/dashboard')).status, 401);
+      await api.call('POST', '/api/auth/logout', {}, auth(childToken));
+      assert.equal((await api.call('GET', '/api/family/dashboard', undefined, auth(childToken))).status, 401);
     } finally {
       await api.close();
     }

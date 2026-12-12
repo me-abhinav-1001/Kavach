@@ -20,6 +20,10 @@ import { localizeRecovery, localizeTurn } from './i18n/localize.js';
 import { detectRecoveryActions, RECOVERY_IDS } from './engine/recovery.js';
 import { createMessageReader, IMAGE_TYPES, MAX_IMAGE_BYTES } from './adapters/messageReader.js';
 import { checkScope } from './security/scope.js';
+import { createOtpService } from './auth/otp.js';
+import { bearerToken, createFamilyHub, mountAccountRoutes } from './auth/routes.js';
+import { createPgMirror } from './store/pgMirror.js';
+import { createHash } from 'node:crypto';
 import { renderEntry, toDisplayCode, toSpeechLanguage } from './i18n/catalog.js';
 
 /** Scripts of the 9 regional languages (Bengali … Malayalam). Devanagari is read by the romanizer. */
@@ -35,9 +39,6 @@ const normalizeLanguage = (lang) => {
   return SUPPORTED_LANGUAGES.has(code) ? code : 'hi-IN';
 };
 
-/**
- * @param {{ store?: object, sarvam?: object, reviewer?: object|null, translator?: object|null, now?: () => Date, limits?: object }} [deps] injectable for tests
- */
 /** Fixed English for each clarifying answer — phrases the rule engine understands exactly. */
 export const CLARIFY_ANSWERS = {
   contact_they: 'They called or messaged me first; I did not contact them.',
@@ -46,13 +47,26 @@ export const CLARIFY_ANSWERS = {
   demand_no: 'They are not asking for money, an OTP or any details.',
 };
 
+/**
+ * @param {{ store?: object, sarvam?: object, reviewer?: object|null, translator?: object|null, now?: () => Date, limits?: object }} [deps] injectable for tests
+ */
+
 export function createApp(deps = {}) {
-  const store = deps.store ?? createStore({ filePath: config.dataFile });
+  const store = deps.store ?? createStore({ filePath: config.dataFile, onPersist: deps.onPersist });
+  const otp = deps.otp ?? createOtpService({ twilio: config.twilio, demoCodes: config.authDemoCodes });
+  const familyHub = createFamilyHub();
+  // Signed in → the account's space on any device; otherwise this device's own space.
+  const accountSpace = (req) => {
+    const t = bearerToken(req);
+    if (!t || !store.accounts) return null;
+    const rec = store.accounts.getToken(createHash('sha256').update(t).digest('hex'));
+    return rec ? store.accounts.getUser(rec.userId)?.spaceKey ?? null : null;
+  };
   const sarvam = deps.sarvam ?? createSarvamAdapter(config.sarvam);
   // One private space per device (X-Kavach-Device header), each with its own conversations.
   const managers = new Map();
   const spaceFor = (req) => {
-    const space = store.forDevice ? store.forDevice(req.get('x-kavach-device')) : store;
+    const space = store.forDevice ? store.forDevice(accountSpace(req) ?? req.get('x-kavach-device')) : store;
     const key = space.space ?? 'default';
     let sessions = managers.get(key);
     if (!sessions) {
@@ -97,7 +111,8 @@ export function createApp(deps = {}) {
     app.use('/api/relocalize', rateLimit({ max: 30 }));
     app.use('/api/stt', rateLimit({ max: 20 }));
     app.use('/api/guard', rateLimit({ max: 120 }));
-    app.use('/api/read-screenshot', rateLimit({ max: 10 })); // one check per sentence heard during a call
+    app.use('/api/read-screenshot', rateLimit({ max: 10 }));
+    app.use('/api/auth', rateLimit({ max: 20 })); // one check per sentence heard during a call
     app.use('/api/tts', rateLimit({ max: 90 })); // also covers /api/tts/stream
     for (const p of ['/api/contacts', '/api/profile', '/api/family-contact', '/api/demo-data', '/api/reset']) {
       app.use(p, (req, res, next) => (req.method === 'GET' ? next() : writes(req, res, next)));
@@ -411,6 +426,9 @@ export function createApp(deps = {}) {
     }),
   );
 
+  // Optional sign-in and the family dashboard (server/auth/routes.js).
+  if (store.accounts) mountAccountRoutes(app, { store, otp, hub: familyHub, publicUrl: config.publicUrl });
+
   // Share → Kavach normally lands in the service worker; if it was not active yet, just open the app.
   app.post('/share-target', (_req, res) => res.redirect(303, '/?shared=1'));
 
@@ -538,7 +556,19 @@ export function createApp(deps = {}) {
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const app = createApp();
+  // Optional durable storage: restore the latest snapshot from Postgres, then mirror every write.
+  let mirror = null;
+  if (config.databaseUrl) {
+    try {
+      mirror = await createPgMirror({ databaseUrl: config.databaseUrl });
+      const restored = await mirror.restoreInto(config.dataFile);
+      console.log(`[store] Postgres mirror on${restored ? ' — restored the latest snapshot' : ' — first run, nothing to restore'}`);
+    } catch (err) {
+      console.warn(`[store] Postgres unavailable (${err.message}); using the local file only`);
+      mirror = null;
+    }
+  }
+  const app = createApp({ onPersist: mirror ? (root) => mirror.schedule(root) : undefined });
   const server = app.listen(config.port, '0.0.0.0', () => {
     const mode = config.sarvam.apiKey ? 'Sarvam AI cloud mode (with local fallback)' : 'Zero-Key Local Voice Mode';
     console.log(`[${config.appName}] listening on http://localhost:${config.port} — ${mode}`);
@@ -562,7 +592,10 @@ if (isMain) {
         }
       : undefined,
   });
-  const shutdown = () => server.close(() => process.exit(0));
+  const shutdown = () => server.close(async () => {
+    await mirror?.close().catch(() => {});
+    process.exit(0);
+  });
   process.on('SIGTERM', shutdown);
   process.on('SIGINT', shutdown);
 }

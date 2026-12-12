@@ -49,6 +49,19 @@ export const config = {
     sarvamModel: env('SARVAM_CHAT_MODEL', 'sarvam-105b'),
     timeoutMs: Number.parseInt(env('AI_TIMEOUT_MS', '5000'), 10) || 5000,
   },
+  /** Optional durable storage for accounts and cases: a Postgres mirror of the JSON store. */
+  databaseUrl: env('DATABASE_URL'),
+  /** Public address for links Kavach sends (family invites, WhatsApp voice replies). */
+  publicUrl: env('PUBLIC_URL'),
+  /** Twilio: SMS sign-in codes (Verify) and the WhatsApp bot. All optional. */
+  twilio: {
+    accountSid: env('TWILIO_ACCOUNT_SID'),
+    authToken: env('TWILIO_AUTH_TOKEN'),
+    verifySid: env('TWILIO_VERIFY_SID'),
+    whatsappFrom: env('TWILIO_WHATSAPP_FROM'), // e.g. whatsapp:+14155238886 (sandbox)
+  },
+  /** Without Twilio, sign-in codes are shown on screen (demo mode). Set to "off" to disable sign-in instead. */
+  authDemoCodes: env('AUTH_DEMO_CODES', 'on') !== 'off',
   /** Protection for a public link: per-visitor rate limits and a shared daily budget for paid cloud calls. */
   limits: {
     enabled: env('RATE_LIMITS', 'on') !== 'off',

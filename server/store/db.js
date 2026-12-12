@@ -90,11 +90,19 @@ function normaliseSpace(parsed) {
 }
 
 /** v1/v2 files held one user at the top level; they become the default space. */
+/** Accounts (optional sign-in): users by id, a phone index, hashed sign-in tokens, family invites. */
+export const emptyAccounts = () => ({ users: {}, phones: {}, tokens: {}, invites: {} });
+const normaliseAccounts = (a) => ({ ...emptyAccounts(), ...(a && typeof a === 'object' ? a : {}) });
+
 function migrate(parsed) {
   if (parsed.version === STORE_VERSION && parsed.spaces && typeof parsed.spaces === 'object') {
-    return { version: STORE_VERSION, spaces: Object.fromEntries(Object.entries(parsed.spaces).map(([k, v]) => [k, normaliseSpace(v ?? {})])) };
+    return {
+      version: STORE_VERSION,
+      spaces: Object.fromEntries(Object.entries(parsed.spaces).map(([k, v]) => [k, normaliseSpace(v ?? {})])),
+      accounts: normaliseAccounts(parsed.accounts),
+    };
   }
-  return { version: STORE_VERSION, spaces: { [DEFAULT_SPACE]: normaliseSpace(parsed) } };
+  return { version: STORE_VERSION, spaces: { [DEFAULT_SPACE]: normaliseSpace(parsed) }, accounts: emptyAccounts() };
 }
 
 const ensureOnePrimary = (contacts) => {
@@ -102,7 +110,11 @@ const ensureOnePrimary = (contacts) => {
   return contacts;
 };
 
-export function createStore({ filePath, demo = false } = {}) {
+/**
+ * @param {{ filePath: string, demo?: boolean, onPersist?: (root: object) => void, onIncident?: (spaceKey: string, incident: object) => void }} opts
+ *   onPersist: called after every write (e.g. mirror to Postgres); onIncident: a case was saved (live family alerts).
+ */
+export function createStore({ filePath, demo = false, onPersist, onIncident } = {}) {
   if (!filePath) throw new Error('createStore requires a filePath');
   let root;
 
@@ -118,6 +130,11 @@ export function createStore({ filePath, demo = false } = {}) {
     } catch (err) {
       if (!warned) console.warn(`[store] cannot write ${filePath} (${err.code ?? err.message}); keeping data in memory only`);
       warned = true;
+    }
+    try {
+      onPersist?.(root);
+    } catch {
+      /* the mirror is best-effort; the file is the source of truth while running */
     }
   };
 
@@ -135,10 +152,12 @@ export function createStore({ filePath, demo = false } = {}) {
       }
       console.warn(`[store] could not read ${filePath} (${err.message}); starting fresh`);
     }
-    root = { version: STORE_VERSION, spaces: demo ? { [DEFAULT_SPACE]: buildDemoData() } : {} };
+    root = { version: STORE_VERSION, spaces: demo ? { [DEFAULT_SPACE]: buildDemoData() } : {}, accounts: emptyAccounts() };
     persist();
   }
 
+  const incidentHandlers = []; // live family alerts subscribe here
+  const ownedSpaces = () => new Set(Object.values(root.accounts.users).map((u) => u.spaceKey));
   /** Reads never create a space; the first write does (and evicts the least recently used). */
   const read = (key) => root.spaces[key] ?? emptyData();
   const write = (key, mutate) => {
@@ -147,7 +166,7 @@ export function createStore({ filePath, demo = false } = {}) {
       const keys = Object.keys(root.spaces);
       if (keys.length > MAX_SPACES) {
         keys
-          .filter((k) => k !== key && k !== DEFAULT_SPACE)
+          .filter((k) => k !== key && k !== DEFAULT_SPACE && !ownedSpaces().has(k)) // signed-in users' spaces are never evicted
           .sort((a, b) => String(root.spaces[a].lastSeen ?? '').localeCompare(String(root.spaces[b].lastSeen ?? '')))
           .slice(0, keys.length - MAX_SPACES)
           .forEach((k) => delete root.spaces[k]);
@@ -251,6 +270,13 @@ export function createStore({ filePath, demo = false } = {}) {
           if (idx >= 0) data.incidents[idx] = { ...data.incidents[idx], ...incident, updatedAt: new Date().toISOString() };
           else data.incidents.unshift(incident);
           data.incidents = data.incidents.slice(0, MAX_INCIDENTS);
+          try {
+            const saved = data.incidents.find((i) => i.id === incident.id);
+            onIncident?.(key, saved);
+            for (const h of incidentHandlers) h(key, saved);
+          } catch {
+            /* live alerts are best-effort */
+          }
           return incident;
         }),
 
@@ -291,7 +317,63 @@ export function createStore({ filePath, demo = false } = {}) {
       return spaces.get(key);
     },
     spaceCount: () => Object.keys(root.spaces).length,
+    /** When a space was last used (for the family dashboard). */
+    lastSeen: (key) => root.spaces[key]?.lastSeen ?? null,
+    onIncidentHandlers: incidentHandlers,
+    accounts: accountsApi(),
   };
+
+  // -------------------------------------------------------------------------
+  // Accounts — all writes persist like everything else (file, and the optional Postgres mirror).
+  // -------------------------------------------------------------------------
+  function accountsApi() {
+    const A = () => root.accounts;
+    const save = (fn) => {
+      const out = fn(A());
+      persist();
+      return out;
+    };
+    return {
+      getUser: (id) => (id ? A().users[id] ?? null : null),
+      getUserByPhone: (phone) => A().users[A().phones[phone]] ?? null,
+      createUser: (user) =>
+        save((a) => {
+          a.users[user.id] = { watching: [], family: [], name: '', createdAt: new Date().toISOString(), ...user };
+          a.phones[user.phone] = user.id;
+          return a.users[user.id];
+        }),
+      updateUser: (id, patch) =>
+        save((a) => {
+          if (!a.users[id]) return null;
+          a.users[id] = { ...a.users[id], ...patch };
+          return a.users[id];
+        }),
+      saveToken: (hash, userId) => save((a) => (a.tokens[hash] = { userId, createdAt: new Date().toISOString() })),
+      getToken: (hash) => A().tokens[hash] ?? null,
+      deleteToken: (hash) => save((a) => delete a.tokens[hash]),
+      saveInvite: (code, invite) => save((a) => (a.invites[code] = invite)),
+      getInvite: (code) => A().invites[code] ?? null,
+      deleteInvite: (code) => save((a) => delete a.invites[code]),
+      /** Links a family member (watcher) to a senior. Idempotent. */
+      link: (seniorId, watcherId) =>
+        save((a) => {
+          const senior = a.users[seniorId];
+          const watcher = a.users[watcherId];
+          if (!senior || !watcher || seniorId === watcherId) return false;
+          senior.family = [...new Set([...(senior.family ?? []), watcherId])];
+          watcher.watching = [...new Set([...(watcher.watching ?? []), seniorId])];
+          return true;
+        }),
+      unlink: (seniorId, watcherId) =>
+        save((a) => {
+          if (a.users[seniorId]) a.users[seniorId].family = (a.users[seniorId].family ?? []).filter((x) => x !== watcherId);
+          if (a.users[watcherId]) a.users[watcherId].watching = (a.users[watcherId].watching ?? []).filter((x) => x !== seniorId);
+          return true;
+        }),
+      /** Users whose private space is `spaceKey` (the senior behind a device or account). */
+      usersOfSpace: (spaceKey) => Object.values(A().users).filter((u) => u.spaceKey === spaceKey),
+    };
+  }
 }
 
 /** Validates and normalises an SOS contact. Returns { value } or { error }. */

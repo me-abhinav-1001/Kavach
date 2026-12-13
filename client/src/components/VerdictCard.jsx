@@ -9,10 +9,10 @@ import { cx } from '../lib/ui.js';
 
 // Same meaning as before (red / amber / blue / green), with a soft gradient and glow.
 const STYLES = {
-  CRITICAL: { band: 'bg-gradient-to-br from-red-700 via-red-700 to-rose-600 text-white', ring: 'border-red-700 bg-red-700 shadow-[0_18px_44px_-16px_rgba(185,28,28,0.55)]', icon: 'text-crimson', Icon: ShieldAlert },
-  HIGH: { band: 'bg-gradient-to-br from-amber-700 to-orange-700 text-white', ring: 'border-amber-700 bg-amber-700 shadow-[0_18px_44px_-16px_rgba(180,83,9,0.5)]', icon: 'text-amberx', Icon: AlertTriangle },
-  CAUTION: { band: 'bg-gradient-to-br from-blue-800 to-indigo-600 text-white', ring: 'border-blue-800 bg-blue-800 shadow-[0_18px_44px_-16px_rgba(30,64,175,0.45)]', icon: 'text-blue-800', Icon: ShieldQuestion },
-  SAFE: { band: 'bg-gradient-to-br from-emerald-700 to-teal-700 text-white', ring: 'border-emerald-700 bg-emerald-700 shadow-[0_18px_44px_-16px_rgba(4,120,87,0.45)]', icon: 'text-emeraldx', Icon: ShieldCheck },
+  CRITICAL: { band: 'bg-red-700 text-white', ring: 'border-red-700 bg-red-700 shadow-[0_18px_44px_-16px_rgba(185,28,28,0.55)]', icon: 'text-crimson', Icon: ShieldAlert },
+  HIGH: { band: 'bg-amber-700 text-white', ring: 'border-amber-700 bg-amber-700 shadow-[0_18px_44px_-16px_rgba(180,83,9,0.5)]', icon: 'text-amberx', Icon: AlertTriangle },
+  CAUTION: { band: 'bg-blue-800 text-white', ring: 'border-blue-800 bg-blue-800 shadow-[0_18px_44px_-16px_rgba(30,64,175,0.45)]', icon: 'text-blue-800', Icon: ShieldQuestion },
+  SAFE: { band: 'bg-emerald-700 text-white', ring: 'border-emerald-700 bg-emerald-700 shadow-[0_18px_44px_-16px_rgba(4,120,87,0.45)]', icon: 'text-emeraldx', Icon: ShieldCheck },
 };
 
 /** Flow A — the verdict: what to do first, then what not to do, then why. */

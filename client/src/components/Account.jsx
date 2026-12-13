@@ -67,7 +67,7 @@ export function SignInForm({ onDone, askName = true }) {
         </label>
       )}
       {error && <p role="alert" className="rounded-xl bg-crimson-soft px-3 py-2 text-base text-crimson-dark">{error}</p>}
-      <button type="submit" disabled={busy || phone.replace(/\D/g, '').length < 10} className="btn w-full bg-gradient-to-br from-blue-700 to-indigo-700 text-white">
+      <button type="submit" disabled={busy || phone.replace(/\D/g, '').length < 10} className="btn w-full bg-slate-900 hover:bg-slate-800 text-white">
         <Smartphone aria-hidden className="h-5 w-5" />
         {t('account.sendCode')}
       </button>
@@ -85,7 +85,7 @@ export function SignInForm({ onDone, askName = true }) {
       </label>
       <p className="text-base text-ink-muted">{t('account.codeSafety')}</p>
       {error && <p role="alert" className="rounded-xl bg-crimson-soft px-3 py-2 text-base text-crimson-dark">{error}</p>}
-      <button type="submit" disabled={busy || code.replace(/\D/g, '').length !== 6} className="btn w-full bg-gradient-to-br from-blue-700 to-indigo-700 text-white">
+      <button type="submit" disabled={busy || code.replace(/\D/g, '').length !== 6} className="btn w-full bg-slate-900 hover:bg-slate-800 text-white">
         <KeyRound aria-hidden className="h-5 w-5" />
         {t('account.verify')}
       </button>
@@ -156,7 +156,7 @@ export function AccountSection({ onSignedIn }) {
           </ul>
         )}
         {!invite ? (
-          <button type="button" onClick={makeInvite} className="btn mt-3 w-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
+          <button type="button" onClick={makeInvite} className="btn mt-3 w-full bg-emerald-700 hover:bg-emerald-800 text-white">
             <Users aria-hidden className="h-5 w-5" />
             {t('account.invite')}
           </button>

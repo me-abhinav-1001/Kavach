@@ -27,6 +27,7 @@ export const voiceRate = () => VOICE_SPEEDS[read('voiceSpeed')];
 
 export function applyTextScale(scale = read('textScale')) {
   document.documentElement.style.fontSize = TEXT_SCALES[scale] ?? TEXT_SCALES.md;
+  document.documentElement.dataset.textScale = TEXT_SCALES[scale] ? scale : 'md';
 }
 
 export function setPref(name, value) {

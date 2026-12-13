@@ -11,8 +11,8 @@ const LINES = 3;
 export function DrillEntry({ onOpen, busy }) {
   const { t } = useI18n();
   return (
-    <button type="button" onClick={onOpen} disabled={busy} className="card lift flex w-full items-start gap-3 bg-gradient-to-br from-white/85 via-white/70 to-violet-50/80 p-4 text-left disabled:opacity-60">
-      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-700 text-white shadow-md shadow-violet-600/30">
+    <button type="button" onClick={onOpen} disabled={busy} className="card lift flex w-full items-start gap-3  p-4 text-left disabled:opacity-60">
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-100 text-slate-700">
         <Dumbbell aria-hidden className="h-6 w-6" />
       </span>
       <span>
@@ -85,7 +85,7 @@ export function DrillPanel({ voice, onClose }) {
         </button>
         <h2 className="flex-1 text-2xl font-extrabold">{drill ? t(`drill.${drill}.title`) : t('drill.pick')}</h2>
       </div>
-      {drill && <span className="inline-block rounded-full bg-violet-100 px-3 py-1 text-sm font-bold text-violet-800">{t('drill.practiceBadge')}</span>}
+      {drill && <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-sm font-bold text-slate-700">{t('drill.practiceBadge')}</span>}
     </div>
   );
 
@@ -96,7 +96,7 @@ export function DrillPanel({ voice, onClose }) {
         <div className="grid gap-3 sm:grid-cols-2">
           {DRILLS.map((id) => (
             <button key={id} type="button" onClick={() => setDrill(id)} className="card lift flex items-center gap-3 p-4 text-left">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-violet-100 text-violet-700">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-slate-100 text-slate-700">
                 <PhoneIncoming aria-hidden className="h-5 w-5" />
               </span>
               <span className="text-lg font-bold">{t(`drill.${id}.title`)}</span>
@@ -119,7 +119,7 @@ export function DrillPanel({ voice, onClose }) {
         </div>
         <p className="text-2xl font-extrabold">{t('drill.score', { n, total: LINES })}</p>
         <p className="text-lg text-ink-soft">{n === LINES ? t('drill.great') : t('drill.ok')}</p>
-        <button type="button" onClick={restart} className="btn mx-auto bg-gradient-to-br from-violet-600 to-fuchsia-700 text-white">
+        <button type="button" onClick={restart} className="btn mx-auto bg-slate-900 hover:bg-slate-800 text-white">
           <RotateCcw aria-hidden className="h-5 w-5" />
           {t('drill.again')}
         </button>
@@ -133,7 +133,7 @@ export function DrillPanel({ voice, onClose }) {
       {header}
       <div className="flex gap-1" aria-hidden>
         {Array.from({ length: LINES }, (_, i) => (
-          <span key={i} className={cx('h-2 flex-1 rounded-full', i < step ? 'bg-violet-600' : i === step ? 'bg-violet-300' : 'bg-slate-200')} />
+          <span key={i} className={cx('h-2 flex-1 rounded-full', i < step ? 'bg-slate-900' : i === step ? 'bg-slate-400' : 'bg-slate-200')} />
         ))}
       </div>
       <div className="rounded-3xl bg-slate-900 p-5 text-white">
@@ -149,7 +149,7 @@ export function DrillPanel({ voice, onClose }) {
         <div className="space-y-3">
           <p className="text-xl font-bold">{t('drill.yourTurn')}</p>
           {voice.sttEngine !== 'none' && (
-            <button type="button" onClick={voice.listening ? voice.stopListening : listen} className={cx('btn w-full text-white', voice.listening ? 'bg-red-700' : 'bg-gradient-to-br from-violet-600 to-fuchsia-700')}>
+            <button type="button" onClick={voice.listening ? voice.stopListening : listen} className={cx('btn w-full text-white', voice.listening ? 'bg-red-700' : 'bg-slate-900 hover:bg-slate-800')}>
               <Mic aria-hidden className={cx('h-5 w-5', voice.listening && 'animate-pulse')} />
               {voice.listening ? voice.interim || '…' : t('drill.speak')}
             </button>
@@ -172,7 +172,7 @@ export function DrillPanel({ voice, onClose }) {
             <label htmlFor="drill-text" className="sr-only">
               {t('drill.type')}
             </label>
-            <input id="drill-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('drill.type')} maxLength={300} className="min-h-[52px] flex-1 rounded-2xl border-2 border-slate-300 bg-white px-4 text-lg focus:border-violet-700 focus:outline-none" />
+            <input id="drill-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('drill.type')} maxLength={300} className="min-h-[52px] flex-1 rounded-2xl border-2 border-slate-300 bg-white px-4 text-lg focus:border-slate-900 focus:outline-none" />
             <button type="submit" disabled={!text.trim()} className="btn bg-slate-900 text-white" aria-label={t('drill.send')}>
               <Send aria-hidden className="h-5 w-5" />
             </button>
@@ -196,7 +196,7 @@ export function DrillPanel({ voice, onClose }) {
               </p>
             )}
           </div>
-          <button type="button" onClick={next} className="btn w-full bg-gradient-to-br from-violet-600 to-fuchsia-700 text-white">
+          <button type="button" onClick={next} className="btn w-full bg-slate-900 hover:bg-slate-800 text-white">
             {step + 1 < LINES ? t('drill.next') : t('drill.finish')}
           </button>
         </div>

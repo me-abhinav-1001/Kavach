@@ -7,8 +7,8 @@ import { api } from '../lib/api.js';
 export function MessageEntry({ onOpen, busy }) {
   const { t } = useI18n();
   return (
-    <button type="button" onClick={onOpen} disabled={busy} className="card lift flex w-full items-start gap-3 bg-gradient-to-br from-white/85 via-white/70 to-sky-50/80 p-4 text-left disabled:opacity-60">
-      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-md shadow-blue-600/30">
+    <button type="button" onClick={onOpen} disabled={busy} className="card lift flex w-full items-start gap-3  p-4 text-left disabled:opacity-60">
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-100 text-slate-700">
         <MessageSquareText aria-hidden className="h-6 w-6" />
       </span>
       <span>
@@ -88,7 +88,7 @@ export function MessageCheckPanel({ onCheck, onClose, busy, initial }) {
           maxLength={4000}
           className="block w-full rounded-2xl border-2 border-slate-300 bg-white/90 px-4 py-3 text-lg focus:border-blue-700 focus:outline-none"
         />
-        <button type="submit" disabled={!text.trim() || busy || reading} className="btn w-full bg-gradient-to-br from-blue-700 to-indigo-700 text-white">
+        <button type="submit" disabled={!text.trim() || busy || reading} className="btn w-full bg-slate-900 hover:bg-slate-800 text-white">
           <ScanSearch aria-hidden className="h-5 w-5" />
           {t('msg.check')}
         </button>

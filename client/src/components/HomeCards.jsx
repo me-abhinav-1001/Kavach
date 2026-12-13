@@ -1,4 +1,4 @@
-import { BookOpen, HeartHandshake, IndianRupee, Languages, PhoneIncoming, ShieldCheck, Sparkles, UserPlus } from 'lucide-react';
+import { BookOpen, HeartHandshake, IndianRupee, Languages, Lock, Phone, PhoneIncoming, Plug, ShieldCheck, Sparkles, UserPlus } from 'lucide-react';
 import { useI18n } from '../i18n/index.jsx';
 
 /** The two situations a frightened senior is in — one tap each. */
@@ -10,8 +10,8 @@ export function QuickActions({ onSuspicious, onMoneyLost, busy }) {
         {t('quick.title')}
       </h2>
       <div className="grid gap-3 sm:grid-cols-2">
-        <button type="button" onClick={onSuspicious} disabled={busy} className="card lift flex items-start gap-3 bg-gradient-to-br from-white/85 via-white/70 to-indigo-50/70 p-4 text-left disabled:opacity-60">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/30">
+        <button type="button" onClick={onSuspicious} disabled={busy} className="card lift flex items-start gap-3  p-4 text-left disabled:opacity-60">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-100 text-slate-700">
             <PhoneIncoming aria-hidden className="h-6 w-6" />
           </span>
           <span>
@@ -19,8 +19,8 @@ export function QuickActions({ onSuspicious, onMoneyLost, busy }) {
             <span className="block text-base text-ink-muted">{t('quick.callBody')}</span>
           </span>
         </button>
-        <button type="button" onClick={onMoneyLost} disabled={busy} className="card lift flex items-start gap-3 bg-gradient-to-br from-white/85 via-white/70 to-rose-50/70 p-4 text-left disabled:opacity-60">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 text-white shadow-md shadow-red-600/30">
+        <button type="button" onClick={onMoneyLost} disabled={busy} className="card lift flex items-start gap-3  p-4 text-left disabled:opacity-60">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-red-50 text-red-700">
             <IndianRupee aria-hidden className="h-6 w-6" />
           </span>
           <span>
@@ -37,24 +37,24 @@ export function QuickActions({ onSuspicious, onMoneyLost, busy }) {
 export function SetupCard({ onAddContact, onLoadDemo }) {
   const { t } = useI18n();
   return (
-    <section className="rounded-3xl bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 p-5 ring-1 ring-emerald-200/80 shadow-[0_12px_32px_-16px_rgba(4,120,87,0.35)]" aria-labelledby="setup-title">
+    <section className="card p-5" aria-labelledby="setup-title">
       <div className="flex items-start gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-md shadow-emerald-600/30">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-100 text-slate-700">
           <HeartHandshake aria-hidden className="h-6 w-6" />
         </span>
         <div>
-          <h2 id="setup-title" className="text-xl font-bold leading-snug text-emerald-950">
+          <h2 id="setup-title" className="text-xl font-bold leading-snug">
             {t('setup.title')}
           </h2>
-          <p className="mt-1 text-base text-emerald-900">{t('setup.body')}</p>
+          <p className="mt-1 text-base text-ink-soft">{t('setup.body')}</p>
         </div>
       </div>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <button type="button" onClick={onAddContact} className="btn bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-700/25 hover:brightness-110">
+        <button type="button" onClick={onAddContact} className="btn bg-slate-900 text-white hover:bg-slate-800">
           <UserPlus aria-hidden className="h-5 w-5" />
           {t('setup.add')}
         </button>
-        <button type="button" onClick={onLoadDemo} className="px-2 py-2 text-base font-semibold text-emerald-900 underline underline-offset-4">
+        <button type="button" onClick={onLoadDemo} className="px-2 py-2 text-base font-semibold text-ink-soft underline underline-offset-4">
           {t('setup.demo')}
         </button>
       </div>
@@ -66,17 +66,17 @@ export function SetupCard({ onAddContact, onLoadDemo }) {
 export function TrustStrip() {
   const { t } = useI18n();
   const items = [
-    ['🗣️', t('trust.languages')],
-    ['🛡️', t('trust.rules')],
-    ['🔌', t('trust.noKeys')],
-    ['📞', t('trust.helpline')],
-    ['🔒', t('trust.private')],
+    [Languages, t('trust.languages')],
+    [ShieldCheck, t('trust.rules')],
+    [Plug, t('trust.noKeys')],
+    [Phone, t('trust.helpline')],
+    [Lock, t('trust.private')],
   ];
   return (
-    <ul className="flex flex-wrap justify-center gap-2" aria-label={t('trust.label')}>
-      {items.map(([icon, text]) => (
-        <li key={text} className="glass flex items-center gap-2 rounded-full px-4 py-2 text-base font-semibold text-ink-soft">
-          <span aria-hidden>{icon}</span>
+    <ul className="card grid gap-x-6 gap-y-1 p-4 sm:grid-cols-2" aria-label={t('trust.label')}>
+      {items.map(([Icon, text]) => (
+        <li key={text} className="flex min-h-[44px] items-center gap-3 text-base font-semibold text-ink-soft">
+          <Icon aria-hidden className="h-5 w-5 shrink-0 text-slate-500" />
           {text}
         </li>
       ))}
@@ -87,14 +87,14 @@ export function TrustStrip() {
 export function HowItWorks() {
   const { t } = useI18n();
   const items = [
-    [Languages, t('how.one'), 'bg-sky-100 text-sky-700'],
-    [ShieldCheck, t('how.two'), 'bg-emerald-100 text-emerald-700'],
-    [BookOpen, t('how.three'), 'bg-amber-100 text-amber-800'],
+    [Languages, t('how.one'), 'bg-slate-100 text-slate-700'],
+    [ShieldCheck, t('how.two'), 'bg-slate-100 text-slate-700'],
+    [BookOpen, t('how.three'), 'bg-slate-100 text-slate-700'],
   ];
   return (
     <section className="card p-5" aria-labelledby="how-title">
       <h2 id="how-title" className="flex items-center gap-2 text-lg font-bold">
-        <Sparkles aria-hidden className="h-5 w-5 text-indigo-700" />
+        <Sparkles aria-hidden className="h-5 w-5 text-slate-500" />
         {t('how.title')}
       </h2>
       <ul className="mt-3 space-y-2.5">

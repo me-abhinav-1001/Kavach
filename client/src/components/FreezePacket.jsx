@@ -14,7 +14,7 @@ function GoldenHourTimer({ packet }) {
   const expired = ms === 0;
   const pct = ms === null ? 100 : Math.round((ms / 3600000) * 100);
   return (
-    <div className="bg-gradient-to-br from-red-700 via-red-700 to-rose-600 px-5 py-5 text-white sm:px-7">
+    <div className="bg-red-700 px-5 py-5 text-white sm:px-7">
       <div className="flex items-center gap-2 text-base font-semibold uppercase tracking-wide opacity-90">
         <Siren aria-hidden className="h-5 w-5" />
         {t('packet.header')}
@@ -47,7 +47,7 @@ function Section({ step, icon: Icon, title, children }) {
   return (
     <section className="card animate-rise p-5 sm:p-6">
       <h3 className="flex items-center gap-3 text-xl font-bold">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-950 text-base font-bold text-white shadow-sm">{step}</span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">{step}</span>
         <Icon aria-hidden className="h-6 w-6 shrink-0 text-ink-soft" />
         {title}
       </h3>

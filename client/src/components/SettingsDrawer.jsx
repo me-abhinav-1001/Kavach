@@ -107,7 +107,7 @@ export default function SettingsDrawer({ open, onClose, appState, health, action
         </div>
 
         {/* Optional sign-in: family dashboard, same data on any device */}
-        <section className="space-y-3 border-b border-slate-200 bg-gradient-to-br from-indigo-50/80 to-emerald-50/60 px-5 py-5">
+        <section className="space-y-3 border-b border-slate-200 bg-slate-50 px-5 py-5">
           <h3 className="text-xl font-bold">{t('account.title')}</h3>
           <AccountSection />
         </section>

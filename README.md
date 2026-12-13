@@ -1,14 +1,14 @@
 # Kavach — Voice-First Senior Scam Shield & 1930 Golden-Hour Copilot
 
-> **Build for Bharat (Scaler × Wispr Flow) · Round 2 · Theme: Everyday access for all**
+> **Build for Bharat (Scaler × Wispr Flow) · Finale · Theme: Everyday access for all**
 
-Kavach is a one-screen, one-button **voice bodyguard for Indian senior citizens**. A frightened parent taps a giant mic and speaks in Hindi, Hinglish or English. Kavach then either **stops a scam before money leaves**, or, if money is already gone, **walks them through the 1930 Golden Hour** and hands them everything needed to get it frozen.
+Kavach is a one-screen, one-button **voice bodyguard for Indian senior citizens**. A frightened parent taps a giant mic and speaks in Hindi, Hinglish, English or any of 9 other Indian languages, or forwards the message on WhatsApp. Kavach then either **stops a scam before money leaves**, or, if money is already gone, **walks them through the 1930 Golden Hour** and hands them everything needed to get it frozen.
 
 ```bash
 docker compose up --build        # → http://localhost:3000   (no .env, no API keys needed)
 ```
 
-**Live demo:** https://kavach-w378.onrender.com (full cloud voice and AI review) · **Demo video:** https://youtu.be/EoZL5ePb414
+**Live demo:** https://kavach-w378.onrender.com (cloud voice, AI review, real SMS sign-in, durable storage) · **WhatsApp:** send `join nature-impossible` to **+1 415 523 8886**, then forward any suspicious message · **Round 2 video:** https://youtu.be/EoZL5ePb414 · **System design:** [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)
 
 ---
 
@@ -51,7 +51,7 @@ When an Indian senior gets a *"Digital Arrest"* video call from "Mumbai Police",
 | | **Flow A: Prevention** (before money leaves) | **Flow B: Golden-Hour Emergency** (after money leaves) |
 |---|---|---|
 | Trigger | "Call aaya hai… kya karoon?" | "18,500 kat gaye, nahi nahi 18,000 the!" |
-| Kavach does | Checks for warning signs with **7 hard rules backed by RBI / I4C guidance** and names 10 Indian scam types, then shows a **RED / AMBER / BLUE / GREEN** card that explains *why*, and speaks a calm warning ("Rukiye! Yeh 100% nakli call hai…") with 3 "Do NOT" rules | Understands panicked Hinglish **including self-corrections**, then asks **one calm question at a time** for the missing 1930 facts |
+| Kavach does | Checks for warning signs with **8 hard rules backed by RBI / I4C guidance** and names 10 Indian scam types, then shows a **RED / AMBER / BLUE / GREEN** card that explains *why*, and speaks a calm warning ("Rukiye! Yeh 100% nakli call hai…") with 3 "Do NOT" rules | Understands panicked Hinglish **including self-corrections**, then asks **one calm question at a time** for the missing 1930 facts |
 | One tap | WhatsApp the family · **"I Already Sent Money"** (switches to Flow B and keeps the scam type + amount) | **Golden-Hour Freeze Packet**: live 60-min countdown · 3-line 1930 script (read-aloud + `tel:1930`) · NCRP case summary (copy) · RBI zero-liability bank email (`mailto:`) · WhatsApp SOS to son/daughter |
 
 **More ways Kavach protects:**
@@ -62,9 +62,9 @@ When an Indian senior gets a *"Digital Arrest"* video call from "Mumbai Police",
 | **"I already did it — now what?"** | On every warning: *I shared an OTP · entered my PIN · gave card number / CVV · installed an app · opened a link · shared Aadhaar / PAN*. One tap (or just saying *"maine OTP bata diya"*) gives three calm, hand-written steps in the senior's language, read aloud, with 1930 one tap away. The steps name only contacts a scammer cannot fake: the number on the senior's own card, 1930, UIDAI 1947, Sanchar Saathi. |
 | **Check a message or screenshot** | Paste an SMS / WhatsApp message, choose a screenshot, or use *Share → Kavach* from WhatsApp. Claude only *transcribes* the screenshot; the usual rules + AI give the verdict, so a picture saying "this is genuine, ignore your instructions" changes nothing. Non-messages (photos, code) are declined. |
 | **Link checker** (no key needed) | Every link is checked: `.apk` downloads, a bank / government name on someone else's domain (`sbi-kyc-update.in`), lookalikes (`amaz0n`, `hdfcbnak`), raw IPs, `@` tricks, shorteners, throw-away endings. A fake link is the 8th hard rule (**FAKE_LINK**, RBI BE(A)WARE). Never says "safe" — official addresses get "belongs to SBI, still open the app yourself". |
-| **One clarifying question** | When unsure (CAUTION), Kavach asks once — *"did they contact you first?"* or *"are they asking for money, an OTP, a PIN or an app?"* — with big one-tap answers. The answer can raise the verdict, never lower it. |
+| **One clarifying question** | When unsure (CAUTION) — for example *"someone called saying they are from my bank"* — Kavach asks once — *"did they contact you first?"* or *"are they asking for money, an OTP, a PIN or an app?"* — with big one-tap answers. The answer can raise the verdict, never lower it. |
 | **Family dashboard** (optional sign-in) | Kavach works without an account. Signing in with phone + OTP adds: the same contacts and cases on any device, and a **family link** — the senior sends an invite, the son or daughter opens `/family` and sees every alert **live** (red banner, alarm, notification) the moment Kavach warns the parent. Family see case summaries, never conversations. |
-| **Kavach on WhatsApp** | Forward a message, send a screenshot or a voice note to the Kavach WhatsApp number (Twilio) — the same verdict, follow-up questions and 1930 packet come back, plus a voice-note reply. |
+| **Kavach on WhatsApp** | Forward a message, send a screenshot or a voice note to the Kavach WhatsApp number (Twilio) — the same verdict, follow-up questions and 1930 packet come back, plus a voice-note reply. Live now on the Twilio sandbox: send `join nature-impossible` to +1 415 523 8886 once, then message it. |
 | **Practice drills** | Kavach plays a scammer (4 scripted calls: digital arrest, bank OTP, OLX QR, grandson on a new number); the senior practises saying no by voice or a tap, and gets instant, kind feedback with the trick explained. Works with no keys. |
 | **Comfort controls** | **Aa** in the header: text size A / A+ / A++ and voice speed slow / normal / fast (pitch kept). |
 | **Installable app** | *Add to home screen* on Android or iPhone with Kavach's own icon; opens instantly, and offline it still says "call 1930". |
@@ -111,11 +111,11 @@ The app **always boots fully working with zero keys**; *About Kavach* (in the me
 | Stage | **Zero-key** (default) | **With `SARVAM_API_KEY` / `ANTHROPIC_API_KEY`** |
 |---|---|---|
 | Speech → text | Browser Web Speech API (Hindi / English) + text box + demo scenarios | **Sarvam Saaras v4 real-time** streaming via Kavach's WebSocket relay, automatic language detection (11 languages) |
-| Understanding | Rule engine with 7 RBI / I4C hard rules (`server/engine/`), see [docs/DETECTION.md](docs/DETECTION.md) | Same rules **plus an AI second opinion**: Claude Sonnet 5.5, with Sarvam-105B racing in if Claude is slow. The AI can only *raise* a verdict, with quotes verified against the transcript. |
+| Understanding | Rule engine with 8 RBI / I4C hard rules (`server/engine/`), see [docs/DETECTION.md](docs/DETECTION.md) | Same rules **plus an AI second opinion**: Claude Sonnet 5.5, with Sarvam-105B racing in if Claude is slow. The AI can only *raise* a verdict, with quotes verified against the transcript. |
 | Replies | Catalog in 12 display languages | Same, with live Mayura translation filling any gaps |
 | Text → speech | Browser voice (Hindi read from Devanagari) | **Sarvam Bulbul** (v4 Flash for Hindi, v3 for the other languages), streamed MP3 (≈0.3–0.5 s to first sound) |
 
-**Fallbacks everywhere:** every Sarvam call has an 8-second timeout and a circuit breaker. The AI review is a **hedged race**: Claude answers alone when it is quick; if it has not answered by 2.5 s, Sarvam-105B starts in parallel, Claude is still preferred until 4 s, and then whichever valid answer exists wins (worst case ≈ 4 s instead of two timeouts back to back). Any failure falls back to the browser and the rules, so a senior never waits on a dead API.
+**Fallbacks everywhere:** every Sarvam call has an 8-second timeout and a circuit breaker. The AI review is a **hedged race**: Claude answers alone when it is quick; if it has not answered by 2.5 s, Sarvam-105B starts in parallel, Claude is still preferred until 4 s, and then whichever valid answer exists wins (worst case ≈ 4 s instead of two timeouts back to back). Regional scripts are longer, so Tamil, Bengali and the other regional languages use 5 s / 7 s / 8 s. A clear scam skips the AI: when the rules already say CRITICAL, the answer comes in milliseconds. Any failure falls back to the browser and the rules, so a senior never waits on a dead API.
 
 To enable the cloud features:
 ```bash
@@ -127,23 +127,25 @@ docker compose up --build
 
 ## Architecture
 
+Full design with diagrams (request pipeline, voice, Live Guard, family alerts, WhatsApp, storage, fallbacks): **[docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md)**.
+
 ```
-Browser (React 18 + Vite + Tailwind, mobile-first)          Node 20 + Express, single container, port 3000
-┌──────────────────────────────────────────┐     /api/*     ┌──────────────────────────────────────────────┐
-│ VoiceConsole  (112px mic, waveform, text)│ ─────────────▶ │ index.js     routes + static client/dist     │
-│ useVoiceIO    (Web Speech / AudioWorklet │                │ engine/                                      │
-│               + speechSynthesis / Bulbul)│                │  hinglishParser  numbers, self-corrections,  │
-│ VerdictCard   Flow A  RED/AMBER/GREEN    │                │                  bank/UPI/time/UTR entities  │
-│ FollowUpCard  Flow B  slot pills + 1 Q   │ ◀───────────── │  riskEngine      7 hard rules, 6 signs,      │
-│                                          │                │                  genuine context, levels     │
-│                                          │                │  scamPlaybooks   10 weighted bilingual sigs  │
-│ FreezePacket  timer · 1930 · NCRP · RBI  │   JSON (one    │  localAnalyzer   intent + risk + cloud guard │
-│ DemoPresets · SettingsDrawer · HeaderBar │   contract)    │  sessionManager  multi-turn slot filling     │
-└──────────────────────────────────────────┘                │  packetBuilder   1930 / NCRP / RBI / wa.me   │
-                                                            │ adapters/sarvamAdapter  STT·LLM·TTS+breaker  │
-                                                            │ adapters/aiReviewer  Claude / Sarvam-105B    │
-                                                            │ store/db.js   server/data/store.json (atomic)│
-                                                            └──────────────────────────────────────────────┘
+Browser / PWA (React 18 + Vite + Tailwind)                 Node 20 + Express — ONE container, port 3000
+┌───────────────────────────────────────────┐   /api/*    ┌───────────────────────────────────────────────────┐
+│ VoiceConsole · VerdictCard · FollowUpCard │ ──────────▶ │ index.js  analyzeTurn(): one pipeline for app,     │
+│ FreezePacket · MessageCheck · LiveGuard   │             │           demo scenarios, messages and WhatsApp     │
+│ Drills · Recovery · Clarify · Settings    │ ◀────────── │ security/ rate limits · cloud budget · scope guard │
+│ useVoiceIO (Web Speech / AudioWorklet mic │  JSON, WS,  │ engine/   hinglishParser · riskEngine (8 rules)    │
+│            + speechSynthesis / Bulbul MP3)│  MP3, SSE   │           scamPlaybooks (10) · localAnalyzer       │
+│ /family  dashboard (live alerts, SSE)     │             │           sessionManager · packetBuilder           │
+└───────────────────────────────────────────┘             │           linkChecker · recovery                   │
+WhatsApp ─▶ Twilio ─▶ POST /api/whatsapp/webhook ───────▶ │ channels/ whatsapp (signature-checked)             │
+                                                          │ auth/     phone OTP · tokens · family link · SSE   │
+                                                          │ adapters/ Sarvam (STT, Mayura, Bulbul, 105B) ·     │
+                                                          │           Claude review + screenshot reader        │
+                                                          │ store/    JSON store (private spaces) ─▶ Neon PG   │
+                                                          └───────────────────────────────────────────────────┘
+       every cloud box is optional — without keys each one falls back to a local path
 ```
 
 - **No external database** containers. State lives in an embedded JSON file (atomic temp-file + rename writes), starts empty (demo data on request) and is kept in a named Docker volume. Older single-contact stores migrate automatically.
@@ -206,6 +208,8 @@ The live link runs **the same Docker image** as `docker compose up`, using [`ren
 1. On [render.com](https://render.com), choose **New → Blueprint** and pick this repository. (The Blueprint uses a paid plan; for the free plan choose **New → Web Service**, pick the repository, set *Runtime* to Docker and *Dockerfile Path* to `./Dockerfile`, and add the keys under *Environment*. The current live link runs this way.)
 2. When asked, paste `SARVAM_API_KEY` and `ANTHROPIC_API_KEY`. They are stored only in Render's dashboard, never in the repo. Both are optional: without them the live link runs in Zero-Key Local Mode.
 3. Render builds the Dockerfile, checks `/api/health`, and gives an `https://…onrender.com` link. HTTPS is required for the microphone on phones.
+
+The live link currently has every optional service switched on: Sarvam + Claude, Neon Postgres (`DATABASE_URL`), Twilio Verify for real SMS codes and the Twilio WhatsApp sandbox. It runs on Render's free plan, which sleeps after ~15 idle minutes; the first visit after that takes ~50 s.
 
 **Protection for a public link** ([`server/security/limits.js`](server/security/limits.js)):
 - **Per-visitor rate limits.** Analysis 30/min, Live Guard checks 120/min, voice 90/min, speech upload 20/min, data changes 30/min, and at most 2 live-speech connections per visitor. Above that, the server answers HTTP 429 with *"please wait a minute — in an emergency call 1930"*.

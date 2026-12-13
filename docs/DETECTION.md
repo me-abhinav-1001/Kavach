@@ -56,7 +56,7 @@ These follow the four stages I4C describes for digital-arrest frauds (impersonat
 | **URGENCY** (threat or pressure) | arrest, warrant, jail, illegal, drugs · *will be blocked/cut/suspended*, *band/block ho jayega* · tonight, turant, urgent · accident, hospital, penalty |
 | **ISOLATION** (secrecy) | "kisi ko mat batana", *"mummy/papa/family ko mat batana"*, *don't tell anyone*, *stay on the call / camera on*, "phone mat kaatna" |
 | **EXTRACTION** (a demand) | *"<amount> … chahiye / bhejo / jama karo / bharo"*, transfer karo, fee/fine/deposit · click the link, fill details, install an app · collect request, QR sent to you · an OTP/PIN request or "should I share?" |
-| **CHANNEL** (how it reached you) | unknown or new number, WhatsApp/video call, Skype/Zoom, SMS link, "click here", "call this number", Telegram |
+| **CHANNEL** (how it reached you) | unknown or new number, WhatsApp/video call, Skype/Zoom, SMS link, "click here", "call this number", *"call 98765 43210"* (a bare callback number), Telegram |
 | **LURE** (greed) | lottery, KBC lottery, lucky draw, prize, cashback, gift, refund pending, double money, part-time job / YouTube-like tasks, loan approved |
 
 ## 5. Thresholds (evaluated in this order)
@@ -68,8 +68,8 @@ These follow the four stages I4C describes for digital-arrest frauds (impersonat
 5. A strong demand on its own (link / QR / app / credential) → **HIGH**
 6. **2** categories → **HIGH**
 7. EXTRACTION alone in a shop or bill context ("dukaan wale ne bola pay karo") → **SAFE**
-8. **1** category that is a behaviour (EXTRACTION, ISOLATION), or a police/CBI-type official → **CAUTION**
-9. **1** weak context sign on its own (a hospital, a video call, a bank, "tonight") → **SAFE**
+8. **1** category that is a behaviour (EXTRACTION, ISOLATION), a police/CBI-type official, or **someone else claiming to be the bank** (*"someone called saying they are from my bank"*, *"SBI se bol raha hoon"*, *"bank se call aaya"*) → **CAUTION**, with one clarifying question
+9. **1** weak context sign on its own (a hospital, a video call, *going to* the bank, "tonight") → **SAFE**
 10. Nothing → **SAFE**
 11. **Genuine context** (in person, or an official channel; see §7) and no hard rule → capped at **CAUTION**, with the reply *"Sounds genuine — still double-check"*. A scam's signature phrase then lifts the level only to CAUTION, and the AI review cannot raise it further without naming a hard rule the context does not exempt.
 

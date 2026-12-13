@@ -31,8 +31,12 @@ export function validTwilioSignature(authToken, url, params, signature) {
 export const spaceKeyForWhatsApp = (from) => `wa-${createHash('sha256').update(String(from)).digest('hex').slice(0, 40)}`;
 
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export const twiml = (body, mediaUrl) =>
-  `<?xml version="1.0" encoding="UTF-8"?><Response><Message><Body>${xml(body)}</Body>${mediaUrl ? `<Media>${xml(mediaUrl)}</Media>` : ''}</Message></Response>`;
+/** One or more WhatsApp messages; the voice note (if any) goes with the first. */
+export const twiml = (bodies, mediaUrl) =>
+  `<?xml version="1.0" encoding="UTF-8"?><Response>${[bodies]
+    .flat()
+    .map((b, i) => `<Message><Body>${xml(b)}</Body>${i === 0 && mediaUrl ? `<Media>${xml(mediaUrl)}</Media>` : ''}</Message>`)
+    .join('')}</Response>`;
 
 const ICON = { CRITICAL: '🛑', HIGH: '⚠️', CAUTION: '🔵', SAFE: '✅' };
 const HEAD = {
@@ -40,9 +44,57 @@ const HEAD = {
   hi: { CRITICAL: 'RUKIYE — yeh DHOKHA hai', HIGH: 'SAAVDHAAN — yeh dhokha lagta hai', CAUTION: 'Rukiye — pehle pakka kijiye', SAFE: 'Koi khatre ka nishaan nahi mila', doNot: 'Yeh mat kijiye:', links: 'Link:', footer: 'Paisa kat gaya? Abhi 1930 par call kijiye. Madad ke liye HELP likhiye.' },
 };
 export const WELCOME = {
-  en: '🛡️ Kavach — your scam shield.\nForward me any suspicious message, send a screenshot, or send a voice note about a call. I will tell you if it is a scam and what to do.\nIf money has already gone, say "paise kat gaye" — I will help you call 1930 within the Golden Hour.',
-  hi: '🛡️ Kavach — aapka dhokha-kavach.\nKoi bhi shaq wala message forward kijiye, screenshot bhejiye, ya call ke baare mein voice note bhejiye. Main bataungi ki yeh dhokha hai ya nahi, aur kya karna hai.\nAgar paisa kat gaya hai, toh "paise kat gaye" likhiye — main Golden Hour mein 1930 par call karne mein madad karungi.',
+  en: '🛡️ Kavach — your scam shield.\nForward me any suspicious message, send a screenshot, or send a voice note about a call. I will tell you if it is a scam and what to do.\nIf money has already gone, say "paise kat gaye" — I will help you call 1930 within the Golden Hour.\nI remember the last 30 minutes of our chat. Send *new* to start a fresh case.',
+  hi: '🛡️ Kavach — aapka dhokha-kavach.\nKoi bhi shaq wala message forward kijiye, screenshot bhejiye, ya call ke baare mein voice note bhejiye. Main bataungi ki yeh dhokha hai ya nahi, aur kya karna hai.\nAgar paisa kat gaya hai, toh "paise kat gaye" likhiye — main Golden Hour mein 1930 par call karne mein madad karungi.\nMujhe pichhle 30 minute ki baat yaad rehti hai. Naya mamla shuru karne ke liye *naya* likhiye.',
 };
+const NEW_CASE = {
+  en: '🆕 New case started. Send the message, screenshot or voice note you want me to check.',
+  hi: '🆕 Naya mamla shuru. Jo message, screenshot ya voice note jaanchna hai, bhejiye.',
+};
+/** A greeting or help request on its own (not "Hi, I got this SMS: …"). */
+export const isGreeting = (text) => /^(?:hi+|hello|hey|help|start|namaste|namaskar|madad)[\s!.?🙏]*$/i.test(text);
+/** "new" / "naya" on its own starts a fresh case. */
+export const isNewCase = (text) => /^(?:new|new case|naya|nayi|naya mamla|reset|clear)[\s!.]*$/i.test(text);
+
+const PACKET = {
+  en: {
+    head: (m) => (m > 0 ? `🆘 *1930 Freeze Packet* — about ${m} minutes of the Golden Hour left.` : '🆘 *1930 Freeze Packet* — the Golden Hour has passed, but still call now.'),
+    call: '*Call 1930 now* and read these lines slowly:',
+    callFoot: '📞 1930 — free, 24×7',
+    ncrp: '📝 *Complaint for cybercrime.gov.in* — keep this. The 1930 operator or your family can use it to file the complaint:',
+    bank: "🏦 *Email to your bank* — send it to your bank's customer-care email address:",
+    subject: 'Subject:',
+    family: '👨‍👩‍👧 *Forward the next message to your son or daughter* (press and hold it → Forward):',
+  },
+  hi: {
+    head: (m) => (m > 0 ? `🆘 *1930 Freeze Packet* — Golden Hour mein lagbhag ${m} minute bache hain.` : '🆘 *1930 Freeze Packet* — Golden Hour beet gaya, phir bhi abhi call kijiye.'),
+    call: '*Abhi 1930 par call kijiye* aur yeh lines dheere-dheere padhiye:',
+    callFoot: '📞 1930 — muft, 24 ghante',
+    ncrp: '📝 *cybercrime.gov.in ke liye shikayat* — ise sambhal kar rakhiye. 1930 wale ya aapka parivaar isse complaint bhar sakte hain:',
+    bank: '🏦 *Bank ko email* — apne bank ke customer-care email par bhejiye:',
+    subject: 'Subject:',
+    family: '👨‍👩‍👧 *Agla message apne bete ya beti ko forward kijiye* (daba kar rakhiye → Forward):',
+  },
+};
+const clip = (t) => (t.length > MAX_REPLY ? `${t.slice(0, MAX_REPLY - 1)}…` : t);
+
+/**
+ * Everything to send back, as separate WhatsApp messages. A finished 1930 Freeze Packet cannot
+ * point at a screen the senior does not have, so each part arrives as its own message, ready to
+ * read out, copy or forward: the 1930 script, the cybercrime.gov.in summary, the bank email,
+ * and the family alert.
+ */
+export function whatsAppMessages(r, lang = 'en') {
+  const p = r.actionPacket;
+  if (r.flow !== 'emergency_loss' || r.needsFollowUp || !p?.call1930Script) return [formatWhatsAppReply(r, lang)];
+  const L = PACKET[lang === 'en' ? 'en' : 'hi'];
+  const script = lang === 'en' ? p.call1930Script : p.call1930ScriptHindi || p.call1930Script;
+  const out = [`${L.head(p.goldenHourRemainingMinutes ?? 0)}\n${L.call}\n\n${script}\n\n${L.callFoot}`];
+  if (p.ncrpSummary) out.push(`${L.ncrp}\n\n${p.ncrpSummary}`);
+  if (p.bankDisputeBody) out.push(`${L.bank}\n*${L.subject}* ${p.bankDisputeSubject ?? ''}\n\n${p.bankDisputeBody}`);
+  if (p.familyWhatsAppText) out.push(L.family, p.familyWhatsAppText);
+  return out.map(clip);
+}
 
 /** The verdict / follow-up / freeze packet as one WhatsApp message. */
 export function formatWhatsAppReply(r, lang = 'en') {
@@ -114,22 +166,36 @@ export function mountWhatsApp(app, { config, analyzeTurn, spaceForKey, messageRe
         return send('Please send the message as text, a screenshot or a voice note.');
       }
       const lang = language.startsWith('en') ? 'en' : 'hi';
-      if (!text || /^(hi|hello|help|start|namaste|madad)\b/i.test(text)) return send(WELCOME[lang]);
+      if (!text || isGreeting(text)) return send(WELCOME[lang]);
+      const space = spaceForKey(spaceKeyForWhatsApp(from));
+      if (isNewCase(text)) {
+        cases.set(from, { sessionId: undefined, at: Date.now() });
+        return send(NEW_CASE[/^n(?:aya|ayi)/i.test(text) ? 'hi' : lang]);
+      }
 
-      // Continue the open case (follow-up answers), or start a new one after 30 quiet minutes.
+      // One chat = one case for 30 minutes: earlier messages stay part of the picture ("police ka
+      // call aaya" … "ab 50,000 maang rahe hain"), and follow-up answers fill the 1930 facts.
+      // The link survives a restart: without the in-memory entry, the space's latest
+      // conversation is resumed if it is still fresh. "new" / "naya" starts over.
+      const fresh = (iso) => iso && Date.now() - Date.parse(iso) < CASE_TTL_MS;
       const open = cases.get(from);
-      const sessionId = open && Date.now() - open.at < CASE_TTL_MS ? open.sessionId : undefined;
+      let sessionId;
+      if (open) sessionId = Date.now() - open.at < CASE_TTL_MS ? open.sessionId : undefined;
+      else {
+        const last = space.store.latestSession?.();
+        sessionId = last && fresh(last.updatedAt) ? last.id : undefined;
+      }
       const display = lang === 'en' ? 'en' : 'hi-Latn';
-      const out = await analyzeTurn(spaceForKey(spaceKeyForWhatsApp(from)), { transcript: text.slice(0, 4000), language, sessionId, displayLanguage: display });
+      const out = await analyzeTurn(space, { transcript: text.slice(0, 4000), language, sessionId, displayLanguage: display });
       if (out.status !== 200) return send(WELCOME[lang]);
       const r = out.body;
-      cases.set(from, { sessionId: r.needsFollowUp ? r.sessionId : r.flow === 'emergency_loss' ? r.sessionId : undefined, at: Date.now() });
+      cases.set(from, { sessionId: r.sessionId, at: Date.now() });
       if (cases.size > 5000) cases.delete(cases.keys().next().value);
 
       // A voice-note reply (Twilio fetches the streamed MP3 from Kavach) when the cloud voice is on.
       const base = config.publicUrl;
       const speech = r.speech?.text && base && voiceAvailable() ? `${base}/api/tts/stream?language=${encodeURIComponent(r.speech.lang)}&text=${encodeURIComponent(r.speech.text.slice(0, 600))}` : null;
-      return send(formatWhatsAppReply(r, lang), speech);
+      return send(whatsAppMessages(r, lang), speech);
     } catch (err) {
       logger.warn(`[whatsapp] ${err.message}`);
       return send('Kavach could not check this right now. If money has gone, call 1930 now.');

@@ -217,8 +217,11 @@ flowchart LR
   A --> F["TwiML reply: verdict, Do-NOT rules, bad links, 1930 script<br/>+ voice note via /api/tts/stream"]
 ```
 
-A follow-up answer ("10 minute pehle kata tha") within 30 minutes continues the same case, so the
-1930 packet can be built entirely inside WhatsApp.
+One chat is one case for 30 minutes: every message is read together with the last few ("police ka
+call aaya" … "ab 50,000 maang rahe hain" adds up to a scam), and follow-up answers fill the 1930
+facts. The link is restored from storage after a restart; sending "new" / "naya" starts over. A
+finished Freeze Packet arrives as five messages: the 1930 script, the cybercrime.gov.in summary, the
+bank email, and a family alert ready to forward.
 
 ---
 
@@ -275,7 +278,7 @@ Every Sarvam call has an 8 s timeout and a circuit breaker; a tripped breaker se
 
 ## 11. Testing and evaluation
 
-- `npm test` — 213 tests: parser, self-correction, every hard rule, genuine context, link checker, clarifying question, recovery, Live Guard, scope guard, sign-in and family alerts, WhatsApp signature and replies, drills, languages and pronunciation, voice relay, the hedged race, and the API contract.
+- `npm test` — 214 tests: parser, self-correction, every hard rule, genuine context, link checker, clarifying question, recovery, Live Guard, scope guard, sign-in and family alerts, WhatsApp signature and replies, drills, languages and pronunciation, voice relay, the hedged race, and the API contract.
 - `npm run eval:detection -- --set all` — four hand-labelled English / Hinglish / Hindi sets (89 + 30 + 20 + 35 sentences): every scam HIGH or above, zero false alarms on ordinary life.
 - `server/scripts/evalRegional.js` — 174 sentences × Tamil, Bengali, Telugu, Marathi; with Claude, 163–167 of 174 pass per language and no everyday sentence is flagged. Cached fixtures let every rule change be re-scored for free.
 

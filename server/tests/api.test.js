@@ -663,8 +663,34 @@ describe('WhatsApp bot (simulated Twilio requests)', async () => {
       assert.match(followUp.text, /1930/);
       assert.match(followUp.text, /9876543210/); // the same case: the packet has the facts from both messages
       assert.match(followUp.text, /18,000/);
+      // The finished packet arrives as separate messages: no "screen" on WhatsApp.
+      const bodies = [...followUp.text.matchAll(/<Body>([\s\S]*?)<\/Body>/g)].map((m) => m[1]);
+      assert.equal(bodies.length, 5);
+      assert.match(bodies[0], /1930 Freeze Packet/);
+      assert.match(bodies[1], /cybercrime\.gov\.in/);
+      assert.match(bodies[2], /DBR\.No\.Leg\.BC\.78/);
+      assert.match(bodies[3], /forward/i);
+      assert.match(bodies[4], /KAVACH SOS/);
+      assert.doesNotMatch(followUp.text, /screen/i);
+
+      // One chat is one case: the second message is read with the first.
+      const ctx1 = await post({ From: 'whatsapp:+919000022222', Body: 'Ek aadmi ka call aaya, bola CBI officer hoon' });
+      assert.doesNotMatch(ctx1.text, /RUKIYE — yeh DHOKHA hai/);
+      const ctx2 = await post({ From: 'whatsapp:+919000022222', Body: 'ab 50000 maang raha hai' });
+      assert.match(ctx2.text, /RUKIYE — yeh DHOKHA hai/);
+      // "naya" starts over; a greeting with a real message is checked, not just welcomed.
+      assert.match((await post({ From: 'whatsapp:+919000022222', Body: 'naya' })).text, /Naya mamla/);
+      const hiMsg = await post({ From: 'whatsapp:+919000033333', Body: 'Hi, got this SMS: your account will be blocked today, share OTP to update KYC' });
+      assert.match(hiMsg.text, /STOP — this is a SCAM/);
     } finally {
       await api.close();
     }
+  });
+  test('greeting and new-case detection', async () => {
+    const { isGreeting, isNewCase } = await import('../channels/whatsapp.js');
+    for (const t of ['hi', 'Hi!', 'hello', 'namaste 🙏', 'HELP']) assert.ok(isGreeting(t), t);
+    for (const t of ['Hi, police called me', 'hello sir your account is blocked', 'help me, paise kat gaye']) assert.ok(!isGreeting(t), t);
+    for (const t of ['new', 'naya', 'Naya mamla', 'reset']) assert.ok(isNewCase(t), t);
+    assert.ok(!isNewCase('new number se call aaya'));
   });
 });

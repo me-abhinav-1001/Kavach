@@ -98,6 +98,16 @@ export class SessionManager {
       ({ analysis, aiEffect } = mergeAiAssessment(analysis, aiAssessment.data, aiAssessment.meta ?? {}, { extraTexts: aiAssessment.extraTexts }));
       usedCloud = true;
     }
+    // A conversation is read as a whole: "police ka call aaya" then "50,000 maang rahe hain" is a
+    // demand + authority across two messages. While a case is still a warning (not a loss), the
+    // risk is also judged on the last few messages together; like everything else it can only
+    // raise the level. Entities and corrections still come from this message alone.
+    if (existing && text && existing.flow !== 'emergency_loss' && existing.transcripts?.length) {
+      const whole = analyzeTranscript([...existing.transcripts.slice(-4), text].join('. '), { language });
+      if (levelRank(whole.scam.riskLevel) > levelRank(analysis.scam.riskLevel)) {
+        analysis = { ...analysis, scam: whole.scam };
+      }
+    }
     const lang = text ? analysis.detectedLanguage : session.language || language;
     session.language = lang;
     if (text) session.transcripts.push(text);

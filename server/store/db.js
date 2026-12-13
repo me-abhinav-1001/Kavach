@@ -285,6 +285,13 @@ export function createStore({ filePath, demo = false, onPersist, onIncident } = 
         return id && s ? structuredClone(s) : null;
       },
 
+      /** The most recently updated conversation in this space (WhatsApp resumes it). */
+      latestSession: () => {
+        const all = Object.values(read(key).sessions);
+        if (!all.length) return null;
+        return structuredClone(all.reduce((a, b) => (String(a.updatedAt) >= String(b.updatedAt) ? a : b)));
+      },
+
       saveSession: (session) =>
         write(key, (data) => {
           data.sessions[session.id] = session;

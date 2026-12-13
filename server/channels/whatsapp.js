@@ -11,6 +11,7 @@
  * Requests are verified with Twilio's X-Twilio-Signature (HMAC-SHA1 of URL + sorted params).
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { toDisplayCode } from '../i18n/catalog.js';
 
 export const WHATSAPP_PATH = '/api/whatsapp/webhook';
 const MAX_REPLY = 1500; // Twilio's WhatsApp body limit is 1600
@@ -37,6 +38,16 @@ export const twiml = (bodies, mediaUrl) =>
     .flat()
     .map((b, i) => `<Message><Body>${xml(b)}</Body>${i === 0 && mediaUrl ? `<Media>${xml(mediaUrl)}</Media>` : ''}</Message>`)
     .join('')}</Response>`;
+
+// Typed text in an Indian script → that language (Devanagari is read as Hindi; Latin script is
+// Hinglish unless it reads as English).
+const SCRIPTS = [['bn-IN', /[\u0980-\u09FF]/], ['pa-IN', /[\u0A00-\u0A7F]/], ['gu-IN', /[\u0A80-\u0AFF]/], ['od-IN', /[\u0B00-\u0B7F]/], ['ta-IN', /[\u0B80-\u0BFF]/], ['te-IN', /[\u0C00-\u0C7F]/], ['kn-IN', /[\u0C80-\u0CFF]/], ['ml-IN', /[\u0D00-\u0D7F]/], ['hi-IN', /[\u0900-\u097F]/]];
+export function languageOfText(text) {
+  for (const [code, re] of SCRIPTS) if (re.test(text)) return code;
+  return /\b(hai|hain|kya|nahi|paise|paisa|kat|bhej|aaya|bol|raha|rahe|mera|mere|karo|kijiye|tha|naya)\b/i.test(text) ? 'hi-IN' : 'en-IN';
+}
+/** Reply text language: Hinglish for Hindi (easy to read on any phone), the senior's own script for regional languages. */
+export const displayForLanguage = (language) => (String(language).startsWith('hi') ? 'hi-Latn' : toDisplayCode(language) ?? 'en');
 
 const ICON = { CRITICAL: '🛑', HIGH: '⚠️', CAUTION: '🔵', SAFE: '✅' };
 const HEAD = {
@@ -150,13 +161,14 @@ export function mountWhatsApp(app, { config, analyzeTurn, spaceForKey, messageRe
 
     try {
       let text = String(params.Body ?? '').trim();
-      let language = /[ऀ-ॿ]/.test(text) || /\b(hai|kya|nahi|paise|kat|bhej|aaya|bol)\b/i.test(text) ? 'hi-IN' : 'en-IN';
+      let language = languageOfText(text);
       const n = Number(params.NumMedia ?? 0);
       const type = String(params.MediaContentType0 ?? '');
       if (n > 0 && type.startsWith('image/') && messageReader) {
         const read = await messageReader.read(await downloadMedia(params.MediaUrl0), type.split(';')[0]);
         if (!read.ok || !read.data.isMessage) return send(language === 'en-IN' ? 'I could not read a message in that picture. Please forward the message text, or send a clearer screenshot.' : 'Is photo mein message nahi padh paayi. Message ka text forward kijiye, ya saaf screenshot bhejiye.');
         text = [text, read.data.text].filter(Boolean).join('\n');
+        language = languageOfText(text);
       } else if (n > 0 && type.startsWith('audio/') && voiceAvailable()) {
         const heard = await sarvam.transcribe(await downloadMedia(params.MediaUrl0), type.split(';')[0], 'unknown');
         if (!heard.ok || !heard.data.transcript) return send('Voice note could not be understood. Please try again, or type the message.');
@@ -165,7 +177,9 @@ export function mountWhatsApp(app, { config, analyzeTurn, spaceForKey, messageRe
       } else if (n > 0) {
         return send('Please send the message as text, a screenshot or a voice note.');
       }
-      const lang = language.startsWith('en') ? 'en' : 'hi';
+      // Fixed labels ("STOP — this is a SCAM") are Hinglish for Hindi and English otherwise; the
+      // verdict itself comes back in the senior's own language.
+      const lang = language.startsWith('hi') ? 'hi' : 'en';
       if (!text || isGreeting(text)) return send(WELCOME[lang]);
       const space = spaceForKey(spaceKeyForWhatsApp(from));
       if (isNewCase(text)) {
@@ -185,7 +199,7 @@ export function mountWhatsApp(app, { config, analyzeTurn, spaceForKey, messageRe
         const last = space.store.latestSession?.();
         sessionId = last && fresh(last.updatedAt) ? last.id : undefined;
       }
-      const display = lang === 'en' ? 'en' : 'hi-Latn';
+      const display = displayForLanguage(language);
       const out = await analyzeTurn(space, { transcript: text.slice(0, 4000), language, sessionId, displayLanguage: display });
       if (out.status !== 200) return send(WELCOME[lang]);
       const r = out.body;

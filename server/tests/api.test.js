@@ -693,4 +693,16 @@ describe('WhatsApp bot (simulated Twilio requests)', async () => {
     for (const t of ['new', 'naya', 'Naya mamla', 'reset']) assert.ok(isNewCase(t), t);
     assert.ok(!isNewCase('new number se call aaya'));
   });
+  test('typed text language and the reply language', async () => {
+    const { languageOfText, displayForLanguage } = await import('../channels/whatsapp.js');
+    assert.equal(languageOfText('வங்கியிலிருந்து பேசுகிறேன், OTP சொல்லுங்கள்'), 'ta-IN');
+    assert.equal(languageOfText('ব্যাংক থেকে ফোন করে OTP চাইছে'), 'bn-IN');
+    assert.equal(languageOfText('बैंक से फोन आया'), 'hi-IN');
+    assert.equal(languageOfText('Bank wala OTP maang raha hai'), 'hi-IN');
+    assert.equal(languageOfText('Your account will be blocked'), 'en-IN');
+    assert.equal(displayForLanguage('hi-IN'), 'hi-Latn');
+    assert.equal(displayForLanguage('ta-IN'), 'ta');
+    assert.equal(displayForLanguage('od-IN'), 'od');
+    assert.equal(displayForLanguage('en-IN'), 'en');
+  });
 });

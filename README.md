@@ -211,6 +211,8 @@ The live link runs **the same Docker image** as `docker compose up`, using [`ren
 
 The live link currently has every optional service switched on: Sarvam + Claude, Neon Postgres (`DATABASE_URL`), Twilio Verify for real SMS codes and the Twilio WhatsApp sandbox. It runs on Render's free plan, which sleeps after ~15 idle minutes; the first visit after that takes ~50 s.
 
+> **SMS sign-in on the live link uses Twilio's trial tier**, so codes reach only phone numbers verified on our Twilio account; other numbers see *"The SMS could not be sent"*. Everything else (both voice flows, the packet, WhatsApp SOS, the case log) needs no sign-in. To try accounts and the family dashboard with any number, run locally without Twilio keys: the code is then shown on screen.
+
 **Protection for a public link** ([`server/security/limits.js`](server/security/limits.js)):
 - **Per-visitor rate limits.** Analysis 30/min, Live Guard checks 120/min, voice 90/min, speech upload 20/min, data changes 30/min, and at most 2 live-speech connections per visitor. Above that, the server answers HTTP 429 with *"please wait a minute — in an emergency call 1930"*.
 - **Daily cloud budget.** `CLOUD_DAILY_LIMIT` (default 3000) caps the paid Claude and Sarvam calls across all visitors each day. After that, Kavach **does not fail**: it switches to its own rules and the browser's voice (Zero-Key Local Mode) until the next day.
@@ -245,3 +247,5 @@ Requirements: Node ≥ 20.12. Rename the product with `APP_NAME` (server) and `c
 - **Private per device, no sign-up needed.** Each browser has its own space, identified by a random key it keeps in local storage. A private window or cleared browser data starts a fresh, empty Kavach. Signing in with a phone number (optional) moves that space into an account, so it follows the senior to another device and can be linked to family.
 - **Durable storage (optional):** with `DATABASE_URL` set (for example a free Neon Postgres), the store is mirrored to one Postgres row and restored on boot, so accounts survive a redeploy. Neon's TLS certificate is verified. Without it, Kavach runs exactly as before on the local file.
 - Kavach is an assistant, not the police or a bank. In any emergency, **call 1930** or report at **cybercrime.gov.in**.
+
+**Known limits** (details and next steps in [docs/SYSTEM_DESIGN.md §12](docs/SYSTEM_DESIGN.md#12-known-limits-and-next-steps)): Live Guard needs a second device, because a phone cannot listen to its own call; family alerts arrive only while the dashboard is open (no push yet); sign-in tokens last until sign-out; typed Marathi on WhatsApp gets a Hindi reply; regional WhatsApp replies keep some English headings; regional text is machine-translated and awaits native-speaker review.

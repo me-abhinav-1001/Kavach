@@ -87,7 +87,7 @@ export function TrustStrip() {
   );
 }
 
-export function HowItWorks() {
+export function HowItWorks({ titleId = 'how-title' }) {
   const { t } = useI18n();
   const items = [
     [Languages, t('how.one'), 'bg-sky-100 text-sky-700'],
@@ -95,8 +95,8 @@ export function HowItWorks() {
     [BookOpen, t('how.three'), 'bg-amber-100 text-amber-800'],
   ];
   return (
-    <section className="card p-5" aria-labelledby="how-title">
-      <h2 id="how-title" className="flex items-center gap-2 text-lg font-bold">
+    <section className="card p-5" aria-labelledby={titleId}>
+      <h2 id={titleId} className="flex items-center gap-2 text-lg font-bold">
         <Sparkles aria-hidden className="h-5 w-5 text-indigo-700" />
         {t('how.title')}
       </h2>

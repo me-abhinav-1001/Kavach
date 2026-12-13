@@ -416,14 +416,24 @@ export default function App() {
 
         {!result && !guardView && !messageView && !drillOpen && (
           <div className="stagger grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
-            <VoiceConsole {...consoleProps} />
+            {/* On wide screens the explainer cards sit under the mic so both columns end together;
+                on phones they keep their place at the end of the page. */}
+            <div className="space-y-5">
+              <VoiceConsole {...consoleProps} />
+              <div className="hidden space-y-5 lg:block">
+                <HowItWorks titleId="how-title-wide" />
+                <TrustStrip />
+              </div>
+            </div>
             <div className="stagger space-y-5">
               <GuardEntry onStart={startGuard} onDemo={startGuardDemo} busy={busy || voice.listening} />
               <MessageEntry onOpen={() => setMessageView({ initial: null })} busy={busy || voice.listening} />
               {!appState.setupComplete && <SetupCard onAddContact={() => setDrawer({ open: true, startWithAdd: true })} onLoadDemo={actions.loadDemo} />}
               <QuickActions onSuspicious={onMicPress} onMoneyLost={moneyLost} busy={busy || voice.listening} />
               <DrillEntry onOpen={() => setDrillOpen(true)} busy={busy || voice.listening} />
-              <HowItWorks />
+              <div className="lg:hidden">
+                <HowItWorks />
+              </div>
             </div>
           </div>
         )}
@@ -463,7 +473,11 @@ export default function App() {
           {result?.displayFallback && <p className="text-center text-sm text-ink-muted">{result.displayFallback}</p>}
         </div>
 
-        {!result && !guardView && !messageView && !drillOpen && <TrustStrip />}
+        {!result && !guardView && !messageView && !drillOpen && (
+          <div className="lg:hidden">
+            <TrustStrip />
+          </div>
+        )}
 
         <DemoPresets onRun={runPreset} busy={busy || voice.listening} canContinue={Boolean(followUp)} />
 

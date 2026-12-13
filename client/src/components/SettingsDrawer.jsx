@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Cpu, ExternalLink, History, Pencil, Star, Trash2, UserPlus, X } from 'lucide-react';
+import { Bot, CheckCircle2, Cpu, ExternalLink, History, Pencil, Star, Trash2, UserPlus, X } from 'lucide-react';
 import { isMachineTranslated, useI18n } from '../i18n/index.jsx';
 import { cx, formatINR, formatISTShort } from '../lib/ui.js';
 import { ComfortControls } from './ComfortControls.jsx';
 import { AccountSection } from './Account.jsx';
+import { usePref } from '../lib/prefs.js';
 
 const STATUS_STYLE = {
   blocked: 'bg-emerald-50 text-emeraldx ring-emerald-200',
@@ -258,6 +259,9 @@ export default function SettingsDrawer({ open, onClose, appState, health, action
           </button>
         </section>
 
+        {/* Experimental: the AI alone decides (rules skipped). Off by default; needs a cloud key. */}
+        <AiOnlySetting health={health} />
+
         {/* About */}
         <section className="space-y-2 border-t border-slate-200 px-5 py-5 text-base text-ink-soft">
           <h3 className="flex items-center gap-2 text-xl font-bold text-ink">
@@ -275,5 +279,37 @@ export default function SettingsDrawer({ open, onClose, appState, health, action
         </section>
       </div>
     </div>
+  );
+}
+
+function AiOnlySetting({ health }) {
+  const { t } = useI18n();
+  const [aiOnly, setAiOnly] = usePref('aiOnly');
+  const available = Boolean(health?.aiReview);
+  const on = available && aiOnly === 'on';
+  return (
+    <section className="space-y-2 border-t border-slate-200 px-5 py-5" aria-labelledby="ai-only-title">
+      <div className="flex items-start justify-between gap-4">
+        <h3 id="ai-only-title" className="flex items-center gap-2 text-xl font-bold text-ink">
+          <Bot aria-hidden className="h-5 w-5 shrink-0" />
+          {t('settings.aiOnly.title')}
+        </h3>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-labelledby="ai-only-title"
+          disabled={!available}
+          onClick={() => setAiOnly(on ? 'off' : 'on')}
+          className={cx(
+            'relative inline-flex h-11 w-[4.5rem] shrink-0 items-center rounded-full p-1 transition-colors disabled:opacity-50',
+            on ? 'bg-indigo-600' : 'bg-slate-300',
+          )}
+        >
+          <span className={cx('h-9 w-9 rounded-full bg-white shadow transition-transform', on ? 'translate-x-7' : 'translate-x-0')} />
+        </button>
+      </div>
+      <p className="text-base text-ink-soft">{available ? t('settings.aiOnly.body', { model: health.aiReview.model }) : t('settings.aiOnly.off')}</p>
+    </section>
   );
 }

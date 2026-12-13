@@ -34,6 +34,10 @@ export default function VerdictCard({ result, onReplay, speaking, onEscalate, on
               {result.offTopic ? t('verdict.offTopic') : t(`verdict.${result.riskLevel}`)}
             </h2>
             {named && <p className="mt-1 text-xl font-semibold opacity-95">{result.scamTitleLocal ?? result.scamTitle}</p>}
+            {result.aiReview?.mode === 'ai_only' && (
+              <p className="mt-2 inline-block rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">{t('verdict.aiOnly', { level: t(`level.${result.aiReview.ruleLevel ?? 'SAFE'}`) })}</p>
+            )}
+            {result.aiOnlyNotice && <p className="mt-2 text-sm font-medium opacity-90">{result.aiOnlyNotice}</p>}
           </div>
         </div>
       </div>

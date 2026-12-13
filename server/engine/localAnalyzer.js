@@ -324,8 +324,9 @@ const flatten = (s) =>
  * @param {{ extraTexts?: string[] }} [opts] other forms of the same utterance (e.g. the original
  *        Tamil words when the rules analysed an English translation) that quotes may come from
  */
-export function mergeAiAssessment(analysis, ai, meta = {}, { extraTexts = [] } = {}) {
+export function mergeAiAssessment(analysis, ai, meta = {}, { extraTexts = [], aiOnly = false } = {}) {
   if (!ai || typeof ai !== 'object') return { analysis, usedAi: false, aiEffect: 'none' };
+  if (aiOnly) return aiOnlyVerdict(analysis, ai, meta, extraTexts);
   const { analysis: withFacts } = mergeCloudHints(analysis, { entities: ai.entities ?? {} });
   const merged = { ...withFacts, scam: { ...withFacts.scam, reasons: [...(withFacts.scam.reasons ?? [])] } };
 
@@ -393,5 +394,56 @@ export function mergeAiAssessment(analysis, ai, meta = {}, { extraTexts = [] } =
     merged.intent = 'emergency_loss';
   }
 
+  return { analysis: merged, usedAi: true, aiEffect, verifiedEvidence: verified };
+}
+
+/**
+ * "AI only" mode (an opt-in setting): the AI's assessment IS the verdict; the rule engine's level,
+ * hard rules and genuine-context checks are not used. Kept from the normal path: quotes must occur
+ * in the transcript (no quote → at most CAUTION, never a confident verdict on nothing), CRITICAL
+ * still needs a named hard rule, and a money-lost case is never moved back to prevention. Facts
+ * for the 1930 packet still come from Kavach's parser, validated as usual.
+ */
+function aiOnlyVerdict(analysis, ai, meta, extraTexts) {
+  const { analysis: withFacts } = mergeCloudHints(analysis, { entities: ai.entities ?? {} });
+  const sources = [analysis.normalized, ...extraTexts].map(flatten);
+  const verified = [...new Set((ai.evidence ?? []).map((q) => String(q)).filter((q) => {
+    const f = flatten(q);
+    return f.length >= 3 && sources.some((src) => src.includes(f));
+  }))];
+  const ruleLevel = withFacts.scam.riskLevel;
+  let level = ai.riskLevel;
+  if (level !== 'SAFE' && !verified.length) level = 'CAUTION';
+  if (level === 'CRITICAL' && (!ai.hardRule || ai.hardRule === 'NONE')) level = 'HIGH';
+  const playbookId = PLAYBOOK_IDS.includes(ai.scamPattern) && levelRank(level) >= levelRank('HIGH') ? ai.scamPattern : null;
+  const pattern =
+    level === 'SAFE' ? SAFE_PATTERN
+      : level === 'CAUTION' ? CAUTION_PATTERN
+        : playbookId ? getPlaybook(playbookId)
+          : patternForRules([ai.hardRule]) ?? SUSPICIOUS_PATTERN;
+  const rule = HARD_RULES.find((r) => r.id === ai.hardRule);
+  const reasons = level !== 'SAFE' && (ai.reasonEn || ai.reasonHi)
+    ? [{ id: 'AI_REVIEW', hi: ai.reasonHi, en: ai.reasonEn, evidence: verified.slice(0, 3), ...(rule ? { source: rule.source } : {}), by: meta.model ?? meta.provider ?? 'ai' }]
+    : [];
+  const merged = {
+    ...withFacts,
+    scam: {
+      ...withFacts.scam,
+      id: pattern.id,
+      title: pattern.title,
+      titleHi: pattern.titleHi,
+      riskLevel: level,
+      riskBasis: `AI only (${meta.provider ?? 'ai'}): ${level}${rule && level === 'CRITICAL' ? ` — ${rule.id}` : ''}; Kavach's rules said ${ruleLevel}`,
+      playbookId,
+      rulesFired: rule && level === 'CRITICAL' ? [rule.id] : [],
+      reasons,
+      genuine: null,
+      raisedBy: 'ai',
+      aiOnly: true,
+      ruleLevel,
+    },
+  };
+  if (ai.flow === 'emergency_loss' && merged.intent === 'prevention' && verified.length && !merged.intentEvidence?.negated) merged.intent = 'emergency_loss';
+  const aiEffect = level === ruleLevel ? 'agreed' : levelRank(level) > levelRank(ruleLevel) ? 'raised' : 'lowered';
   return { analysis: merged, usedAi: true, aiEffect, verifiedEvidence: verified };
 }

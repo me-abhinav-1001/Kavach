@@ -246,11 +246,14 @@ export function createApp(deps = {}) {
       // A caller on a deadline (the WhatsApp webhook must answer Twilio within 15 s) can ask for
       // the rules alone: they are instant and still give the full verdict.
       if (!aiAssessment && body.quick === true) aiAssessment = { data: null, skipped: 'time budget' };
+      // Opt-in "AI only" setting: the AI's assessment is the verdict (rules still extract the facts).
+      // Needs a reviewer; without one, or if it fails, the rules answer as usual (with a notice).
+      const aiOnly = body.aiOnly === true && Boolean(reviewer) && !forceFlow;
       if (transcript && reviewer && !offTopic && !aiAssessment) {
         const preview = scopePreview;
         const inEmergency = sessionId && sessions.getSession(sessionId)?.flow === 'emergency_loss';
         const factsFound = Object.values(preview.entities).some((v) => v !== null);
-        if (!forceFlow && preview.intent === 'prevention' && preview.scam.riskLevel === 'CRITICAL' && !preview.scam.genuine) {
+        if (!aiOnly && !forceFlow && preview.intent === 'prevention' && preview.scam.riskLevel === 'CRITICAL' && !preview.scam.genuine) {
           aiAssessment = { data: null, skipped: 'rules already CRITICAL' }; // fast path: answer instantly
         } else if (inEmergency && (factsFound || isUnknownAnswer(analysisText))) {
           aiAssessment = { data: null, skipped: 'follow-up answer already understood' };
@@ -268,9 +271,13 @@ export function createApp(deps = {}) {
         forceFlow,
         skipFollowUp,
         aiAssessment,
+        aiOnly,
       });
       const { usedCloud, ...turnBody } = turn;
       let rest = turnBody;
+      if (body.aiOnly === true && rest.flow === 'prevention' && !rest.aiReview?.mode?.startsWith('ai_only') && transcript && !offTopic) {
+        rest.aiOnlyNotice = reviewer ? 'The AI could not answer in time, so Kavach\'s own rules decided this one.' : 'AI-only mode needs the cloud AI key, so Kavach\'s own rules decided this one.';
+      }
       if (regional) {
         rest.transcript = transcript;
         rest.transcriptEnglish = analysisText;

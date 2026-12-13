@@ -83,7 +83,7 @@ export class SessionManager {
   /**
    * Processes one user turn and returns the API response body (minus transport fields).
    */
-  processTurn({ sessionId, transcript = '', language = 'hi-IN', forceFlow = null, skipFollowUp = false, cloudHints = null, aiAssessment = null }) {
+  processTurn({ sessionId, transcript = '', language = 'hi-IN', forceFlow = null, skipFollowUp = false, cloudHints = null, aiAssessment = null, aiOnly = false }) {
     const text = String(transcript ?? '').slice(0, MAX_TRANSCRIPT_CHARS).trim();
     const existing = this.getSession(sessionId);
     const session = existing ? structuredClone(existing) : this.createSession(language);
@@ -96,14 +96,15 @@ export class SessionManager {
     let aiEffect = null;
     if (cloudHints) ({ analysis, usedCloud } = mergeCloudHints(analysis, cloudHints));
     if (aiAssessment?.data) {
-      ({ analysis, aiEffect } = mergeAiAssessment(analysis, aiAssessment.data, aiAssessment.meta ?? {}, { extraTexts: aiAssessment.extraTexts }));
+      ({ analysis, aiEffect } = mergeAiAssessment(analysis, aiAssessment.data, aiAssessment.meta ?? {}, { extraTexts: aiAssessment.extraTexts, aiOnly }));
       usedCloud = true;
     }
     // A conversation is read as a whole: "police ka call aaya" then "50,000 maang rahe hain" is a
     // demand + authority across two messages. While a case is still a warning (not a loss), the
     // risk is also judged on the last few messages together; like everything else it can only
     // raise the level. Entities and corrections still come from this message alone.
-    if (existing && text && existing.flow !== 'emergency_loss' && existing.transcripts?.length) {
+    // (Not in AI-only mode: there the AI's reading of the turn is the verdict.)
+    if (existing && text && existing.flow !== 'emergency_loss' && existing.transcripts?.length && !analysis.scam.aiOnly) {
       const whole = analyzeTranscript([...existing.transcripts.slice(-4), text].join('. '), { language });
       if (levelRank(whole.scam.riskLevel) > levelRank(analysis.scam.riskLevel)) {
         analysis = { ...analysis, scam: whole.scam };
@@ -160,7 +161,7 @@ export class SessionManager {
       sessionId: session.id,
       usedCloud,
       aiReview: aiAssessment
-        ? { used: Boolean(aiAssessment.data), effect: aiEffect, provider: aiAssessment.meta?.provider ?? null, model: aiAssessment.meta?.model ?? null, latencyMs: aiAssessment.meta?.latencyMs ?? null, skipped: aiAssessment.skipped ?? null, error: aiAssessment.error ?? null }
+        ? { used: Boolean(aiAssessment.data), effect: aiEffect, mode: analysis.scam.aiOnly ? 'ai_only' : 'second_opinion', ruleLevel: analysis.scam.ruleLevel ?? null, provider: aiAssessment.meta?.provider ?? null, model: aiAssessment.meta?.model ?? null, latencyMs: aiAssessment.meta?.latencyMs ?? null, skipped: aiAssessment.skipped ?? null, error: aiAssessment.error ?? null }
         : null,
       detectedLanguage: lang,
       transcript: text,

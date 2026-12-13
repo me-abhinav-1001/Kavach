@@ -3,19 +3,21 @@
  *   textScale  'md' | 'lg' | 'xl'     → the root font size, so every rem-based size grows together
  *   voiceSpeed 'slow' | 'normal' | 'fast' → playback rate (pitch preserved) for the cloud voice,
  *                                        and the speaking rate for the browser voice
+ *   aiOnly     'off' | 'on'            → experimental: the AI alone decides the verdict (needs a key)
  */
 import { useEffect, useState } from 'react';
 
-const KEYS = { textScale: 'kavach.textScale', voiceSpeed: 'kavach.voiceSpeed' };
+const KEYS = { textScale: 'kavach.textScale', voiceSpeed: 'kavach.voiceSpeed', aiOnly: 'kavach.aiOnly' };
 export const TEXT_SCALES = { md: '100%', lg: '112.5%', xl: '125%' };
 export const VOICE_SPEEDS = { slow: 0.85, normal: 1, fast: 1.15 };
-const DEFAULTS = { textScale: 'md', voiceSpeed: 'normal' };
+const AI_ONLY = { off: true, on: true };
+const DEFAULTS = { textScale: 'md', voiceSpeed: 'normal', aiOnly: 'off' };
 const listeners = new Set();
 
 const read = (name) => {
   try {
     const v = localStorage.getItem(KEYS[name]);
-    const allowed = name === 'textScale' ? TEXT_SCALES : VOICE_SPEEDS;
+    const allowed = name === 'textScale' ? TEXT_SCALES : name === 'aiOnly' ? AI_ONLY : VOICE_SPEEDS;
     return v && v in allowed ? v : DEFAULTS[name];
   } catch {
     return DEFAULTS[name];

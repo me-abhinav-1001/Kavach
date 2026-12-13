@@ -18,6 +18,7 @@ import { useVoiceIO } from './hooks/useVoiceIO.js';
 import { useLiveGuard } from './hooks/useLiveGuard.js';
 import { GuardEntry, HangUpTakeover, LiveGuardPanel, playAlarm } from './components/LiveGuard.jsx';
 import { api, onAuthChange } from './lib/api.js';
+import { getPref } from './lib/prefs.js';
 
 /**
  * The conversation currently on screen, so a refresh brings it back. A refresh (or back /
@@ -137,7 +138,7 @@ export default function App() {
         ? setTimeout(() => voiceRef.current.speak(tFor(fillerCode, 'voice.filler'), languageByCode(fillerCode === 'hi-Latn' ? 'hi' : fillerCode).speech, { fallbackText: tFor('hi-Latn', 'voice.filler') }), 1300)
         : null;
       try {
-        const res = await api.analyze({ sessionId, transcript, language: speechLang, displayLanguage, forceFlow, skipFollowUp, clarify });
+        const res = await api.analyze({ sessionId, transcript, language: speechLang, displayLanguage, forceFlow, skipFollowUp, clarify, aiOnly: getPref('aiOnly') === 'on' });
         clearTimeout(fillerTimer);
         setRecoverySpeech(null);
         setClarifyUnsure(false);

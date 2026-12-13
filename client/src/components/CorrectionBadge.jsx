@@ -10,7 +10,7 @@ export default function CorrectionBadge({ corrections, details }) {
     ? details.map((d) => t('correction.item', { what: t(`slot.${d.slot}`), from: d.from, to: d.to }))
     : corrections;
   return (
-    <div className="flex items-start gap-2 rounded-2xl bg-slate-50 px-4 py-3 text-base text-slate-800 ring-1 ring-slate-200" role="status">
+    <div className="flex items-start gap-2 rounded-2xl bg-indigo-50 px-4 py-3 text-base text-indigo-900 ring-1 ring-indigo-200" role="status">
       <Sparkles aria-hidden className="mt-0.5 h-5 w-5 shrink-0" />
       <div>
         <p className="font-semibold">{t('correction.title')}</p>

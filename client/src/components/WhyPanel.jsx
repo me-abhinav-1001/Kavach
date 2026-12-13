@@ -14,7 +14,7 @@ export default function WhyPanel({ reasons = [] }) {
         {reasons.slice(0, 5).map((r) => (
           <li key={r.id} className="rounded-2xl bg-calm-panel px-4 py-3 ring-1 ring-slate-200">
             {r.id === 'AI_REVIEW' && (
-              <span className="mb-1 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-slate-700">{t('verdict.aiBadge')}</span>
+              <span className="mb-1 inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-indigo-900">{t('verdict.aiBadge')}</span>
             )}
             <p className="text-lg font-semibold">{r.text ?? r.en}</p>
             {r.why && <p className="text-base text-ink-soft">{r.why}</p>}

@@ -437,7 +437,7 @@ export default function App() {
 
         {result && lastUtterance && (
           <figure className="card flex animate-rise items-start gap-3 rounded-2xl px-4 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700">
               <MessageSquareQuote aria-hidden className="h-5 w-5" />
             </span>
             <div>
@@ -476,7 +476,7 @@ export default function App() {
       {showActionBar && <ActionBar result={result} onEscalate={escalate} onSkip={skip} busy={busy} />}
 
       {toast && (
-        <div role="status" className="fixed inset-x-0 top-20 z-50 mx-auto flex w-fit max-w-[92vw] animate-rise items-center gap-3 rounded-full bg-slate-900 px-5 py-3 text-base font-semibold text-white shadow-xl">
+        <div role="status" className="fixed inset-x-0 top-20 z-50 mx-auto flex w-fit max-w-[92vw] animate-rise items-center gap-3 rounded-full bg-gradient-to-br from-slate-800 to-slate-950 px-5 py-3 text-base font-semibold text-white shadow-xl">
           {toast.type === 'language' ? t('language.switched', { language: languageByCode(toast.code).native }) : toast.text}
           {toast.type === 'language' && (
             <button

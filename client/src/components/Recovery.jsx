@@ -50,7 +50,7 @@ export function RecoveryCard({ recovery, onPlay, speaking }) {
   if (!recovery?.plans?.length) return null;
   return (
     <article id="recovery-card" className="animate-rise scroll-mt-24 overflow-hidden rounded-3xl border-4 border-amber-600 bg-white shadow-[0_18px_44px_-16px_rgba(180,83,9,0.45)]" aria-labelledby="recovery-card-title">
-      <div className="flex items-center gap-3 bg-amber-700 px-5 py-4 text-white sm:px-7">
+      <div className="flex items-center gap-3 bg-gradient-to-br from-amber-600 to-orange-600 px-5 py-4 text-white sm:px-7">
         <Wrench aria-hidden className="h-8 w-8 shrink-0" />
         <div>
           <h2 id="recovery-card-title" className="text-2xl font-extrabold leading-tight">

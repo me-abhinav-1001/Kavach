@@ -3,10 +3,10 @@ import { useI18n } from '../i18n/index.jsx';
 import { cx } from '../lib/ui.js';
 
 const LOOK = {
-  SAFE: { ring: 'ring-emerald-500', band: 'bg-emerald-700', Icon: ShieldCheck },
-  CAUTION: { ring: 'ring-blue-600', band: 'bg-blue-800', Icon: ShieldQuestion },
-  HIGH: { ring: 'ring-amber-600', band: 'bg-amber-700', Icon: AlertTriangle },
-  CRITICAL: { ring: 'ring-red-700', band: 'bg-red-700', Icon: ShieldAlert },
+  SAFE: { ring: 'ring-emerald-500', band: 'from-emerald-600 to-teal-700', Icon: ShieldCheck },
+  CAUTION: { ring: 'ring-blue-600', band: 'from-blue-700 to-indigo-600', Icon: ShieldQuestion },
+  HIGH: { ring: 'ring-amber-600', band: 'from-amber-600 to-orange-700', Icon: AlertTriangle },
+  CRITICAL: { ring: 'ring-red-700', band: 'from-red-700 to-rose-600', Icon: ShieldAlert },
 };
 
 /** Loud, unmistakable two-tone alarm (Web Audio) — the call may be noisy. */
@@ -45,9 +45,9 @@ export function GuardEntry({ onStart, onDemo, busy }) {
       type="button"
       onClick={onStart}
       disabled={busy}
-      className="card lift flex w-full items-start gap-3 p-4 text-left disabled:opacity-60"
+      className="card lift sheen flex w-full items-start gap-3 bg-gradient-to-br from-white/85 via-white/70 to-emerald-50/80 p-4 text-left ring-2 ring-emerald-600/60 disabled:opacity-60"
     >
-      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-100 text-slate-700">
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-md shadow-emerald-600/30">
         <Ear aria-hidden className="h-6 w-6" />
       </span>
       <span>
@@ -58,7 +58,7 @@ export function GuardEntry({ onStart, onDemo, busy }) {
       </span>
     </button>
     {onDemo && (
-      <button type="button" onClick={onDemo} disabled={busy} className="min-h-[44px] mt-2 px-1 text-base font-semibold text-blue-800 underline underline-offset-4 disabled:opacity-60">
+      <button type="button" onClick={onDemo} disabled={busy} className="min-h-[44px] mt-2 px-1 text-base font-semibold text-emerald-800 underline underline-offset-4 disabled:opacity-60">
         {t('guard.demo')}
       </button>
     )}
@@ -74,7 +74,7 @@ export function LiveGuardPanel({ guard, level = 'SAFE', heard = [], onStop }) {
   const pulse = Math.min(1, guard.level * 4);
   return (
     <section className={cx('animate-rise overflow-hidden rounded-3xl bg-white ring-4', look.ring)} aria-labelledby="guard-title" aria-live="assertive">
-      <div className={cx('flex items-center gap-4 px-5 py-5 text-white sm:px-7', look.band)}>
+      <div className={cx('flex items-center gap-4 bg-gradient-to-br px-5 py-5 text-white sm:px-7', look.band)}>
         <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-white/40">
           {guard.active && (
             <span aria-hidden className="absolute inset-0 rounded-full bg-white/25" style={{ transform: `scale(${1 + pulse * 0.6})`, transition: 'transform 120ms linear' }} />
@@ -107,7 +107,7 @@ export function LiveGuardPanel({ guard, level = 'SAFE', heard = [], onStop }) {
             {!heard.length && !guard.interim && <li className="px-4 text-lg italic text-ink-muted">…</li>}
           </ul>
         </div>
-        <button type="button" onClick={onStop} className="btn w-full bg-slate-900 text-white">
+        <button type="button" onClick={onStop} className="btn w-full bg-gradient-to-br from-slate-800 to-slate-950 text-white">
           <Square aria-hidden className="h-5 w-5" />
           {t('guard.stop')}
         </button>

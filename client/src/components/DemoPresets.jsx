@@ -14,8 +14,8 @@ export default function DemoPresets({ onRun, busy, canContinue }) {
   const [open, setOpen] = useState(false);
   return (
     <section className="card overflow-hidden">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="demo-presets" className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-slate-50">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-slate-100 text-slate-700">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="demo-presets" className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-indigo-50/50">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white shadow-md shadow-indigo-500/30">
           <Sparkles aria-hidden className="h-6 w-6" />
         </span>
         <span className="flex-1">
@@ -39,7 +39,7 @@ export default function DemoPresets({ onRun, busy, canContinue }) {
                   “{preset.text}”
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <button type="button" disabled={disabled} onClick={() => onRun(preset)} className="btn min-h-[48px] bg-slate-900 text-white hover:bg-slate-800" data-preset={preset.id}>
+                  <button type="button" disabled={disabled} onClick={() => onRun(preset)} className="btn min-h-[48px] bg-indigo-700 text-white hover:bg-indigo-800" data-preset={preset.id}>
                     <PlayCircle aria-hidden className="h-5 w-5" />
                     {t('demo.run')}
                   </button>

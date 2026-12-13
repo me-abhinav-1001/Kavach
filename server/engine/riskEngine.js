@@ -37,8 +37,8 @@ export const SOURCES = {
     url: 'https://website.rbi.org.in/web/rbi/rbi-kehta-hai/fraud-emails-calls-and-smses/sms',
   },
   I4C_DIGITAL_ARREST: {
-    label: 'I4C / Ministry of Home Affairs: no agency arrests anyone on a video call or asks for money to "verify" them',
-    url: 'https://en.wikipedia.org/wiki/Digital_arrest_scam',
+    label: 'Ministry of Home Affairs (PIB, 27 Nov 2024): "digital arrest" scams are run by cyber criminals impersonating police, CBI, RBI and other agencies; I4C blocks their IDs and asks victims to report on 1930 / cybercrime.gov.in',
+    url: 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2077948',
   },
   RBI_PHISHING: {
     label: 'RBI BE(A)WARE booklet: phishing links that imitate bank and government websites, and app (APK) downloads sent by SMS / WhatsApp',

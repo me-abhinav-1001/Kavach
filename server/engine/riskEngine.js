@@ -307,6 +307,9 @@ const C = {
 // never for a PIN / CVV / password, never with money, threats, secrecy, links or apps, and an
 // in-person reading is cancelled by any sign of a phone call or message.
 // ---------------------------------------------------------------------------
+// Family words and delivery words, including how Devanagari is romanised ("भाई" → "bhaai", "डिलीवरी" → "dilivri").
+const FAMILY = 'bhaa?i(?:yy?a)?|brother|beh?e?n|baha?n|sister|didi|betaa?|bete|son|beti|daughter|bahu|damaa?d|husband|pati|wife|patn(?:i|ee)|grandson|granddaughter|potaa?|poti|naa?ti|naa?tin|papa|mummy|mom|dad|chachaa?|mamaa?|nephew|niece|bhatija|bhanja';
+const DELIVERY = 'deliver(?:y|i)|d[ie]liv[ae]?ri|dilivery|parcel|paa?rsal|package|order|ordar';
 const GENUINE = {
   inPerson: compile([
     'darwaze pe', 'darwaze par', 'darwaaze pe', 'darwaaze par', 'at the door', 'at my door', 'at the doorstep',
@@ -331,8 +334,14 @@ const GENUINE = {
   ]),
   // Contact or action the senior started themselves (with an official cue, see above).
   self: compile(['maine call kiya', 'maine phone kiya', 'maine khud call', 'i called', 'i phoned', 'maine hi kiya', 'maine khud kiya', 'i did it myself', 'my own transaction']),
+  // A family member at home asking for the code of a delivery ("mera bhai amazon delivery ke liye
+  // OTP maang raha hai"): ordinary life when nothing points to a call, a message or a new number.
+  familyDelivery: compile([
+    new RegExp(`(?<![a-z])(?:${FAMILY})(?![a-z])(?:\\s+\\S+){0,8}?\\s+(?:${DELIVERY})(?![a-z])`),
+    new RegExp(`(?<![a-z])(?:${DELIVERY})(?![a-z])(?:\\s+\\S+){0,8}?\\s+(?:${FAMILY})(?![a-z])`),
+  ]),
   // A phone call or message makes "in person" untrue.
-  remote: compile([/(?<![a-z])(?:call|calls|called|calling|phone|fone|sms|message|msg|whatsapp|text|email|e mail)(?![a-z])/]),
+  remote: compile([/(?<![a-z])(?:call|calls|called|calling|phone|fone|sms|message|msg|whatsapp|text|email|e mail|link|links)(?![a-z])/]),
   // Never genuine, whatever else was said.
   cancel: compile([
     'did not order', "didn't order", 'did not place', "didn't place", 'never ordered', 'kuch order nahi', 'order nahi kiya', 'kuch nahi mangaya', 'nahi mangaya',
@@ -537,7 +546,11 @@ function detectGenuineContext(t, cats, credentials) {
   if (matchSpans(t, C.money).some((h) => !/^maa?ng rah[ae]$/.test(h.phrase))) return null;
   if ([C.fee, C.link, C.remote, C.safeAccount, C.digitalArrest, C.qr, GENUINE.cancel].some((c) => any(t, c))) return null;
   if (credentials.some((c) => (c.kind === 'request' || c.kind === 'question') && !OTP_ONLY.test(c.phrase))) return null;
-  const inPersonHits = any(t, GENUINE.remote) ? [] : matchSpans(t, GENUINE.inPerson);
+  const remote = any(t, GENUINE.remote);
+  // Only a delivery code: anything about a bank, payment, refund, UPI, card, account or login is not.
+  const moneyOtp = /(?<![a-z])(?:bank|banking|refund|payment|pay|upi|account|khata|khaata|transaction|kyc|card|cvv|pin|cashback|reward|loan|login|wallet|paytm|phonepe|gpay|google pay|net ?banking)(?![a-z])/.test(t);
+  const familyHits = remote || cats.CHANNEL || moneyOtp ? [] : matchSpans(t, GENUINE.familyDelivery);
+  const inPersonHits = remote ? [] : [...matchSpans(t, GENUINE.inPerson), ...familyHits];
   const officialHits = matchSpans(t, GENUINE.official);
   const selfHits = officialHits.length ? matchSpans(t, GENUINE.self) : []; // "I called" counts only with an official number
   const kinds = [inPersonHits.length && 'in person', officialHits.length && 'official channel', selfHits.length && 'started by the senior'].filter(Boolean);

@@ -454,3 +454,47 @@ describe('Plain English phrasings (from the regional-language evaluation)', () =
     }
   });
 });
+
+describe('Family member at home asking for a delivery code', () => {
+  const verdict = (t) => analyzeTranscript(t).scam;
+
+  test('a brother, son or husband asking for the delivery OTP is ordinary life, not a fraudster', () => {
+    for (const t of [
+      'my brother is asking for otp for amazon delivery',
+      'mera bhai amazon delivery ke liye otp maang raha hai',
+      'मेरा भाई अमेज़न डिलीवरी के लिए ओटीपी माँग रहा है',
+      'बेटा पार्सल का ओटीपी माँग रहा है',
+      'beta keh raha hai flipkart order ka otp batao',
+      'my husband wants the otp for the swiggy order',
+    ]) {
+      const s = verdict(t);
+      assert.equal(s.riskLevel, 'CAUTION', `${t} → ${s.riskLevel}`);
+      assert.equal(s.id, 'GENUINE_CONTEXT', t);
+    }
+  });
+
+  test('a call, a message, a new number, a link, money, urgency or secrecy keeps it CRITICAL', () => {
+    for (const t of [
+      'my son called from a new number and is asking for the otp',
+      'my brother called and asked for the otp for amazon delivery',
+      'my son messaged on whatsapp asking for otp for a parcel',
+      'भाई ने फ़ोन किया और पार्सल का ओटीपी माँगा',
+      'beta naye number se parcel ka otp maang raha hai',
+      'beta hospital mein hai, jaldi otp bhejo parcel ke liye',
+      'my brother is asking for the otp, do not tell anyone, for the delivery',
+      'my nephew sent a link for the parcel delivery and wants the otp',
+      'my son says pay 500 rupees fee for the parcel delivery and share otp',
+      'my brother is asking for otp',
+    ]) assert.equal(verdict(t).riskLevel, 'CRITICAL', t);
+  });
+
+  test('only a delivery code: a bank, card, payment, refund or wallet OTP is never exempted', () => {
+    for (const t of [
+      'my son is asking for the bank otp for the order payment refund',
+      'my brother wants the otp, the amazon order refund is stuck',
+      'beti keh rahi hai order ke liye card ka otp batao',
+      'my brother is asking for the paytm otp for the order',
+      'my brother is asking for my UPI PIN for the amazon order',
+    ]) assert.equal(verdict(t).riskLevel, 'CRITICAL', t);
+  });
+});

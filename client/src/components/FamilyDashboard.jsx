@@ -53,7 +53,7 @@ export default function FamilyDashboard() {
   const [connected, setConnected] = useState(false);
   const inviteRef = useRef(new URLSearchParams(window.location.search).get('invite'));
 
-  const load = useCallback(() => api.familyDashboard().then(setData).catch((e) => setError(e.message)), []);
+  const load = useCallback(() => api.familyDashboard().then(setData).catch((e) => setError(e.status ? e.message : t('error.server'))), []);
 
   // Accept an invite once signed in.
   useEffect(() => {
@@ -62,7 +62,7 @@ export default function FamilyDashboard() {
     if (code) {
       inviteRef.current = null;
       window.history.replaceState(null, '', '/family');
-      api.familyAccept(code).then(load).catch((e) => setError(e.message));
+      api.familyAccept(code).then(load).catch((e) => setError(e.status ? e.message : t('error.server')));
     } else load();
   }, [auth?.token, load]);
 
@@ -186,7 +186,7 @@ export default function FamilyDashboard() {
               await api.logout().catch(() => {});
               setAuth(null);
             }}
-            className="flex items-center gap-2 text-base font-semibold text-ink-soft underline underline-offset-4"
+            className="min-h-[44px] flex items-center gap-2 text-base font-semibold text-ink-soft underline underline-offset-4"
           >
             <LogOut aria-hidden className="h-4 w-4" />
             {t('account.signOut')}

@@ -44,7 +44,8 @@ export class SessionManager {
   }
 
   getSession(id) {
-    if (!id) return null;
+    // Only real session ids (uuid-like); anything else ("__proto__", numbers, huge strings) is a new case.
+    if (typeof id !== 'string' || !/^[\w-]{8,64}$/.test(id)) return null;
     if (this.sessions.has(id)) return this.sessions.get(id);
     const persisted = this.store.getSession(id);
     if (persisted) this.sessions.set(id, persisted);
@@ -86,7 +87,7 @@ export class SessionManager {
     const text = String(transcript ?? '').slice(0, MAX_TRANSCRIPT_CHARS).trim();
     const existing = this.getSession(sessionId);
     const session = existing ? structuredClone(existing) : this.createSession(language);
-    if (!existing && sessionId && /^[\w-]{8,64}$/.test(sessionId)) session.id = sessionId;
+    if (!existing && typeof sessionId === 'string' && /^[\w-]{8,64}$/.test(sessionId)) session.id = sessionId;
     const now = this.now();
 
     // 1. Analyse this utterance (local first, then validated cloud hints).
@@ -411,7 +412,7 @@ export class SessionManager {
     });
 
     const remaining = actionPacket.goldenHourRemainingMinutes;
-    const who = familyContact?.name ?? 'parivaar';
+    const who = familyContact?.name ?? 'Parivaar';
     const hi = [
       'Aapka 1930 Freeze Packet taiyaar hai.',
       remaining > 0

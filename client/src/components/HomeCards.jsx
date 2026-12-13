@@ -54,7 +54,7 @@ export function SetupCard({ onAddContact, onLoadDemo }) {
           <UserPlus aria-hidden className="h-5 w-5" />
           {t('setup.add')}
         </button>
-        <button type="button" onClick={onLoadDemo} className="px-2 py-2 text-base font-semibold text-ink-soft underline underline-offset-4">
+        <button type="button" onClick={onLoadDemo} className="min-h-[44px] px-2 py-2 text-base font-semibold text-ink-soft underline underline-offset-4">
           {t('setup.demo')}
         </button>
       </div>

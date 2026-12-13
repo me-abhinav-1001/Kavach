@@ -53,10 +53,12 @@ export function GuardEntry({ onStart, onDemo, busy }) {
       <span>
         <span className="block text-lg font-bold leading-snug">{t('guard.quickTitle')}</span>
         <span className="block text-base text-ink-muted">{t('guard.quickBody')}</span>
+        {/* Phones don't let any app hear a live call on the same phone: point one-phone users to the flow that works. */}
+        <span className="mt-1 block text-sm font-semibold text-ink-soft">{t('guard.onePhone')}</span>
       </span>
     </button>
     {onDemo && (
-      <button type="button" onClick={onDemo} disabled={busy} className="mt-2 px-1 text-base font-semibold text-blue-800 underline underline-offset-4 disabled:opacity-60">
+      <button type="button" onClick={onDemo} disabled={busy} className="min-h-[44px] mt-2 px-1 text-base font-semibold text-blue-800 underline underline-offset-4 disabled:opacity-60">
         {t('guard.demo')}
       </button>
     )}

@@ -15,6 +15,12 @@ import { toDisplayCode } from '../i18n/catalog.js';
 
 export const WHATSAPP_PATH = '/api/whatsapp/webhook';
 const MAX_REPLY = 1500; // Twilio's WhatsApp body limit is 1600
+const REPLY_DEADLINE_MS = 13500; // Twilio stops waiting at 15 s
+const AI_SKIP_AFTER_MS = 5000; // media took this long → answer from the rules alone
+const SLOW = {
+  en: '⏳ Kavach is taking longer than usual. Please send it again in a minute.\nIf money has gone, call 1930 now. Do not share any OTP or PIN meanwhile.',
+  hi: '⏳ Kavach ko aaj thoda zyada samay lag raha hai. Ek minute baad dobara bhejiye.\nPaisa kat gaya ho toh abhi 1930 par call kijiye. Tab tak koi OTP ya PIN mat bataiye.',
+};
 const CASE_TTL_MS = 30 * 60 * 1000; // a new message after 30 quiet minutes starts a new case
 
 /** Twilio request signature (https://www.twilio.com/docs/usage/security#validating-requests). */
@@ -135,6 +141,7 @@ export function formatWhatsAppReply(r, lang = 'en') {
 export function mountWhatsApp(app, { config, analyzeTurn, spaceForKey, messageReader, sarvam, voiceAvailable, fetchImpl = globalThis.fetch, logger = console }) {
   const { accountSid, authToken } = config.twilio ?? {};
   const cases = new Map(); // from → { sessionId, at }
+  const timing = { replyDeadlineMs: REPLY_DEADLINE_MS, aiSkipAfterMs: AI_SKIP_AFTER_MS, ...(config.whatsappTiming ?? {}) }; // tests shorten these
 
   const downloadMedia = async (url) => {
     const res = await fetchImpl(url, {
@@ -156,8 +163,15 @@ export function mountWhatsApp(app, { config, analyzeTurn, spaceForKey, messageRe
       }
     }
     const from = String(params.From ?? '');
-    const send = (text, media) => res.type('text/xml').send(twiml(text, media));
+    const send = (text, media) => (res.headersSent || res.destroyed ? undefined : res.type('text/xml').send(twiml(text, media)));
     if (!from) return res.status(400).type('text/plain').send('missing From');
+
+    // Twilio gives a webhook 15 s. Media + AI can be slow on a bad day, so: after 5 s spent on the
+    // media, the verdict comes from the rules alone, and at 13.5 s a short reply goes out anyway —
+    // a senior is never left with silence.
+    const started = Date.now();
+    const lastResort = setTimeout(() => send(SLOW[languageOfText(String(params.Body ?? '')).startsWith('hi') ? 'hi' : 'en']), timing.replyDeadlineMs);
+    res.on('finish', () => clearTimeout(lastResort));
 
     try {
       let text = String(params.Body ?? '').trim();
@@ -200,7 +214,8 @@ export function mountWhatsApp(app, { config, analyzeTurn, spaceForKey, messageRe
         sessionId = last && fresh(last.updatedAt) ? last.id : undefined;
       }
       const display = displayForLanguage(language);
-      const out = await analyzeTurn(space, { transcript: text.slice(0, 4000), language, sessionId, displayLanguage: display });
+      const quick = Date.now() - started > timing.aiSkipAfterMs;
+      const out = await analyzeTurn(space, { transcript: text.slice(0, 4000), language, sessionId, displayLanguage: display, quick });
       if (out.status !== 200) return send(WELCOME[lang]);
       const r = out.body;
       cases.set(from, { sessionId: r.sessionId, at: Date.now() });

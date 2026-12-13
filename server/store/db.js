@@ -281,8 +281,8 @@ export function createStore({ filePath, demo = false, onPersist, onIncident } = 
         }),
 
       getSession: (id) => {
-        const s = read(key).sessions[id];
-        return id && s ? structuredClone(s) : null;
+        const all = read(key).sessions;
+        return typeof id === 'string' && Object.hasOwn(all, id) ? structuredClone(all[id]) : null;
       },
 
       /** The most recently updated conversation in this space (WhatsApp resumes it). */

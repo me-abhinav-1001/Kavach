@@ -86,6 +86,9 @@ html.lite .sheen::after { display: none; }
 
 /* Larger text sizes grow the header's buttons too (rem). On narrow phones the shield logo alone
    carries the brand, so the name is never cut to "Kav…" or "K". */
+@media (max-width: 359px) {
+  .brand-name { display: none; }
+}
 @media (max-width: 459px) {
   :root[data-text-scale='lg'] .brand-name { display: none; }
 }

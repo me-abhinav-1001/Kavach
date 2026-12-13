@@ -154,7 +154,7 @@ export default function App() {
         refreshState();
         requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       } catch (err) {
-        setError(t('error.server', { message: err.message }));
+        setError(err.status === 429 ? err.message : t('error.server'));
       } finally {
         clearTimeout(fillerTimer);
         setBusy(false);
@@ -342,7 +342,7 @@ export default function App() {
       voiceRef.current.speak(res.speech.text, res.speech.lang, { fallbackText: res.speech.fallbackText });
       requestAnimationFrame(() => document.getElementById('recovery-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     } catch (err) {
-      setError(t('error.server', { message: err.message }));
+      setError(err.status === 429 ? err.message : t('error.server'));
     } finally {
       setBusy(false);
     }
@@ -394,7 +394,7 @@ export default function App() {
         {health === undefined && (
           <p role="alert" className="flex items-start gap-3 rounded-2xl bg-crimson-soft px-4 py-3 text-lg font-medium text-crimson-dark ring-1 ring-red-200">
             <AlertCircle aria-hidden className="mt-1 h-5 w-5 shrink-0" />
-            {t('error.server', { message: 'offline' })}
+            {t('error.server')}
           </p>
         )}
 

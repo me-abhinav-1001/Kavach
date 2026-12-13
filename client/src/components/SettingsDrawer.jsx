@@ -44,7 +44,7 @@ function ContactForm({ initial, onSave, onCancel }) {
         try {
           await onSave(form);
         } catch (err) {
-          setError(err.message);
+          setError(err.status ? err.message : t('error.server'));
           setSaving(false);
         }
       }}
@@ -154,7 +154,7 @@ export default function SettingsDrawer({ open, onClose, appState, health, action
                     </div>
                   </div>
                   {!c.primary && (
-                    <button type="button" onClick={() => actions.updateContact(c.id, { ...c, primary: true })} className="mt-2 text-base font-semibold text-blue-800 underline underline-offset-4">
+                    <button type="button" onClick={() => actions.updateContact(c.id, { ...c, primary: true })} className="min-h-[44px] mt-2 text-base font-semibold text-blue-800 underline underline-offset-4">
                       {t('settings.makePrimary')}
                     </button>
                   )}

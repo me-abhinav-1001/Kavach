@@ -444,6 +444,13 @@ describe('Sarvam adapter + circuit breaker', () => {
       assert.equal(calls.length, before, 'rules already CRITICAL → AI not called');
       assert.equal(fast.body.aiReview.skipped, 'rules already CRITICAL');
 
+      // A caller on a deadline (WhatsApp) can ask for the rules alone.
+      const beforeQuick = calls.length;
+      const quick = await api.call('POST', '/api/analyze', { transcript: 'Bank se call aaya, card ke peeche jo chhota code hai woh sunao', quick: true });
+      assert.equal(quick.status, 200);
+      assert.equal(calls.length, beforeQuick, 'quick → AI not called');
+      assert.equal(quick.body.aiReview.skipped, 'time budget');
+
       fail = true;
       const degraded = await api.call('POST', '/api/analyze', { transcript: 'Bank se call aaya, card ke peeche jo chhota code hai woh sunao' });
       assert.equal(degraded.status, 200);
@@ -626,9 +633,60 @@ describe('Optional sign-in + family dashboard (demo codes, no SMS)', () => {
   });
 });
 
+describe('Final check: hostile ids and an empty packet', () => {
+  test('odd sessionIds start a new case instead of crashing; a packet with no facts reads cleanly', async () => {
+    const api = await startServer({});
+    try {
+      for (const sessionId of ['__proto__', 'constructor', 12, 'x'.repeat(5000)]) {
+        const r = await api.call('POST', '/api/analyze', { transcript: 'Mumbai police bol rahe arrest hoga', sessionId });
+        assert.equal(r.status, 200, `sessionId ${String(sessionId).slice(0, 20)}`);
+      }
+      const empty = await api.call('POST', '/api/analyze', { forceFlow: 'emergency_loss', skipFollowUp: true });
+      assert.equal(empty.status, 200);
+      const script = empty.body.actionPacket.call1930Script;
+      assert.doesNotMatch(script, /my my|undefined|NaN/);
+      assert.doesNotMatch(empty.body.spokenReply, /\. [a-z]/, 'sentences start with a capital');
+    } finally {
+      await api.close();
+    }
+  });
+});
+
 describe('WhatsApp bot (simulated Twilio requests)', async () => {
   const { twilioSignature, WHATSAPP_PATH } = await import('../channels/whatsapp.js');
   const TOKEN = 'test-auth-token';
+  test('a slow screenshot still gets an answer in time: rules-only verdict, or a short "send again" reply', async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let delay = 0;
+    const reader = { provider: 'claude', model: 'fake', read: async () => { await sleep(delay); return { ok: true, data: { isMessage: true, kind: 'sms', text: 'Your SBI KYC expired. Share the OTP to update: http://sbi-kyc-verify.in' }, meta: {} }; } };
+    const reviewed = [];
+    const reviewer = { provider: 'claude', model: 'fake', review: async (t) => { reviewed.push(t); return { ok: false, reason: 'x' }; } };
+    const fetchImpl = async () => new Response(Buffer.from('89504e47', 'hex'));
+    const api = await startServer({ messageReader: reader, reviewer, fetchImpl, config: { publicUrl: 'https://kavach.test', twilio: { accountSid: 'AC1', authToken: TOKEN }, whatsappTiming: { aiSkipAfterMs: 50, replyDeadlineMs: 400 } } });
+    const post = async (params) => {
+      const res = await fetch(`${api.base}${WHATSAPP_PATH}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Twilio-Signature': twilioSignature(TOKEN, `https://kavach.test${WHATSAPP_PATH}`, params) }, body: new URLSearchParams(params) });
+      return res.text();
+    };
+    const shot = { Body: '', NumMedia: '1', MediaContentType0: 'image/png', MediaUrl0: 'https://api.twilio.test/media/1' };
+    try {
+      delay = 120; // past the AI budget, inside the deadline
+      const t0 = Date.now();
+      const quick = await post({ From: 'whatsapp:+919811100001', ...shot });
+      assert.match(quick, /STOP — this is a SCAM|RUKIYE/);
+      assert.equal(reviewed.length, 0, 'slow media → no AI call');
+      assert.ok(Date.now() - t0 < 400);
+
+      delay = 900; // past the deadline: a short reply goes out anyway
+      const t1 = Date.now();
+      const slow = await post({ From: 'whatsapp:+919811100002', ...shot });
+      assert.match(slow, /taking longer than usual/);
+      assert.match(slow, /1930/);
+      assert.ok(Date.now() - t1 < 800, 'replied at the deadline, not when the work finished');
+      await sleep(600); // the late work finishes without a second (crashing) reply
+    } finally {
+      await api.close();
+    }
+  });
   test('signed requests only; scam text → verdict; screenshot → read + verdict; follow-up continues the case', async () => {
     const reader = { provider: 'claude', model: 'fake', read: async () => ({ ok: true, data: { isMessage: true, kind: 'sms', sender: 'VM-HDFC', text: 'KYC expired, update now: https://hdfcbank-netbanking-kyc.online' }, meta: {} }) };
     const fetchImpl = async () => new Response(Buffer.from('89504e47', 'hex'));

@@ -101,7 +101,7 @@ export default function VoiceConsole({ voice, busy, compact = false, followUp = 
 
       <div className="mt-4">
         {!showText ? (
-          <button type="button" onClick={() => setShowText(true)} className="mx-auto flex items-center gap-2 text-base font-semibold text-blue-800 underline underline-offset-4">
+          <button type="button" onClick={() => setShowText(true)} className="min-h-[44px] mx-auto flex items-center gap-2 text-base font-semibold text-blue-800 underline underline-offset-4">
             <Keyboard aria-hidden className="h-5 w-5" />
             {t('voice.typeInstead')}
           </button>

@@ -74,7 +74,7 @@ export function buildActionPacket({ slots, scam, familyContact, contacts = [], p
 
   const amountEn = slots.amount ? formatINR(slots.amount) : 'an amount I am still confirming';
   const amountHi = slots.amount ? formatINR(slots.amount) : 'rakam (abhi pakki nahi)';
-  const bankEn = or(slots.bank, 'my bank');
+  const bankEn = or(slots.bank, 'bank');
   const channelEn = or(slots.channel, 'online payment');
   const timeEn = minutesAgo !== null && incidentAt ? (minutesAgo <= 2 ? 'just now' : minutesAgo < 60 ? `about ${minutesAgo} minutes ago` : `about ${Math.round(minutesAgo / 6) / 10} hours ago`) : 'very recently';
   const timeHi = minutesAgo !== null && incidentAt ? (minutesAgo <= 2 ? 'abhi-abhi' : minutesAgo < 60 ? `lagbhag ${minutesAgo} minute pehle` : `lagbhag ${Math.round(minutesAgo / 6) / 10} ghante pehle`) : 'abhi kuch der pehle';

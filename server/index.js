@@ -243,7 +243,10 @@ export function createApp(deps = {}) {
       const scope = transcript ? checkScope(`${transcript}\n${analysisText}`) : { offTopic: false };
       const offTopic = scope.offTopic && !forceFlow && scopePreview?.intent === 'prevention' && scopePreview.scam.riskLevel === 'SAFE';
       if (offTopic) aiAssessment = { data: null, skipped: `off topic (${scope.kind})` };
-      if (transcript && reviewer && !offTopic) {
+      // A caller on a deadline (the WhatsApp webhook must answer Twilio within 15 s) can ask for
+      // the rules alone: they are instant and still give the full verdict.
+      if (!aiAssessment && body.quick === true) aiAssessment = { data: null, skipped: 'time budget' };
+      if (transcript && reviewer && !offTopic && !aiAssessment) {
         const preview = scopePreview;
         const inEmergency = sessionId && sessions.getSession(sessionId)?.flow === 'emergency_loss';
         const factsFound = Object.values(preview.entities).some((v) => v !== null);

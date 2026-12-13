@@ -76,7 +76,7 @@ export default function VerdictCard({ result, onReplay, speaking, onEscalate, on
             </button>
           </div>
           {result.riskLevel !== 'SAFE' && <WhyPanel reasons={result.reasons} />}
-          <button type="button" onClick={onReset} className="flex items-center gap-2 text-base font-semibold text-blue-800 underline underline-offset-4">
+          <button type="button" onClick={onReset} className="min-h-[44px] flex items-center gap-2 text-base font-semibold text-blue-800 underline underline-offset-4">
             <RotateCcw aria-hidden className="h-4 w-4" />
             {t('verdict.newQuestion')}
           </button>

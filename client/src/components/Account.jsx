@@ -89,7 +89,7 @@ export function SignInForm({ onDone, askName = true }) {
         <KeyRound aria-hidden className="h-5 w-5" />
         {t('account.verify')}
       </button>
-      <button type="button" onClick={() => setStep('phone')} className="w-full text-base font-semibold text-blue-800 underline underline-offset-4">
+      <button type="button" onClick={() => setStep('phone')} className="min-h-[44px] w-full text-base font-semibold text-blue-800 underline underline-offset-4">
         {t('account.changeNumber')}
       </button>
     </form>
@@ -190,7 +190,7 @@ export function AccountSection({ onSignedIn }) {
           await api.logout().catch(() => {});
           setAuth(null);
         }}
-        className="flex items-center gap-2 text-base font-semibold text-ink-soft underline underline-offset-4"
+        className="min-h-[44px] flex items-center gap-2 text-base font-semibold text-ink-soft underline underline-offset-4"
       >
         <LogOut aria-hidden className="h-4 w-4" />
         {t('account.signOut')}

@@ -46,7 +46,7 @@ function GoldenHourTimer({ packet }) {
 function Section({ step, icon: Icon, title, children }) {
   return (
     <section className="card animate-rise p-5 sm:p-6">
-      <h3 className="flex items-center gap-3 text-xl font-bold">
+      <h3 className="flex min-w-0 items-center gap-3 text-xl font-bold [overflow-wrap:anywhere]">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-900 text-base font-bold text-white shadow-sm">{step}</span>
         <Icon aria-hidden className="h-6 w-6 shrink-0 text-ink-soft" />
         {title}
@@ -72,7 +72,7 @@ export default function FreezePacket({ result, onSpeak, speaking, onReplay, onRe
       <h2 id="packet-heading" className="sr-only">
         {t('packet.header')}
       </h2>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="animate-rise overflow-hidden rounded-3xl border-4 border-red-700 bg-red-700 shadow-[0_18px_44px_-16px_rgba(185,28,28,0.55)]">
           <GoldenHourTimer packet={packet} />
           <div className="space-y-4 bg-white px-5 py-5 sm:px-7">
@@ -97,13 +97,13 @@ export default function FreezePacket({ result, onSpeak, speaking, onReplay, onRe
 
         <div className="space-y-4">
           <Section step={1} icon={Phone} title={t('packet.step1')}>
-            <div role="group" aria-label={t('header.language')} className="inline-flex rounded-full bg-slate-100 p-1">
+            <div role="group" aria-label={t('header.language')} className="flex w-full rounded-full bg-slate-100 p-1 sm:inline-flex sm:w-auto">
               {[
                 ['dev', 'हिंदी'],
                 ['hi', 'Hinglish'],
                 ['en', 'English'],
               ].map(([code, label]) => (
-                <button key={code} type="button" onClick={() => setScriptLang(code)} aria-pressed={scriptLang === code} className={cx('min-h-[40px] rounded-full px-4 text-base font-bold', scriptLang === code ? 'bg-ink text-white' : 'text-ink-soft')}>
+                <button key={code} type="button" onClick={() => setScriptLang(code)} aria-pressed={scriptLang === code} className={cx('min-h-[44px] flex-1 rounded-full px-2 text-base sm:flex-none sm:px-4 font-bold', scriptLang === code ? 'bg-ink text-white' : 'text-ink-soft')}>
                   {label}
                 </button>
               ))}
@@ -134,7 +134,7 @@ export default function FreezePacket({ result, onSpeak, speaking, onReplay, onRe
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Section step={3} icon={FileText} title={t('packet.step2')}>
-          <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-2xl bg-calm-panel p-4 font-sans text-base leading-relaxed ring-1 ring-slate-200">{packet.ncrpSummary}</pre>
+          <pre className="max-h-72 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl bg-calm-panel p-4 font-sans text-base leading-relaxed ring-1 ring-slate-200">{packet.ncrpSummary}</pre>
           <div className="grid gap-3 sm:grid-cols-2">
             <CopyButton text={packet.ncrpSummary} label={t('packet.copySummary')} />
             <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" className="btn-ghost">
@@ -145,10 +145,10 @@ export default function FreezePacket({ result, onSpeak, speaking, onReplay, onRe
         </Section>
 
         <Section step={4} icon={Landmark} title={t('packet.step3')}>
-          <p className="rounded-2xl bg-calm-panel px-4 py-3 text-base font-semibold ring-1 ring-slate-200">{packet.bankDisputeSubject}</p>
+          <p className="rounded-2xl bg-calm-panel px-4 py-3 text-base font-semibold ring-1 ring-slate-200 [overflow-wrap:anywhere]">{packet.bankDisputeSubject}</p>
           <details className="rounded-2xl bg-calm-panel ring-1 ring-slate-200">
             <summary className="cursor-pointer px-4 py-3 text-base font-semibold">{t('packet.viewEmail')}</summary>
-            <pre className="whitespace-pre-wrap break-words px-4 pb-4 font-sans text-base leading-relaxed">{packet.bankDisputeBody}</pre>
+            <pre className="whitespace-pre-wrap [overflow-wrap:anywhere] px-4 pb-4 font-sans text-base leading-relaxed">{packet.bankDisputeBody}</pre>
           </details>
           <div className="grid gap-3 sm:grid-cols-2">
             <a href={packet.bankDisputeMailto} className="btn bg-blue-800 text-white hover:bg-blue-900">
@@ -170,7 +170,7 @@ export default function FreezePacket({ result, onSpeak, speaking, onReplay, onRe
         </ul>
       </section>
 
-      <button type="button" onClick={onReset} className="mx-auto flex items-center gap-2 py-2 text-base font-semibold text-blue-800 underline underline-offset-4">
+      <button type="button" onClick={onReset} className="min-h-[44px] mx-auto flex items-center gap-2 py-2 text-base font-semibold text-blue-800 underline underline-offset-4">
         <RotateCcw aria-hidden className="h-4 w-4" />
         {t('packet.newCase')}
       </button>

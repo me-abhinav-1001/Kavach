@@ -498,3 +498,34 @@ describe('Family member at home asking for a delivery code', () => {
     ]) assert.equal(verdict(t).riskLevel, 'CRITICAL', t);
   });
 });
+
+describe('The delivery has arrived and the agent asks for the delivery OTP', () => {
+  const verdict = (t) => analyzeTranscript(t).scam;
+
+  test('"delivery aayi hai", "parcel aaya hai", "dilivri vaalaa", "has arrived" read as in person', () => {
+    for (const t of [
+      'अमेज़न की डिलीवरी आई है और वो ओटीपी मांग रहे हैं, क्या करना चाहिए?',
+      'पार्सल आया है, डिलीवरी वाला ओटीपी मांग रहा है',
+      'amazon ki delivery aayi hai aur woh otp maang rahe hain',
+      'my amazon order has arrived and he wants the otp',
+    ]) {
+      const s = verdict(t);
+      assert.equal(s.riskLevel, 'CAUTION', `${t} → ${s.riskLevel}`);
+      assert.equal(s.id, 'GENUINE_CONTEXT', t);
+    }
+  });
+
+  test('a call, SMS, link, fee, threat, PIN, unordered parcel or bank / refund OTP stays CRITICAL', () => {
+    for (const t of [
+      'amazon delivery aayi hai, unhone call karke otp maanga',
+      'sms aaya hai ki delivery aayi hai, otp batao',
+      'your parcel has arrived, click the link and share otp',
+      'parcel aaya hai customs mein, 5000 fee bharo aur otp batao',
+      'parcel aaya hai usme drugs mile hain, police otp maang rahi hai',
+      'delivery aayi hai, woh mera card ka pin maang raha hai',
+      'courier aaya hai lekin maine kuch order nahi kiya, otp maang raha hai',
+      'delivery wala bank otp maang raha hai refund ke liye',
+      'delivery aayi hai, refund ke liye otp batao',
+    ]) assert.equal(verdict(t).riskLevel, 'CRITICAL', t);
+  });
+});

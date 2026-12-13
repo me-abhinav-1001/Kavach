@@ -321,6 +321,10 @@ const GENUINE = {
     /(?<![a-z])(?:came|coming|come)\s+to\s+(?:my|our|your)\s+(?:house|home)(?![a-z])/,
     /(?<![a-z])(?:are|is|was|were)\s+(?:at|outside)\s+(?:my\s+|our\s+|the\s+)?(?:home|house|door|gate)(?![a-z])/,
     /(?<![a-z])delivery\s+(?:boy|person|guy|agent|man|executive|partner|wala|wale)(?![a-z])/,
+    // "dilivri vaalaa" (romanised Devanagari) and "parcel wala" count like "delivery boy".
+    new RegExp(`(?<![a-z])(?:${DELIVERY}|courier)\\s+(?:boy|person|guy|agent|man|executive|partner|wala|wale|waala|waale|vala|vaala|vaalaa|vaale|wali|vaali)(?![a-z])`),
+    // The delivery has arrived: "amazon ki delivery aayi hai", "parcel aaya hai", "my order has arrived".
+    new RegExp(`(?<![a-z])(?:${DELIVERY}|courier)\\s+(?:aa?yi|aa?yaa?|aa?ye|aa?yee|aa\\s+gay(?:i|a|aa|e)|aa\\s+chuk(?:i|a|aa)|has\\s+arrived|arrived|has\\s+come|came|is\\s+here)(?![a-z])`),
     /(?<![a-z])(?:in|at)\s+the\s+(?:\S+\s+)?(?:store|shop|branch|counter)(?![a-z])/,
     'id card dikhaya', 'id dikhaya', 'showed his id', 'showed her id', 'showed an id', 'showed id',
     'police station gaya', 'police station gayi', 'thane gaya', 'thane gayi', 'went to the police station',
@@ -550,7 +554,9 @@ function detectGenuineContext(t, cats, credentials) {
   // Only a delivery code: anything about a bank, payment, refund, UPI, card, account or login is not.
   const moneyOtp = /(?<![a-z])(?:bank|banking|refund|payment|pay|upi|account|khata|khaata|transaction|kyc|card|cvv|pin|cashback|reward|loan|login|wallet|paytm|phonepe|gpay|google pay|net ?banking)(?![a-z])/.test(t);
   const familyHits = remote || cats.CHANNEL || moneyOtp ? [] : matchSpans(t, GENUINE.familyDelivery);
-  const inPersonHits = remote ? [] : [...matchSpans(t, GENUINE.inPerson), ...familyHits];
+  // A delivery person never needs a bank, card, payment or refund OTP: drop delivery-based readings then.
+  const deliveryWord = new RegExp(`(?<![a-z])(?:${DELIVERY}|courier)(?![a-z])`);
+  const inPersonHits = remote ? [] : [...matchSpans(t, GENUINE.inPerson), ...familyHits].filter((h) => !(moneyOtp && deliveryWord.test(h.match)));
   const officialHits = matchSpans(t, GENUINE.official);
   const selfHits = officialHits.length ? matchSpans(t, GENUINE.self) : []; // "I called" counts only with an official number
   const kinds = [inPersonHits.length && 'in person', officialHits.length && 'official channel', selfHits.length && 'started by the senior'].filter(Boolean);
